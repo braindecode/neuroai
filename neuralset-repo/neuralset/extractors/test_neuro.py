@@ -2640,3 +2640,29 @@ def test_fmri_cleaner_confounds(tmp_path: Path) -> None:
     )
     cleaned = cleaner.clean(data[None], 1, event)
     assert np.corrcoef(cleaned[0], signal)[0, 1] > 0.9
+
+
+@pytest.mark.parametrize(
+    "order,registered,names,expected",
+    [
+        ("unique", ["A", "B"], ["A", "B"], [0, 1]),
+        ("unique", ["A", "B"], ["B", "A"], [1, 0]),
+        ("unique", ["A", "B", "C"], ["A", "B"], [0, 1, -1]),
+        ("per_recording", ["A", "B", "C"], ["C", "A"], [0, 1]),
+    ],
+)
+def test_slot_channels_independent_contiguous_output(order, registered, names, expected):
+    ext = ns.extractors.EegExtractor(channel_order=order)
+    ext._update_channels(registered)
+    values = np.arange(12, dtype=np.float64).reshape(6, 2).T
+    assert not values.flags.c_contiguous
+    ta = neuro.TimedArray(data=values, frequency=100, start=3.0)
+    result = ext._slot_channels(ta, names)
+    reference = np.zeros((len(expected), 6), dtype=np.float32)
+    for i, source in enumerate(expected):
+        if source >= 0:
+            reference[i] = values[source]
+    np.testing.assert_array_equal(result.data, reference)
+    assert result.frequency == ta.frequency and result.start == ta.start
+    assert result.data.flags.c_contiguous and result.data.dtype == np.float32
+    assert not np.shares_memory(result.data, values)

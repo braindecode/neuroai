@@ -145,7 +145,16 @@ class _PerChannelStatic(BaseStatic):
         channel_idx = self._neuro._get_channels(ch_names)  # first: fills an empty map
         n_slots = self._neuro._n_channel_slots(len(ch_names))
         out = torch.full((n_slots, *rows.shape[1:]), self.INVALID_VALUE, dtype=rows.dtype)
-        out[channel_idx] = rows
+        if (
+            type(rows) is torch.Tensor
+            and rows.shape == out.shape
+            and rows.device == out.device
+            and rows.layout == torch.strided
+            and channel_idx == list(range(n_slots))
+        ):
+            out.copy_(rows)
+        else:
+            out[channel_idx] = rows
         return out
 
 

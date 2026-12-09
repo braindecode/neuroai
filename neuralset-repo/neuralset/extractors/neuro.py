@@ -471,8 +471,15 @@ class _ChannelSlots:
         """``tdata`` with its channels scattered onto the output channel axis."""
         channel_idx = self._get_channels(ch_names)  # before slots: registers channels
         shape = (self._n_channel_slots(len(ch_names)),) + tdata.data.shape[1:]
-        out = np.zeros(shape, dtype=np.float32)
-        out[channel_idx, ...] = tdata.data
+        if (
+            type(tdata.data) is np.ndarray
+            and tdata.data.shape == shape
+            and channel_idx == list(range(shape[0]))
+        ):
+            out = np.array(tdata.data, dtype=np.float32, order="C", copy=True)
+        else:
+            out = np.zeros(shape, dtype=np.float32)
+            out[channel_idx, ...] = tdata.data
         return TimedArray(frequency=tdata.frequency, start=tdata.start, data=out)
 
     def _max_channel_slots(self) -> int:

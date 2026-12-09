@@ -643,3 +643,19 @@ def test_parse_ch_types_unknown() -> None:
     assert not _parse_ch_types_unknown("resting state")
     with pytest.raises(ValueError, match="expected a bool"):
         _parse_ch_types_unknown(json.dumps({"ch_types_unknown": "yes"}))
+
+
+def test_channel_rows_identity_keeps_independent_storage_and_gradients(monkeypatch):
+    eeg = ns.extractors.EegExtractor()
+    positions = ns.extractors.ChannelPositions(neuro=eeg)
+    source = torch.arange(6.0, requires_grad=True)
+    rows = source.reshape(3, 2).T
+    assert not rows.is_contiguous()
+    monkeypatch.setattr(type(positions), "_get_data", lambda self, events: iter([rows]))
+    header = types.SimpleNamespace(ch_names=["A", "B"])
+    monkeypatch.setattr(type(eeg), "_get_data", lambda self, events: iter([header]))
+    out = positions.get_static(mock.sentinel.event)
+    torch.testing.assert_close(out, rows)
+    assert out.is_contiguous() and out.data_ptr() != rows.data_ptr()
+    out.sum().backward()
+    torch.testing.assert_close(source.grad, torch.ones_like(source))
