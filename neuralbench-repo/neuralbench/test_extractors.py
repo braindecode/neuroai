@@ -103,3 +103,130 @@ def test_channel_features_follow_the_trigger_channel(tmp_path) -> None:
         )
         assert rows.shape[0] == 1, counterpart
         assert torch.equal(rows[0], every_row[neuro._channels[name]]), counterpart
+
+
+@pytest.mark.parametrize("store_dtype", ["float16", "float32"])
+def test_trigger_channel_windows_match_full_recording(tmp_path, store_dtype) -> None:
+    events = ns.Study(name="Test2025Ieeg", path=tmp_path).run()
+    rec = ns.events.Event.from_dict(events[events.type == "Ieeg"].iloc[0])
+    ext = extractors.TriggerChannelIeeg(
+        channel_order="per_recording",
+        frequency=100.0,
+        store_dtype=store_dtype,
+        scale_factor=1.5,
+        offset=0.03,
+        clamp=2e-7,
+        allow_missing=True,
+        infra={"folder": tmp_path / "cache"},
+    )
+    ext.prepare(events)
+    names = next(ext._get_data([rec])).ch_names
+
+    def contact(name):
+        return ns.events.Event.from_dict(
+            dict(
+                type="Stimulus",
+                start=rec.start,
+                duration=0.5,
+                timeline=rec.timeline,
+                channel=name,
+            )
+        )
+
+    for row in (0, len(names) - 1):
+        trigger = contact(names[row])
+        for delta, duration in [
+            (-0.15, 0.5),
+            (0.625, 0.373),
+            (rec.duration - 0.1, 0.5),
+            (rec.duration + 1, 0.1),
+            (0.4, 0.0),
+        ]:
+            start = rec.start + delta
+            expected = ns.extractors.IeegExtractor.extract(
+                ext, [rec], start, duration, trigger
+            )[""][row : row + 1]
+            actual = ext.extract([rec], start, duration, trigger)[""]
+            assert actual.shape == expected.shape
+            assert actual.numpy().tobytes() == expected.numpy().tobytes()
+    assert ext([rec], rec.start, 0.5, trigger=rec).shape[0] == len(names)
+    assert ext([], rec.start, 0.5, trigger=trigger).shape == (1, 50)
+    with pytest.raises(ValueError, match="absent from"):
+        ext([rec], rec.start, 0.5, trigger=contact("missing contact"))
+    with pytest.raises(ValueError, match="needs a trigger"):
+        ext([rec], rec.start, 0.5, trigger=None)
+    with pytest.raises(ValueError, match="duration must"):
+        ext([rec], rec.start, -0.5, trigger=trigger)
+
+
+def test_trigger_channel_preserves_extraction_state_and_validation(tmp_path, monkeypatch):
+    events = ns.Study(name="Test2025Ieeg", path=tmp_path).run()
+    rec = ns.events.Event.from_dict(events[events.type == "Ieeg"].iloc[0])
+    ext = extractors.TriggerChannelIeeg(
+        channel_order="per_recording",
+        frequency=100.0,
+        allow_missing=True,
+        infra={"folder": tmp_path / "cache"},
+    )
+    ext.prepare(events)
+    cached = next(ext._get_data([rec]))
+    names = cached.ch_names
+    trigger = ns.events.Event.from_dict(
+        dict(
+            type="Stimulus",
+            start=rec.start,
+            duration=0.2,
+            timeline=rec.timeline,
+            channel=names[-1],
+        )
+    )
+    expected = ext(rec, rec.start, 0.2, trigger=rec)[-1:]
+
+    # Keep the same native recording while exercising copied extractor settings.
+    def read(self, events):
+        return (cached for _ in events)
+
+    monkeypatch.setattr(type(ext), "_get_data", read)
+    original = type(ext)._recording_window
+    channels_read = []
+
+    def window(self, *args, **kwargs):
+        channels_read.append(kwargs.get("channel"))
+        return original(self, *args, **kwargs)
+
+    monkeypatch.setattr(type(ext), "_recording_window", window)
+    for normalized in (trigger, trigger.model_dump() | {"type": trigger.type}):
+        got = ext([rec], rec.start, 0.2, trigger=normalized)
+        assert torch.equal(got, expected)
+    assert channels_read == [len(names) - 1, None]
+    with pytest.raises(NotImplementedError, match="Conversion of"):
+        ext(iter([rec]), rec.start, 0.2, trigger=trigger)
+    updated = ext.model_copy(update={"frequency": 500000.0})
+    with pytest.raises(ValueError, match="too high"):
+        updated(rec, rec.start, 0.001, trigger=trigger)
+    for fresh in (False, True):
+        copied = ext.model_copy()
+        copied._channels = {}
+        copied._max_recording_channels = 0
+        if fresh:
+            copied._missing_default = {}
+            copied._effective_frequency = None
+        assert torch.equal(copied(rec, rec.start, 0.2, trigger=trigger), expected)
+        assert copied._channels == {name: i for i, name in enumerate(names)}
+        assert copied._max_recording_channels == len(names)
+        assert copied._missing_default[""][0].shape == (len(names),)
+        assert copied._effective_frequency == 100.0
+        assert copied([], rec.start, 0.2, trigger=rec).shape == (len(names), 20)
+    unique = ext.model_copy(update={"channel_order": "unique"})
+    unique._channels = {names[-1]: 0}
+    with pytest.raises(KeyError, match="unseen by prepare"):
+        unique(rec, rec.start, 0.2, trigger=trigger)
+    for aggregation in ("cat", "stack", "sum"):
+        other = ext.model_copy(update={"aggregation": aggregation})
+        full = ns.extractors.IeegExtractor.extract(other, [rec], rec.start, 0.2, trigger)[
+            ""
+        ]
+        assert torch.equal(
+            other([rec], rec.start, 0.2, trigger=trigger),
+            full[len(names) - 1 : len(names)],
+        )

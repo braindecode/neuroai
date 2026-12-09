@@ -5,11 +5,13 @@
 # LICENSE file in the root directory of this source tree.
 
 import typing as tp
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 import numpy as np
 import pytest
 from exca import cachedict
+from exca.cachedict import contiguous
 
 from . import base, quantize
 
@@ -81,3 +83,59 @@ def test_float16_array_iadd(tmp_path: Path) -> None:
     target += loaded
     assert target.data.dtype == np.float32, "float16 storage cannot be added into"
     np.testing.assert_allclose(target.data, data[:, 2:5], rtol=1e-3)
+
+
+def test_read_quantized_channel_of_interleaved_window(
+    tmp_path: Path, monkeypatch
+) -> None:
+    data = np.random.default_rng(23).normal(size=(8, 120)).astype(np.float32)
+    data *= np.geomspace(1e-11, 1e6, 8).astype(np.float32)[:, None]
+    data += np.linspace(-100, 100, 8, dtype=np.float32)[:, None]
+    data[4, 47:50] = np.nan, np.inf, -np.inf
+    recording = _roundtrip(tmp_path, quantize.Float16StoredArray(data), 10.0)
+    for start, duration in [(0.0, 1.0), (1.9, 3.3), (11.0, 2.0), (14.0, 1.0)]:
+        window = recording.overlap(start, duration).data
+        full = np.asarray(window)
+        with monkeypatch.context() as ctx:
+
+            def unexpected_read(*args):
+                pytest.fail(
+                    "the interleaved window was materialized for a single contact"
+                )
+
+            ctx.setattr(contiguous, "_read", unexpected_read)
+            with ThreadPoolExecutor(max_workers=3) as pool:
+                selected = list(pool.map(window._read_channel, (0, 4, 7)))
+        for row, got in zip((0, 4, 7), selected, strict=True):
+            assert got.tobytes() == full[row : row + 1].tobytes()
+            got[:] = -42
+            assert window._read_channel(row).tobytes() == full[row : row + 1].tobytes()
+
+
+def test_channel_read_falls_back_without_mmap(tmp_path: Path, monkeypatch) -> None:
+    data = np.arange(60, dtype=np.float32).reshape(3, 20)
+    rec = _roundtrip(tmp_path, quantize.Float16StoredArray(data), 10.0)
+    window = rec.overlap(0.1, 0.5).data
+    expected = np.asarray(window)[1:2]
+
+    def unsupported(*args, **kwargs):
+        raise OSError("file does not support memory mapping")
+
+    monkeypatch.setattr(np, "memmap", unsupported)
+    np.testing.assert_array_equal(window._read_channel(1), expected)
+
+
+def test_channel_read_falls_back_without_exca_file_metadata(monkeypatch) -> None:
+    data = np.arange(42, dtype=np.float16).reshape(3, 14)
+
+    class PublicReader:
+        shape, size = data.shape, data.size
+
+        def __array__(self, dtype=None, copy=None):
+            return np.asarray(data, dtype=dtype)
+
+    monkeypatch.setattr(quantize, "ContiguousMemmap", PublicReader)
+    window = quantize.Float16StoredArray(
+        PublicReader(), np.ones((3, 1), dtype=np.float32)
+    )
+    np.testing.assert_array_equal(window._read_channel(2), data[2:])

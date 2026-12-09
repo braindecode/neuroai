@@ -45,7 +45,54 @@ class TriggerChannelIeeg(ns.extractors.IeegExtractor):
         duration: float,
         trigger: tp.Any = None,
     ) -> dict[str, torch.Tensor]:
-        out = super().extract(events, start, duration, trigger)
+        if (
+            type(self) is TriggerChannelIeeg
+            and isinstance(trigger, etypes.Event)
+            and not isinstance(trigger, etypes.MneRaw)
+            and self.channel_order == "per_recording"
+            and self.aggregation == "single"
+            and self.baseline is None
+            and (
+                self.channel_field in trigger.extra
+                or self.channel_field in type(trigger).model_fields
+            )
+            and self._missing_default.keys() == {""}
+        ):
+            selected = False
+
+            def read(
+                recordings: list[etypes.Event], start: float, duration: float
+            ) -> tp.Iterable[TimedArray]:
+                nonlocal selected
+                if len(recordings) == 1:
+                    recording = tp.cast(etypes.MneRaw, recordings[0])
+                    cached = next(self._get_data([recording]))
+                    names = cached.ch_names
+                    # _get_channels also registers names on first use after a copy.
+                    self._get_channels(names)
+                    name = str(trigger._get_field_or_extra(self.channel_field))
+                    if name in names and cached.data.ndim == 2:
+                        selected = True
+                        return [
+                            self._recording_window(
+                                recording,
+                                start,
+                                duration,
+                                cached=cached,
+                                channel=names.index(name),
+                            )
+                        ]
+                return self._get_timed_arrays(
+                    tp.cast(list[etypes.MneRaw], recordings),
+                    start=start,
+                    duration=duration,
+                )
+
+            out = self._extract_segment(events, start, duration, trigger, read)
+            if selected:
+                return out
+        else:
+            out = super().extract(events, start, duration, trigger)
         index = self._trigger_channel(events, start, duration, trigger)
         return out if index is None else {k: v[index : index + 1] for k, v in out.items()}
 

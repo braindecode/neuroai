@@ -11,6 +11,7 @@ import warnings
 
 import numpy as np
 from exca import cachedict
+from exca.cachedict.contiguous import ContiguousMemmap
 
 
 @cachedict.DumpContext.register
@@ -77,6 +78,36 @@ class Float16StoredArray:
         out = np.divide(np.asarray(self._data), self._gains, dtype=np.float32)
         out += self._offsets
         return out if dtype is None else out.astype(dtype)
+
+    def _read_channel(self, index: int) -> np.ndarray:
+        """Decode one channel of a (channels, time) recording window."""
+        rows = slice(index, index + 1)
+        data = self._data
+        if isinstance(data, ContiguousMemmap) and data.size:
+            # Time-major Exca windows are contiguous, but one channel is strided.
+            # Limit the mapping to this window and release it with the local view.
+            try:
+                raw = np.memmap(
+                    data._path,
+                    dtype=np.uint8,
+                    mode="r",
+                    offset=data._offset,
+                    shape=data.nbytes,
+                )
+                view = np.ndarray(
+                    data.shape, data.dtype, buffer=raw, strides=data.strides
+                )
+                selected = view[rows].copy()
+            except (AttributeError, OSError, TypeError, ValueError):
+                # Missing Exca file metadata or mmap support: use its normal reader.
+                selected = np.asarray(data)[rows]
+        else:
+            selected = np.asarray(data)[rows]
+        if self._gains is None:
+            return selected
+        out = np.divide(selected, self._gains[rows], dtype=np.float32)
+        out += self._offsets[rows]
+        return out
 
     def __dump_info__(self, ctx: cachedict.DumpContext) -> dict[str, tp.Any]:
         data = np.asarray(self)

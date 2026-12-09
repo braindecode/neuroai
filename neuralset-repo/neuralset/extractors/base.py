@@ -288,6 +288,21 @@ class BaseExtractor(base.NamedModel, base._Module):
         trigger : Event, pd.Series, dict or None
             The event the segment is built around, for ``aggregation="trigger"``.
         """
+        return self._extract_segment(events, start, duration, trigger)
+
+    def _extract_segment(
+        self,
+        events: tp.Any,
+        start: float,
+        duration: float,
+        trigger: Event | pd.Series | dict | None,
+        get_arrays: tp.Callable[
+            [list[Event], float, float],
+            tp.Iterable[TimedArray | dict[str, TimedArray | np.ndarray]],
+        ]
+        | None = None,
+    ) -> dict[str, torch.Tensor]:
+        """Extract with an optional per-call reader for non-trigger aggregation."""
         from neuralset.events.utils import extract_events
 
         # Check input
@@ -332,6 +347,8 @@ class BaseExtractor(base.NamedModel, base._Module):
         # Main part: get data from each event, as {output key: array}
         if self.aggregation == "trigger":
             yielded = self._get_trigger_timed_arrays(ns_events, trigger, start, duration)
+        elif get_arrays is not None:
+            yielded = get_arrays(ns_events, start, duration)
         else:
             yielded = self._get_timed_arrays(ns_events, start=start, duration=duration)
         tarrays = [ta if isinstance(ta, dict) else {"": ta} for ta in yielded]

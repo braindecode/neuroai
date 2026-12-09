@@ -847,6 +847,18 @@ class MneRaw(_ChannelSlots, BaseExtractor):
     def _get_timed_array(
         self, event: etypes.MneRaw, start: float, duration: float
     ) -> TimedArray:
+        return self._recording_window(event, start, duration)
+
+    def _recording_window(
+        self,
+        event: etypes.MneRaw,
+        start: float,
+        duration: float,
+        *,
+        cached: MneTimedArray | None = None,
+        channel: int | None = None,
+    ) -> TimedArray:
+        """Extract a full recording window or one native channel before scaling."""
         start += self.offset
 
         # extend window to a disjoint baseline
@@ -858,13 +870,17 @@ class MneRaw(_ChannelSlots, BaseExtractor):
             window_start = min(window_start, start + self.baseline[0])
             window_stop = max(window_stop, start + self.baseline[1])
 
-        ta = next(self._get_data([event]))
+        ta = next(self._get_data([event])) if cached is None else cached
         ch_names = ta.ch_names
-
         ta = ta.copy(start=event.start)
         tdata = ta.overlap(start=window_start, duration=window_stop - window_start)
         # exca caches return a ContiguousMemmap: materialize
-        tdata.data = np.asarray(tdata.data)
+        if channel is None:
+            tdata.data = np.asarray(tdata.data)
+        elif isinstance(tdata.data, quantize.Float16StoredArray):
+            tdata.data = tdata.data._read_channel(channel)
+        else:
+            tdata.data = np.asarray(tdata.data)[channel : channel + 1]
         if self.scale_factor is not None:
             tdata.data = tdata.data * self.scale_factor
 
@@ -884,7 +900,14 @@ class MneRaw(_ChannelSlots, BaseExtractor):
         tdata = tdata.overlap(start=start, duration=duration)
         if self.clamp is not None:
             tdata.data = np.clip(tdata.data, a_min=-self.clamp, a_max=self.clamp)
-        timed_out = self._slot_channels(tdata, ch_names)
+        if channel is None:
+            timed_out = self._slot_channels(tdata, ch_names)
+        else:
+            timed_out = TimedArray(
+                frequency=tdata.frequency,
+                start=tdata.start,
+                data=np.asarray(tdata.data, dtype=np.float32),
+            )
         timed_out.start -= self.offset
         return timed_out
 
