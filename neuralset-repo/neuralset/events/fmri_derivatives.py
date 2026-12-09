@@ -206,6 +206,9 @@ def augment_events(
     """
     if not has_raw_bold(events):
         return events
+    trees = tuple(derivatives)
+    if not trees:
+        return events
     runs = []
     for _, row in events.loc[events.type == "Fmri"].iterrows():
         raws = _raw_run_entities(row.filepath) if _is_raw_bold(row.filepath) else []
@@ -221,7 +224,7 @@ def augment_events(
             if volumes is not None:
                 common["duration"] = volumes / common["frequency"]
         runs.append((Path(row.filepath).name, raws, common))
-    return _append_outputs(events, tuple(derivatives), runs)
+    return _append_outputs(events, trees, runs)
 
 
 def add_run_events(

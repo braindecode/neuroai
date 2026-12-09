@@ -7,6 +7,7 @@
 import json
 import typing as tp
 from pathlib import Path
+from unittest.mock import patch
 
 import nibabel
 import numpy as np
@@ -71,6 +72,15 @@ def test_discovery(tmp_path: Path) -> None:
         ("download/fmriprep", "fmriprep", "sub-{subject}/ses-{session}/func"),
         ("download/fmriprep-failed-1", "fmriprep", "sub-{subject}/ses-{session}/func"),
     ]
+
+
+def test_augment_without_derivatives_skips_raw_header() -> None:
+    events = pd.DataFrame(
+        [dict(type="Fmri", filepath=f"{RUN}_bold.nii.gz", frequency=0.5)]
+    )
+    with patch.object(nibabel, "load") as load:
+        assert fmri_derivatives.augment_events(events, iter(())) is events
+    load.assert_not_called()
 
 
 def test_augment_events(tmp_path: Path) -> None:
