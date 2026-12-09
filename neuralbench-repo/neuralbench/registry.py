@@ -18,6 +18,8 @@ import importlib.resources
 import json
 import logging
 import typing as tp
+from contextlib import contextmanager
+from contextvars import ContextVar
 from pathlib import Path
 from warnings import warn
 
@@ -309,7 +311,28 @@ def load_model_config(model_name: str) -> dict[str, tp.Any]:
 # ---------------------------------------------------------------------------
 
 
-def _task_datasets(device: str, task_name: str) -> tuple[tuple[str, str | None], ...]:
+_DatasetPairs = tuple[tuple[str, str | None], ...]
+_dataset_scan: ContextVar[tp.Callable[[str, str], _DatasetPairs] | None] = ContextVar(
+    "dataset_scan", default=None
+)
+
+
+@contextmanager
+def _reuse_dataset_scans() -> tp.Iterator[None]:
+    """Read plugin dataset definitions once per task during a config build."""
+    token = _dataset_scan.set(functools.cache(_read_task_datasets))
+    try:
+        yield
+    finally:
+        _dataset_scan.reset(token)
+
+
+def _task_datasets(device: str, task_name: str) -> _DatasetPairs:
+    scan = _dataset_scan.get() or _read_task_datasets
+    return scan(device, task_name)
+
+
+def _read_task_datasets(device: str, task_name: str) -> _DatasetPairs:
     """A task's ``(study name, datasets/ file stem)`` pairs: first its ``config.yaml``
     study (stem ``None``), which a variant that sets no study inherits."""
     config = load_yaml_config(

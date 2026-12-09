@@ -46,6 +46,7 @@ from neuralbench.registry import (
     _resolve_selection,
     _resolve_spaces,
     _resolve_task_dir,
+    _reuse_dataset_scans,
     _task_datasets,
     _task_variant_paths,
     _validate_inputs,
@@ -618,6 +619,7 @@ def _cannot_lora(config: ConfDict) -> bool:
     )
 
 
+@_reuse_dataset_scans()
 def build_experiment_configs(
     device: str,
     task: str | list[str],

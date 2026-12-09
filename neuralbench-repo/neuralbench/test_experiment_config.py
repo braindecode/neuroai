@@ -108,6 +108,23 @@ def test_simpleconv_time_agg_builds_with_its_own_head(device: str, task: str) ->
     assert wrapper is None, "a wrapper would build it with n_outputs=None, rejected"
 
 
+def test_dataset_scans_are_reused_only_within_a_config_build(monkeypatch):
+    calls = collections.Counter()
+    scan = registry._read_task_datasets
+
+    def counted(device, task):
+        calls[device, task] += 1
+        return scan(device, task)
+
+    monkeypatch.setattr(registry, "_read_task_datasets", counted)
+    for n in (1, 2):
+        configs = experiment_config.build_experiment_configs(
+            "eeg", "motor_imagery", dataset="all", cluster=None, quiet=True
+        )
+        assert len(configs) > 3
+        assert calls["eeg", "motor_imagery"] == n
+
+
 def test_results_label_of_each_dataset_config(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
