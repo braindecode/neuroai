@@ -722,7 +722,9 @@ class Dandi(BaseDownload):
         import dandi.download  # type: ignore[import-not-found,import-untyped]
 
         url = f"https://dandiarchive.org/dandiset/{self.study}/{self.version}"
-        existing = "overwrite" if overwrite else "skip"
+        # Modern DANDI checks enum members by identity. Older clients accept strings.
+        mode = getattr(dandi.download, "DownloadExisting", str)
+        existing = mode("overwrite" if overwrite else "skip")
         dandi.download.download([url], output_dir=str(self._dl_dir), existing=existing)
 
 

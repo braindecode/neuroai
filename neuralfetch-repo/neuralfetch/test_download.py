@@ -12,6 +12,7 @@ import sys
 import types
 import typing as tp
 from concurrent.futures import ThreadPoolExecutor
+from enum import StrEnum
 from pathlib import Path
 from threading import Event
 from unittest.mock import MagicMock, Mock, patch
@@ -35,6 +36,30 @@ def test_download_opt_in_guard_is_noninteractive(tmp_path, monkeypatch):
         monkeypatch.setenv("NSD_ACCEPT_LICENCE", "1")
         instance._check_nsd_data_access_agreement()
     prompt.assert_not_called()
+
+
+@pytest.mark.parametrize("has_enum", [True, False])
+@pytest.mark.parametrize("overwrite", [True, False])
+def test_dandi_existing_mode(tmp_path, monkeypatch, has_enum, overwrite):
+    class DownloadExisting(StrEnum):
+        SKIP = "skip"
+        OVERWRITE = "overwrite"
+
+    api = types.ModuleType("dandi.download")
+    client = Mock()
+    monkeypatch.setattr(api, "download", client, raising=False)
+    if has_enum:
+        monkeypatch.setattr(api, "DownloadExisting", DownloadExisting, raising=False)
+    monkeypatch.setitem(sys.modules, "dandi", types.SimpleNamespace(download=api))
+    monkeypatch.setitem(sys.modules, "dandi.download", api)
+    backend = download.Dandi(study="000055", version="0.220127.0436", dset_dir=tmp_path)
+    backend._download(overwrite=overwrite)
+    mode = client.call_args.kwargs["existing"]
+    expected = DownloadExisting.OVERWRITE if overwrite else DownloadExisting.SKIP
+    if has_enum:
+        assert mode is expected
+    else:
+        assert type(mode) is str and mode == expected.value
 
 
 @pytest.mark.parametrize("subjects", [["60", "166"], None])
