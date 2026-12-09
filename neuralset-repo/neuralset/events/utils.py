@@ -70,16 +70,16 @@ def extract_events(obj: tp.Any, types: TypesParam | None = None) -> list[Event]:
     if isinstance(obj, pd.DataFrame):
         if helper is not None:
             obj = obj.loc[obj.type.isin(helper.names), :]
-        unknown = set(obj.type) - set(Event._CLASSES)
+        unknown = set(obj.type.unique()) - Event._CLASSES.keys()
         if unknown:
             logger.warning("Ignoring unknown event types: %s", unknown)
             obj = obj.loc[~obj.type.isin(unknown), :]
         # iloc beats itertuples for up to 2 rows
-        num = len(obj)
-        iterable = (obj.iloc[k, :] for k in range(num)) if num <= 2 else obj.itertuples()
-        out = [Event.from_dict(r) for r in iterable]
-        for i, e in zip(obj.index, out):
-            e._index = i  # noqa
+        if len(obj) > 2:
+            return [Event.from_dict(row) for row in obj.itertuples()]
+        out = [Event.from_dict(obj.iloc[k, :]) for k in range(len(obj))]
+        for i, event in zip(obj.index, out):
+            event._index = i
         return out
     if isinstance(obj, Event):
         obj = [obj]

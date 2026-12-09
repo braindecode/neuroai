@@ -40,6 +40,26 @@ def test_extract_events(tmp_path: Path) -> None:
     assert len(seg0_events) >= 1
 
 
+def test_extract_event_scalar_types_and_index() -> None:
+    frame = pd.DataFrame(
+        {
+            "type": ["Event"] * 3,
+            "start": [0.0, 1.0, 2.0],
+            "timeline": ["t"] * 3,
+            "value": [float("nan"), float("inf"), -0.0],
+            "nullable": pd.array([None, 5, None], dtype="Int64"),
+            "array": [np.array([np.nan])] * 3,
+        },
+        index=["a", "a", "c"],
+    )
+    first, second, third = utils.extract_events(frame)
+    assert [e._index for e in (first, second, third)] == list(frame.index)
+    assert "value" not in first.extra and "nullable" not in first.extra
+    assert second.extra["nullable"] == 5 and np.isposinf(second.extra["value"])
+    assert np.signbit(third.extra["value"])
+    assert np.isnan(first.extra["array"]).all()
+
+
 def test_special_loader_kwargs(tmp_path: Path) -> None:
     params: tp.Any = dict(path=tmp_path / "data", infra={"folder": tmp_path})
     study = FakeData2025(**params)

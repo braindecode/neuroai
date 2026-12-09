@@ -108,12 +108,12 @@ class Event(_Module):
         cls_ = cls._CLASSES[row["type"]]
         if not issubclass(cls_, cls):
             raise TypeError(f"{cls_} is not a subclass of {cls}")
-        fs = set(cls_.model_fields)  # type: ignore
+        fs = cls_.model_fields
         kwargs: dict[str, tp.Any] = {}
         extra = {}
         for k, v in row.items():
-            # pd.isna is elementwise on sequences (e.g. ndarray cells from parquet)
-            if not isinstance(v, (list, tuple, np.ndarray)) and pd.isna(v):
+            # Strings and integers are present; array-valued fields keep their own NaNs.
+            if not isinstance(v, (str, int, list, tuple, np.ndarray)) and pd.isna(v):
                 continue
             if k in fs:
                 kwargs[k] = v
