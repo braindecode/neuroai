@@ -1223,9 +1223,9 @@ class IeegExtractor(MneRaw):
                 )
 
     def _preprocess_raw(self, raw: mne.io.Raw, event: etypes.MneRaw) -> MneTimedArray:
-        raw = self._pick_channels(raw, self.picks)
-
         if self.drop_bads:
+            # Preserve validation of explicitly named picks after bad channels are removed.
+            raw = self._pick_channels(raw, self.picks)
             raw.load_data()
             raw = raw.drop_channels(raw.info["bads"])
 

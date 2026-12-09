@@ -1923,6 +1923,27 @@ def test_ieeg(test_data_path: Path) -> None:
     assert preproc_data.shape == (24, sfreq * duration), msg
 
 
+def test_ieeg_preprocessing_selects_channels_once(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    samples = np.arange(30, dtype=float).reshape(3, 10)
+    info = mne.create_info(["A1", "EKG", "A2"], 100, ["seeg", "ecg", "ecog"])
+    raw = mne.io.RawArray(samples, info, verbose=False)
+    calls = []
+    pick = mne.io.BaseRaw.pick
+
+    def count(self, *args, **kwargs):
+        calls.append(self.n_times)
+        return pick(self, *args, **kwargs)
+
+    monkeypatch.setattr(mne.io.BaseRaw, "pick", count)
+    extractor = ns.extractors.IeegExtractor(frequency="native", scaler=None)
+    signal = extractor._preprocess_raw(raw, SimpleNamespace(frequency=100))
+    assert calls == [10]
+    assert signal.ch_names == ["A1", "A2"]
+    np.testing.assert_array_equal(signal.data, samples[[0, 2]])
+
+
 def test_ieeg_default_picks_dbs(tmp_path: Path) -> None:
     info = mne.create_info(["L1-L2", "R1-R2", "ACC"], 100.0, ["dbs", "dbs", "misc"])
     fif = tmp_path / "dbs_raw.fif"
