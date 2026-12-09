@@ -219,11 +219,7 @@ def augment_events(
             for key, value in row.items()
             if key not in _FILE_FIELDS and not _missing(value)
         }
-        if "duration" not in common and "frequency" in common:
-            volumes = _n_volumes(row.filepath)
-            if volumes is not None:
-                common["duration"] = volumes / common["frequency"]
-        runs.append((Path(row.filepath).name, raws, common))
+        runs.append((str(row.filepath), raws, common))
     return _append_outputs(events, trees, runs)
 
 
@@ -254,7 +250,7 @@ def _append_outputs(
     runs: list[tuple[str, list[dict[str, str]], dict[str, tp.Any]]],
     partial: bool = False,
 ) -> pd.DataFrame:
-    """Append the derivative events of ``runs`` (label, accepted entities, common fields)."""
+    """Append matches for each (raw path or declared run label, entities, common fields)."""
     if not derivatives:
         return events  # no derivative tree in the study
     if {"type", "filepath"} <= set(events.columns) and any(
@@ -262,7 +258,8 @@ def _append_outputs(
     ):
         return events  # the study selects its derivatives itself
     additions = []
-    for label, raws, common in runs:
+    for source, raws, common in runs:
+        label = Path(source).name
         outputs = []
         for derivative in derivatives:
             found = derivative.outputs_of(raws, common, partial)
@@ -281,19 +278,26 @@ def _append_outputs(
                     derivative.folder,
                 )
             outputs.extend(found)
-        if "duration" not in common and "frequency" in common:
-            volume = next(
-                (
-                    e["filepath"]
-                    for e in outputs
-                    if e["filepath"].endswith((".nii.gz", ".nii"))
-                ),
-                None,
-            )
-            volumes = None if volume is None else _n_volumes(volume)
+        if outputs and "duration" not in common and "frequency" in common:
+            # A raw header is needed only when a matched derivative inherits its duration.
+            volumes = None if partial else _n_volumes(source)
             if volumes is not None:
-                for event in outputs:
-                    event["duration"] = volumes / common["frequency"]
+                # Preserve the inherited field order in the returned DataFrame.
+                duration = volumes / common["frequency"]
+                outputs = [{**common, "duration": duration, **event} for event in outputs]
+            else:
+                volume = next(
+                    (
+                        event["filepath"]
+                        for event in outputs
+                        if event["filepath"].endswith((".nii.gz", ".nii"))
+                    ),
+                    None,
+                )
+                volumes = None if volume is None else _n_volumes(volume)
+                if volumes is not None:
+                    for event in outputs:
+                        event["duration"] = volumes / common["frequency"]
         additions.extend(outputs)
     folders: dict[tuple[str, str], list[str]] = {}
     for event in additions:

@@ -83,6 +83,22 @@ def test_augment_without_derivatives_skips_raw_header() -> None:
     load.assert_not_called()
 
 
+def test_augment_with_unmatched_derivatives_skips_raw_header(tmp_path: Path) -> None:
+    _tree(
+        tmp_path / "derivatives/fmriprep",
+        "sub-01/ses-01/func",
+        ["space-T1w_desc-preproc_bold.nii.gz"],
+    )
+    events = pd.DataFrame(
+        [dict(type="Fmri", filepath="sub-02_task-other_bold.nii.gz", frequency=0.5)]
+    )
+    trees = fmri_derivatives.find_derivatives(tmp_path)
+    assert len(trees) == 1
+    with patch.object(nibabel, "load") as load:
+        assert fmri_derivatives.augment_events(events, trees) is events
+    load.assert_not_called()
+
+
 def test_augment_events(tmp_path: Path) -> None:
     _tree(
         tmp_path / "download/fmriprep",
@@ -100,6 +116,10 @@ def test_augment_events(tmp_path: Path) -> None:
     )
     trees = fmri_derivatives.find_derivatives(tmp_path)
     out = fmri_derivatives.augment_events(events, trees)
+    assert list(out.columns)[len(events.columns) : 2 + len(events.columns)] == [
+        "duration",
+        "space",
+    ]
     added = out.iloc[len(events) :]
     columns = ["space", "preproc", "derivatives_folder", "split", "frequency", "duration"]
     assert added[columns].to_dict("records") == [
