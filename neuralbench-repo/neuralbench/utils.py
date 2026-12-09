@@ -7,15 +7,19 @@
 """Utility functions."""
 
 import logging
+import os
 import random
 import typing as tp
 from copy import copy
 from hashlib import sha1
 from pathlib import Path
+from uuid import uuid4
 
 import lightning.pytorch as pl
 import numpy as np
 import torch
+from lightning.pytorch.plugins.io import TorchCheckpointIO
+from lightning.pytorch.strategies import DDPStrategy, SingleDeviceStrategy
 from sklearn.utils import compute_class_weight
 from torch import nn
 from torch.utils.data import DataLoader
@@ -396,6 +400,37 @@ def compute_class_weights_from_dataset(
     return loss_kwargs, y_true
 
 
+class _LocalCheckpointIO(TorchCheckpointIO):
+    """Keep local checkpoints on one filesystem through atomic publication."""
+
+    def save_checkpoint(
+        self,
+        checkpoint: dict[str, tp.Any],
+        path: str | Path,
+        storage_options: tp.Any = None,
+    ) -> None:
+        target = Path(path)
+        if (
+            storage_options is not None
+            or not target.is_absolute()
+            or str(path).startswith("//")
+            or "::" in str(path)
+        ):
+            return super().save_checkpoint(checkpoint, path, storage_options)
+
+        target.parent.mkdir(parents=True, exist_ok=True)
+        temporary = target.with_name(f".checkpoint-{uuid4().hex}.tmp")
+        # Exclusive creation honors the process umask without changing it.
+        stream = temporary.open("xb")
+        try:
+            with stream:
+                torch.save(checkpoint, stream)
+            temporary.replace(target)
+        except BaseException:
+            temporary.unlink(missing_ok=True)
+            raise
+
+
 class TrainerConfig(ns.BaseModel):
     """Joint configuration for Trainer and some callbacks."""
 
@@ -445,7 +480,7 @@ class TrainerConfig(ns.BaseModel):
             from lightning.fabric.plugins.environments import LightningEnvironment
 
             extra["plugins"] = [LightningEnvironment()]
-        return pl.Trainer(
+        trainer = pl.Trainer(
             strategy="auto" if single_process else self.strategy,
             precision=self.precision,  # type: ignore[arg-type]
             accelerator=self.accelerator if accelerator is None else accelerator,
@@ -466,6 +501,14 @@ class TrainerConfig(ns.BaseModel):
             enable_model_summary=False,
             **extra,
         )
+        strategy = trainer.strategy
+        if (
+            os.name == "posix"
+            and type(strategy) in (SingleDeviceStrategy, DDPStrategy)
+            and type(strategy.checkpoint_io) is TorchCheckpointIO
+        ):
+            strategy.checkpoint_io = _LocalCheckpointIO()
+        return trainer
 
 
 class SequenceLabelEncoder(LabelEncoder):
