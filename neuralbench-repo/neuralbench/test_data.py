@@ -46,6 +46,9 @@ def test_static_trigger_targets_preserve_window_order_and_rng(
     targets = get_targets_from_dataset(dataset)
     torch.testing.assert_close(targets, expected, rtol=0, atol=0)
     assert torch.equal(torch.get_rng_state(), rng)
+    dataset.segments.durations[0] = -1
+    with pytest.raises(ValueError, match="duration must be >= 0"):
+        get_targets_from_dataset(dataset)
 
 
 def test_split_batch_size_and_shuffle(build_data):

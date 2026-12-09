@@ -384,7 +384,7 @@ class BaseExtractor(base.NamedModel, base._Module):
                 defaults[key] = torch.zeros(shape, dtype=out[key].dtype), freq
         # once every output succeeded; a new dict, not shared with model copies
         if defaults:
-            self._missing_default = missing_default | defaults
+            self._missing_default = self._missing_default | defaults
         if self._effective_frequency is None and "" in self._missing_default:
             self._effective_frequency = self._missing_default[""][1]
         return out

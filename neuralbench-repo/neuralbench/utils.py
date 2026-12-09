@@ -295,6 +295,8 @@ def get_targets_from_dataset(dataset: SegmentDataset) -> torch.Tensor:
         and target.batch_transform is None
         and target._missing_default.keys() == {""}
         and len(dataset)
+        and np.isfinite(dataset.segments.starts).all()
+        and (dataset.segments.durations >= 0).all()
     ):
         triggers, inverse = dataset.segments.unique_triggers()
         if all(isinstance(t, target._event_types_helper.classes) for t in triggers):
