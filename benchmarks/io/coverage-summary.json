@@ -1,17 +1,17 @@
 {
-  "observed_utc": "2026-12-09T23:35:26+00:00",
+  "observed_utc": "2026-12-09T23:54:27+00:00",
   "4d8099e": {
     "catalog": {
       "status": {
         "process_exit": 1,
-        "pending": 38,
+        "pending": 34,
         "error": 54,
         "unreleased": 27,
-        "ok": 107
+        "ok": 111
       },
-      "count_and_prediction_matches": 107,
-      "matches_including_dense_and_order": 106,
-      "declared_source_counts_matched_among_prediction_matches": 104,
+      "count_and_prediction_matches": 110,
+      "matches_including_dense_and_order": 109,
+      "declared_source_counts_matched_among_prediction_matches": 107,
       "observed_prediction_disagreements": []
     },
     "lite": {
@@ -61,30 +61,30 @@
       }
     },
     "training": {
-      "observed_utc": "2026-12-09T23:34:56+00:00",
+      "observed_utc": "2026-12-09T23:53:20+00:00",
       "commit": "4d8099e85c4cc7ef369172ffc35e2b2ec759cbea",
       "seeds": 600,
       "status": {
-        "superseded or preceding fit in flight": 529,
-        "reference_complete": 71
+        "superseded or preceding fit in flight": 524,
+        "reference_complete": 76
       },
       "prior_matched_seed_pairs": 110,
       "baseline_comparisons": {
-        "exact": 69
+        "exact": 71
       }
     }
   },
   "1199145": {
     "catalog": {
       "status": {
-        "pending": 98,
-        "error": 24,
-        "unreleased": 27,
-        "ok": 78
+        "pending": 41,
+        "ok": 121,
+        "error": 38,
+        "unreleased": 27
       },
-      "count_and_prediction_matches": 78,
-      "matches_including_dense_and_order": 77,
-      "declared_source_counts_matched_among_prediction_matches": 76,
+      "count_and_prediction_matches": 120,
+      "matches_including_dense_and_order": 119,
+      "declared_source_counts_matched_among_prediction_matches": 117,
       "observed_prediction_disagreements": []
     },
     "lite": {
@@ -100,31 +100,31 @@
       },
       "ieeg": {
         "status": {
-          "ok": 1,
-          "pending": 4,
+          "ok": 3,
+          "pending": 2,
           "unreleased": 2
         },
-        "count_and_prediction_matches": 1,
-        "matches_including_dense_and_order": 1,
-        "declared_source_counts_matched_among_prediction_matches": 1,
+        "count_and_prediction_matches": 3,
+        "matches_including_dense_and_order": 3,
+        "declared_source_counts_matched_among_prediction_matches": 3,
         "observed_prediction_disagreements": []
       },
       "meg": {
         "status": {
           "error": 1,
-          "ok": 2,
-          "pending": 3,
+          "ok": 3,
+          "pending": 2,
           "unreleased": 1
         },
-        "count_and_prediction_matches": 2,
-        "matches_including_dense_and_order": 2,
-        "declared_source_counts_matched_among_prediction_matches": 2,
+        "count_and_prediction_matches": 3,
+        "matches_including_dense_and_order": 3,
+        "declared_source_counts_matched_among_prediction_matches": 3,
         "observed_prediction_disagreements": []
       },
       "fmri": {
         "status": {
-          "error": 2,
-          "pending": 3,
+          "error": 3,
+          "pending": 2,
           "unreleased": 2
         },
         "count_and_prediction_matches": 0,
@@ -134,22 +134,24 @@
       }
     },
     "training": {
-      "observed_utc": "2026-12-09T23:35:00+00:00",
+      "observed_utc": "2026-12-09T23:53:24+00:00",
       "commit": "1199145be15a8f5955e59e76888741a24f9fd482",
       "seeds": 600,
       "status": {
-        "dedicated_node_local": 6,
-        "queued": 510,
-        "awaiting data recovery": 69,
-        "reference_complete": 15
+        "dedicated_node_local": 9,
+        "queued": 453,
+        "awaiting data recovery": 114,
+        "reference_complete": 23,
+        "error": 1
       },
       "prior_matched_seed_pairs": 110,
       "baseline_comparisons": {
-        "exact": 15
+        "exact": 22
       },
       "comparison_sources": {
-        "historical": 9,
-        "independent matched schedules": 6
+        "historical": 15,
+        "independent matched schedules": 6,
+        "new shared prepared inputs": 1
       }
     }
   },

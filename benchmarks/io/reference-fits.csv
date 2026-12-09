@@ -209,10 +209,10 @@ revision,entry,study,seed,lite,state,test_windows,baseline_parity,source_complet
 4d8099e,ieeg-seizure_onset_zone-default,Duan2026OmniIeeg,33,False,superseded or preceding fit in flight,,,unverified
 4d8099e,ieeg-seizure_onset_zone-default,Duan2026OmniIeeg,34,False,superseded or preceding fit in flight,,,unverified
 4d8099e,ieeg-seizure_onset_zone-default,Duan2026OmniIeeg,35,False,superseded or preceding fit in flight,,,unverified
-4d8099e,ieeg-spikes-default,Boran2020Dataset,33,False,superseded or preceding fit in flight,,,both declared counts matched
+4d8099e,ieeg-spikes-default,Boran2020Dataset,33,False,reference_complete,1120,exact,both declared counts matched
 4d8099e,ieeg-spikes-default,Boran2020Dataset,34,False,superseded or preceding fit in flight,,,both declared counts matched
 4d8099e,ieeg-spikes-default,Boran2020Dataset,35,False,superseded or preceding fit in flight,,,both declared counts matched
-4d8099e,ieeg-syllable-default,Bouchard2013Functional,33,True,superseded or preceding fit in flight,,,both declared counts matched
+4d8099e,ieeg-syllable-default,Bouchard2013Functional,33,True,reference_complete,2556,,both declared counts matched
 4d8099e,ieeg-syllable-default,Bouchard2013Functional,34,True,superseded or preceding fit in flight,,,both declared counts matched
 4d8099e,ieeg-syllable-default,Bouchard2013Functional,35,True,superseded or preceding fit in flight,,,both declared counts matched
 4d8099e,ieeg-video-default,Keles2024Multimodal,33,False,superseded or preceding fit in flight,,,unverified
@@ -242,7 +242,7 @@ revision,entry,study,seed,lite,state,test_windows,baseline_parity,source_complet
 4d8099e,meg-depression_diagnosis-default,Pirrung2025Hypoactivation,33,True,superseded or preceding fit in flight,,,both declared counts matched
 4d8099e,meg-depression_diagnosis-default,Pirrung2025Hypoactivation,34,True,superseded or preceding fit in flight,,,both declared counts matched
 4d8099e,meg-depression_diagnosis-default,Pirrung2025Hypoactivation,35,True,superseded or preceding fit in flight,,,both declared counts matched
-4d8099e,meg-feedback_valence-default,Pirrung2025Hypoactivation,33,True,superseded or preceding fit in flight,,,both declared counts matched
+4d8099e,meg-feedback_valence-default,Pirrung2025Hypoactivation,33,True,reference_complete,3920,,both declared counts matched
 4d8099e,meg-feedback_valence-default,Pirrung2025Hypoactivation,34,True,superseded or preceding fit in flight,,,both declared counts matched
 4d8099e,meg-feedback_valence-default,Pirrung2025Hypoactivation,35,True,superseded or preceding fit in flight,,,both declared counts matched
 4d8099e,meg-go_nogo-default,Nugent2022NimhGonogo,33,False,superseded or preceding fit in flight,,,both declared counts matched
@@ -341,7 +341,7 @@ revision,entry,study,seed,lite,state,test_windows,baseline_parity,source_complet
 4d8099e,eeg-ern-kueper2024,Kueper2024Eeg,33,False,reference_complete,449,exact,both declared counts matched
 4d8099e,eeg-ern-kueper2024,Kueper2024Eeg,34,False,superseded or preceding fit in flight,,,both declared counts matched
 4d8099e,eeg-ern-kueper2024,Kueper2024Eeg,35,False,superseded or preceding fit in flight,,,both declared counts matched
-4d8099e,eeg-image-default,Zhang2025LargeEeg,33,False,superseded or preceding fit in flight,,,both declared counts matched
+4d8099e,eeg-image-default,Zhang2025LargeEeg,33,False,reference_complete,10000,,both declared counts matched
 4d8099e,eeg-image-default,Zhang2025LargeEeg,34,False,superseded or preceding fit in flight,,,both declared counts matched
 4d8099e,eeg-image-default,Zhang2025LargeEeg,35,False,superseded or preceding fit in flight,,,both declared counts matched
 4d8099e,eeg-image-gifford2022,Gifford2022Large,33,False,superseded or preceding fit in flight,,,unverified
@@ -350,7 +350,7 @@ revision,entry,study,seed,lite,state,test_windows,baseline_parity,source_complet
 4d8099e,eeg-image-grootswagers2022human,Grootswagers2022Human,33,False,superseded or preceding fit in flight,,,unverified
 4d8099e,eeg-image-grootswagers2022human,Grootswagers2022Human,34,False,superseded or preceding fit in flight,,,unverified
 4d8099e,eeg-image-grootswagers2022human,Grootswagers2022Human,35,False,superseded or preceding fit in flight,,,unverified
-4d8099e,eeg-image-xu2024alljoined,Xu2024Alljoined,33,False,superseded or preceding fit in flight,,,both declared counts matched
+4d8099e,eeg-image-xu2024alljoined,Xu2024Alljoined,33,False,reference_complete,9909,exact,both declared counts matched
 4d8099e,eeg-image-xu2024alljoined,Xu2024Alljoined,34,False,superseded or preceding fit in flight,,,both declared counts matched
 4d8099e,eeg-image-xu2024alljoined,Xu2024Alljoined,35,False,superseded or preceding fit in flight,,,both declared counts matched
 4d8099e,eeg-image-xu2025alljoined,Xu2025Alljoined,33,False,superseded or preceding fit in flight,,,unverified
@@ -572,9 +572,9 @@ revision,entry,study,seed,lite,state,test_windows,baseline_parity,source_complet
 4d8099e,eeg-ssvep-kalunga2016,Kalunga2016Online,33,False,reference_complete,192,exact,both declared counts matched
 4d8099e,eeg-ssvep-kalunga2016,Kalunga2016Online,34,False,superseded or preceding fit in flight,,,both declared counts matched
 4d8099e,eeg-ssvep-kalunga2016,Kalunga2016Online,35,False,superseded or preceding fit in flight,,,both declared counts matched
-4d8099e,eeg-ssvep-lee2019ssvep,Lee2019EegSsvep,33,False,superseded or preceding fit in flight,,,unverified
-4d8099e,eeg-ssvep-lee2019ssvep,Lee2019EegSsvep,34,False,superseded or preceding fit in flight,,,unverified
-4d8099e,eeg-ssvep-lee2019ssvep,Lee2019EegSsvep,35,False,superseded or preceding fit in flight,,,unverified
+4d8099e,eeg-ssvep-lee2019ssvep,Lee2019EegSsvep,33,False,superseded or preceding fit in flight,,,both declared counts matched
+4d8099e,eeg-ssvep-lee2019ssvep,Lee2019EegSsvep,34,False,superseded or preceding fit in flight,,,both declared counts matched
+4d8099e,eeg-ssvep-lee2019ssvep,Lee2019EegSsvep,35,False,superseded or preceding fit in flight,,,both declared counts matched
 4d8099e,eeg-ssvep-nakanishi2015,Nakanishi2015Comparison,33,False,reference_complete,360,exact,both declared counts matched
 4d8099e,eeg-ssvep-nakanishi2015,Nakanishi2015Comparison,34,False,superseded or preceding fit in flight,,,both declared counts matched
 4d8099e,eeg-ssvep-nakanishi2015,Nakanishi2015Comparison,35,False,superseded or preceding fit in flight,,,both declared counts matched
@@ -623,12 +623,12 @@ revision,entry,study,seed,lite,state,test_windows,baseline_parity,source_complet
 1199145,fmri-dementia_diagnosis-default,Jack2008Alzheimers,33,True,queued,,,unverified
 1199145,fmri-dementia_diagnosis-default,Jack2008Alzheimers,34,True,queued,,,unverified
 1199145,fmri-dementia_diagnosis-default,Jack2008Alzheimers,35,True,queued,,,unverified
-1199145,fmri-emotion-default,Pinho2018Individual,33,True,queued,,,unverified
-1199145,fmri-emotion-default,Pinho2018Individual,34,True,queued,,,unverified
-1199145,fmri-emotion-default,Pinho2018Individual,35,True,queued,,,unverified
-1199145,fmri-face_perception-default,Pinho2018Individual,33,False,queued,,,unverified
-1199145,fmri-face_perception-default,Pinho2018Individual,34,False,queued,,,unverified
-1199145,fmri-face_perception-default,Pinho2018Individual,35,False,queued,,,unverified
+1199145,fmri-emotion-default,Pinho2018Individual,33,True,awaiting data recovery,,,unverified
+1199145,fmri-emotion-default,Pinho2018Individual,34,True,awaiting data recovery,,,unverified
+1199145,fmri-emotion-default,Pinho2018Individual,35,True,awaiting data recovery,,,unverified
+1199145,fmri-face_perception-default,Pinho2018Individual,33,False,awaiting data recovery,,,unverified
+1199145,fmri-face_perception-default,Pinho2018Individual,34,False,awaiting data recovery,,,unverified
+1199145,fmri-face_perception-default,Pinho2018Individual,35,False,awaiting data recovery,,,unverified
 1199145,fmri-fluid_reasoning-default,VanEssen2012HumanRest,33,False,awaiting data recovery,,,unverified
 1199145,fmri-fluid_reasoning-default,VanEssen2012HumanRest,34,False,awaiting data recovery,,,unverified
 1199145,fmri-fluid_reasoning-default,VanEssen2012HumanRest,35,False,awaiting data recovery,,,unverified
@@ -650,24 +650,24 @@ revision,entry,study,seed,lite,state,test_windows,baseline_parity,source_complet
 1199145,fmri-inhibitory_control-default,VanEssen2012HumanRest,33,False,awaiting data recovery,,,unverified
 1199145,fmri-inhibitory_control-default,VanEssen2012HumanRest,34,False,awaiting data recovery,,,unverified
 1199145,fmri-inhibitory_control-default,VanEssen2012HumanRest,35,False,awaiting data recovery,,,unverified
-1199145,fmri-linguistic_structure-default,Pinho2018Individual,33,False,queued,,,unverified
-1199145,fmri-linguistic_structure-default,Pinho2018Individual,34,False,queued,,,unverified
-1199145,fmri-linguistic_structure-default,Pinho2018Individual,35,False,queued,,,unverified
-1199145,fmri-mental_arithmetic-default,Pinho2018Individual,33,False,queued,,,unverified
-1199145,fmri-mental_arithmetic-default,Pinho2018Individual,34,False,queued,,,unverified
-1199145,fmri-mental_arithmetic-default,Pinho2018Individual,35,False,queued,,,unverified
-1199145,fmri-mental_workload-default,Pinho2018Individual,33,False,queued,,,unverified
-1199145,fmri-mental_workload-default,Pinho2018Individual,34,False,queued,,,unverified
-1199145,fmri-mental_workload-default,Pinho2018Individual,35,False,queued,,,unverified
+1199145,fmri-linguistic_structure-default,Pinho2018Individual,33,False,awaiting data recovery,,,unverified
+1199145,fmri-linguistic_structure-default,Pinho2018Individual,34,False,awaiting data recovery,,,unverified
+1199145,fmri-linguistic_structure-default,Pinho2018Individual,35,False,awaiting data recovery,,,unverified
+1199145,fmri-mental_arithmetic-default,Pinho2018Individual,33,False,awaiting data recovery,,,unverified
+1199145,fmri-mental_arithmetic-default,Pinho2018Individual,34,False,awaiting data recovery,,,unverified
+1199145,fmri-mental_arithmetic-default,Pinho2018Individual,35,False,awaiting data recovery,,,unverified
+1199145,fmri-mental_workload-default,Pinho2018Individual,33,False,awaiting data recovery,,,unverified
+1199145,fmri-mental_workload-default,Pinho2018Individual,34,False,awaiting data recovery,,,unverified
+1199145,fmri-mental_workload-default,Pinho2018Individual,35,False,awaiting data recovery,,,unverified
 1199145,fmri-music-default,Sachs2025Emotions,33,False,awaiting data recovery,,,unverified
 1199145,fmri-music-default,Sachs2025Emotions,34,False,awaiting data recovery,,,unverified
 1199145,fmri-music-default,Sachs2025Emotions,35,False,awaiting data recovery,,,unverified
 1199145,fmri-neuroticism-default,VanEssen2012HumanRest,33,False,awaiting data recovery,,,unverified
 1199145,fmri-neuroticism-default,VanEssen2012HumanRest,34,False,awaiting data recovery,,,unverified
 1199145,fmri-neuroticism-default,VanEssen2012HumanRest,35,False,awaiting data recovery,,,unverified
-1199145,fmri-object_position-default,Pinho2018Individual,33,False,queued,,,unverified
-1199145,fmri-object_position-default,Pinho2018Individual,34,False,queued,,,unverified
-1199145,fmri-object_position-default,Pinho2018Individual,35,False,queued,,,unverified
+1199145,fmri-object_position-default,Pinho2018Individual,33,False,awaiting data recovery,,,unverified
+1199145,fmri-object_position-default,Pinho2018Individual,34,False,awaiting data recovery,,,unverified
+1199145,fmri-object_position-default,Pinho2018Individual,35,False,awaiting data recovery,,,unverified
 1199145,fmri-openness-default,VanEssen2012HumanRest,33,False,awaiting data recovery,,,unverified
 1199145,fmri-openness-default,VanEssen2012HumanRest,34,False,awaiting data recovery,,,unverified
 1199145,fmri-openness-default,VanEssen2012HumanRest,35,False,awaiting data recovery,,,unverified
@@ -683,24 +683,24 @@ revision,entry,study,seed,lite,state,test_windows,baseline_parity,source_complet
 1199145,fmri-visual_category-default,Allen2022MassiveRaw,33,False,awaiting data recovery,,,unverified
 1199145,fmri-visual_category-default,Allen2022MassiveRaw,34,False,awaiting data recovery,,,unverified
 1199145,fmri-visual_category-default,Allen2022MassiveRaw,35,False,awaiting data recovery,,,unverified
-1199145,fmri-_object_position_anti2clock-default,Pinho2018Individual,33,False,queued,,,unverified
-1199145,fmri-_object_position_anti2clock-default,Pinho2018Individual,34,False,queued,,,unverified
-1199145,fmri-_object_position_anti2clock-default,Pinho2018Individual,35,False,queued,,,unverified
+1199145,fmri-_object_position_anti2clock-default,Pinho2018Individual,33,False,awaiting data recovery,,,unverified
+1199145,fmri-_object_position_anti2clock-default,Pinho2018Individual,34,False,awaiting data recovery,,,unverified
+1199145,fmri-_object_position_anti2clock-default,Pinho2018Individual,35,False,awaiting data recovery,,,unverified
 1199145,fmri-_music_swapped_compositions-default,Sachs2025Emotions,33,False,awaiting data recovery,,,unverified
 1199145,fmri-_music_swapped_compositions-default,Sachs2025Emotions,34,False,awaiting data recovery,,,unverified
 1199145,fmri-_music_swapped_compositions-default,Sachs2025Emotions,35,False,awaiting data recovery,,,unverified
-1199145,fmri-_mental_workload_swapped_halves-default,Pinho2018Individual,33,False,queued,,,unverified
-1199145,fmri-_mental_workload_swapped_halves-default,Pinho2018Individual,34,False,queued,,,unverified
-1199145,fmri-_mental_workload_swapped_halves-default,Pinho2018Individual,35,False,queued,,,unverified
-1199145,fmri-_mental_arithmetic_swapped_halves-default,Pinho2018Individual,33,False,queued,,,unverified
-1199145,fmri-_mental_arithmetic_swapped_halves-default,Pinho2018Individual,34,False,queued,,,unverified
-1199145,fmri-_mental_arithmetic_swapped_halves-default,Pinho2018Individual,35,False,queued,,,unverified
-1199145,fmri-_emotion_swapped_halves-default,Pinho2018Individual,33,False,queued,,,unverified
-1199145,fmri-_emotion_swapped_halves-default,Pinho2018Individual,34,False,queued,,,unverified
-1199145,fmri-_emotion_swapped_halves-default,Pinho2018Individual,35,False,queued,,,unverified
-1199145,fmri-_face_perception_swapped_halves-default,Pinho2018Individual,33,False,queued,,,unverified
-1199145,fmri-_face_perception_swapped_halves-default,Pinho2018Individual,34,False,queued,,,unverified
-1199145,fmri-_face_perception_swapped_halves-default,Pinho2018Individual,35,False,queued,,,unverified
+1199145,fmri-_mental_workload_swapped_halves-default,Pinho2018Individual,33,False,awaiting data recovery,,,unverified
+1199145,fmri-_mental_workload_swapped_halves-default,Pinho2018Individual,34,False,awaiting data recovery,,,unverified
+1199145,fmri-_mental_workload_swapped_halves-default,Pinho2018Individual,35,False,awaiting data recovery,,,unverified
+1199145,fmri-_mental_arithmetic_swapped_halves-default,Pinho2018Individual,33,False,awaiting data recovery,,,unverified
+1199145,fmri-_mental_arithmetic_swapped_halves-default,Pinho2018Individual,34,False,awaiting data recovery,,,unverified
+1199145,fmri-_mental_arithmetic_swapped_halves-default,Pinho2018Individual,35,False,awaiting data recovery,,,unverified
+1199145,fmri-_emotion_swapped_halves-default,Pinho2018Individual,33,False,awaiting data recovery,,,unverified
+1199145,fmri-_emotion_swapped_halves-default,Pinho2018Individual,34,False,awaiting data recovery,,,unverified
+1199145,fmri-_emotion_swapped_halves-default,Pinho2018Individual,35,False,awaiting data recovery,,,unverified
+1199145,fmri-_face_perception_swapped_halves-default,Pinho2018Individual,33,False,awaiting data recovery,,,unverified
+1199145,fmri-_face_perception_swapped_halves-default,Pinho2018Individual,34,False,awaiting data recovery,,,unverified
+1199145,fmri-_face_perception_swapped_halves-default,Pinho2018Individual,35,False,awaiting data recovery,,,unverified
 1199145,fnirs-action_observation-default,Li2020Brain,33,False,queued,,,both declared counts matched
 1199145,fnirs-action_observation-default,Li2020Brain,34,False,queued,,,both declared counts matched
 1199145,fnirs-action_observation-default,Li2020Brain,35,False,queued,,,both declared counts matched
@@ -762,14 +762,14 @@ revision,entry,study,seed,lite,state,test_windows,baseline_parity,source_complet
 1199145,ieeg-arm_emg-default,Pollina2026Decoupling,34,False,queued,,,both declared counts matched
 1199145,ieeg-arm_emg-default,Pollina2026Decoupling,35,False,queued,,,both declared counts matched
 1199145,ieeg-attention_direction-default,Hammer2024Antagonistic,33,True,reference_complete,629,exact,both declared counts matched
-1199145,ieeg-attention_direction-default,Hammer2024Antagonistic,34,True,queued,,,both declared counts matched
+1199145,ieeg-attention_direction-default,Hammer2024Antagonistic,34,True,error,,,both declared counts matched
 1199145,ieeg-attention_direction-default,Hammer2024Antagonistic,35,True,queued,,,both declared counts matched
 1199145,ieeg-clinical_event-default,Nejedly2020MulticenterMayo,33,True,queued,,,unverified
 1199145,ieeg-clinical_event-default,Nejedly2020MulticenterMayo,34,True,queued,,,unverified
 1199145,ieeg-clinical_event-default,Nejedly2020MulticenterMayo,35,True,queued,,,unverified
-1199145,ieeg-cursor_position-default,Miller2019Library,33,False,queued,,,unverified
-1199145,ieeg-cursor_position-default,Miller2019Library,34,False,queued,,,unverified
-1199145,ieeg-cursor_position-default,Miller2019Library,35,False,queued,,,unverified
+1199145,ieeg-cursor_position-default,Miller2019Library,33,False,awaiting data recovery,,,unverified
+1199145,ieeg-cursor_position-default,Miller2019Library,34,False,awaiting data recovery,,,unverified
+1199145,ieeg-cursor_position-default,Miller2019Library,35,False,awaiting data recovery,,,unverified
 1199145,ieeg-high_freq_oscillation-default,Duan2026OmniIeegHfo,33,False,awaiting data recovery,,,unverified
 1199145,ieeg-high_freq_oscillation-default,Duan2026OmniIeegHfo,34,False,awaiting data recovery,,,unverified
 1199145,ieeg-high_freq_oscillation-default,Duan2026OmniIeegHfo,35,False,awaiting data recovery,,,unverified
@@ -779,12 +779,12 @@ revision,entry,study,seed,lite,state,test_windows,baseline_parity,source_complet
 1199145,ieeg-meg_sensors-default,Rassoulou2024Exploring,33,False,queued,,,both declared counts matched
 1199145,ieeg-meg_sensors-default,Rassoulou2024Exploring,34,False,queued,,,both declared counts matched
 1199145,ieeg-meg_sensors-default,Rassoulou2024Exploring,35,False,queued,,,both declared counts matched
-1199145,ieeg-motor_execution-default,Miller2019Library,33,False,queued,,,unverified
-1199145,ieeg-motor_execution-default,Miller2019Library,34,False,queued,,,unverified
-1199145,ieeg-motor_execution-default,Miller2019Library,35,False,queued,,,unverified
-1199145,ieeg-motor_imagery-default,Miller2019Library,33,False,queued,,,unverified
-1199145,ieeg-motor_imagery-default,Miller2019Library,34,False,queued,,,unverified
-1199145,ieeg-motor_imagery-default,Miller2019Library,35,False,queued,,,unverified
+1199145,ieeg-motor_execution-default,Miller2019Library,33,False,awaiting data recovery,,,unverified
+1199145,ieeg-motor_execution-default,Miller2019Library,34,False,awaiting data recovery,,,unverified
+1199145,ieeg-motor_execution-default,Miller2019Library,35,False,awaiting data recovery,,,unverified
+1199145,ieeg-motor_imagery-default,Miller2019Library,33,False,awaiting data recovery,,,unverified
+1199145,ieeg-motor_imagery-default,Miller2019Library,34,False,awaiting data recovery,,,unverified
+1199145,ieeg-motor_imagery-default,Miller2019Library,35,False,awaiting data recovery,,,unverified
 1199145,ieeg-music-default,Bellier2023Music,33,False,queued,,,both declared counts matched
 1199145,ieeg-music-default,Bellier2023Music,34,False,queued,,,both declared counts matched
 1199145,ieeg-music-default,Bellier2023Music,35,False,queued,,,both declared counts matched
@@ -903,7 +903,7 @@ revision,entry,study,seed,lite,state,test_windows,baseline_parity,source_complet
 1199145,eeg-audiovisual_stimulus-default,Mne2013SampleEeg,34,False,queued,,,both declared counts matched
 1199145,eeg-audiovisual_stimulus-default,Mne2013SampleEeg,35,False,queued,,,both declared counts matched
 1199145,eeg-clinical_event-default,Harati2015Tuev,33,True,reference_complete,4958,exact,both declared counts matched
-1199145,eeg-clinical_event-default,Harati2015Tuev,34,True,queued,,,both declared counts matched
+1199145,eeg-clinical_event-default,Harati2015Tuev,34,True,reference_complete,4958,,both declared counts matched
 1199145,eeg-clinical_event-default,Harati2015Tuev,35,True,queued,,,both declared counts matched
 1199145,eeg-cvep-default,Thielen2021From,33,False,queued,,,both declared counts matched
 1199145,eeg-cvep-default,Thielen2021From,34,False,queued,,,both declared counts matched
@@ -920,25 +920,25 @@ revision,entry,study,seed,lite,state,test_windows,baseline_parity,source_complet
 1199145,eeg-cvep-castillos2023cvep40,CabreraCastillos2023BurstCvep40,33,False,reference_complete,180,exact,both declared counts matched
 1199145,eeg-cvep-castillos2023cvep40,CabreraCastillos2023BurstCvep40,34,False,queued,,,both declared counts matched
 1199145,eeg-cvep-castillos2023cvep40,CabreraCastillos2023BurstCvep40,35,False,queued,,,both declared counts matched
-1199145,eeg-cvep-martinezCagigal2023checker,MartinezCagigal2023Dataset,33,False,queued,,,both declared counts matched
+1199145,eeg-cvep-martinezCagigal2023checker,MartinezCagigal2023Dataset,33,False,reference_complete,4608,exact,both declared counts matched
 1199145,eeg-cvep-martinezCagigal2023checker,MartinezCagigal2023Dataset,34,False,queued,,,both declared counts matched
 1199145,eeg-cvep-martinezCagigal2023checker,MartinezCagigal2023Dataset,35,False,queued,,,both declared counts matched
 1199145,eeg-cvep-martinezCagigal2023pary,MartinezCagigal2024Dataset,33,False,queued,,,unverified
 1199145,eeg-cvep-martinezCagigal2023pary,MartinezCagigal2024Dataset,34,False,queued,,,unverified
 1199145,eeg-cvep-martinezCagigal2023pary,MartinezCagigal2024Dataset,35,False,queued,,,unverified
-1199145,eeg-dementia_diagnosis-default,Miltiadous2023Dice,33,False,queued,,,both declared counts matched
+1199145,eeg-dementia_diagnosis-default,Miltiadous2023Dice,33,False,reference_complete,2888,exact,both declared counts matched
 1199145,eeg-dementia_diagnosis-default,Miltiadous2023Dice,34,False,queued,,,both declared counts matched
 1199145,eeg-dementia_diagnosis-default,Miltiadous2023Dice,35,False,queued,,,both declared counts matched
-1199145,eeg-emotion-default,Chen2023Large,33,True,queued,,,unverified
-1199145,eeg-emotion-default,Chen2023Large,34,True,queued,,,unverified
-1199145,eeg-emotion-default,Chen2023Large,35,True,queued,,,unverified
+1199145,eeg-emotion-default,Chen2023Large,33,True,awaiting data recovery,,,unverified
+1199145,eeg-emotion-default,Chen2023Large,34,True,awaiting data recovery,,,unverified
+1199145,eeg-emotion-default,Chen2023Large,35,True,awaiting data recovery,,,unverified
 1199145,eeg-ern-default,Kappenman2021ErpErn,33,False,queued,,,unverified
 1199145,eeg-ern-default,Kappenman2021ErpErn,34,False,queued,,,unverified
 1199145,eeg-ern-default,Kappenman2021ErpErn,35,False,queued,,,unverified
-1199145,eeg-ern-chavarriaga2010,Chavarriaga2010Learning,33,False,queued,,,both declared counts matched
+1199145,eeg-ern-chavarriaga2010,Chavarriaga2010Learning,33,False,reference_complete,1335,exact,both declared counts matched
 1199145,eeg-ern-chavarriaga2010,Chavarriaga2010Learning,34,False,queued,,,both declared counts matched
 1199145,eeg-ern-chavarriaga2010,Chavarriaga2010Learning,35,False,queued,,,both declared counts matched
-1199145,eeg-ern-kueper2024,Kueper2024Eeg,33,False,queued,,,both declared counts matched
+1199145,eeg-ern-kueper2024,Kueper2024Eeg,33,False,reference_complete,449,exact,both declared counts matched
 1199145,eeg-ern-kueper2024,Kueper2024Eeg,34,False,queued,,,both declared counts matched
 1199145,eeg-ern-kueper2024,Kueper2024Eeg,35,False,queued,,,both declared counts matched
 1199145,eeg-image-default,Zhang2025LargeEeg,33,False,queued,,,both declared counts matched
@@ -959,10 +959,10 @@ revision,entry,study,seed,lite,state,test_windows,baseline_parity,source_complet
 1199145,eeg-lrp-default,Kappenman2021ErpLrp,33,False,queued,,,unverified
 1199145,eeg-lrp-default,Kappenman2021ErpLrp,34,False,queued,,,unverified
 1199145,eeg-lrp-default,Kappenman2021ErpLrp,35,False,queued,,,unverified
-1199145,eeg-mental_arithmetic-default,Zyma2019Electroencephalograms,33,False,queued,,,both declared counts matched
+1199145,eeg-mental_arithmetic-default,Zyma2019Electroencephalograms,33,False,reference_complete,364,exact,both declared counts matched
 1199145,eeg-mental_arithmetic-default,Zyma2019Electroencephalograms,34,False,queued,,,both declared counts matched
 1199145,eeg-mental_arithmetic-default,Zyma2019Electroencephalograms,35,False,queued,,,both declared counts matched
-1199145,eeg-mental_arithmetic-shin2017b,Shin2017OpenB,33,False,queued,,,both declared counts matched
+1199145,eeg-mental_arithmetic-shin2017b,Shin2017OpenB,33,False,reference_complete,360,exact,both declared counts matched
 1199145,eeg-mental_arithmetic-shin2017b,Shin2017OpenB,34,False,queued,,,both declared counts matched
 1199145,eeg-mental_arithmetic-shin2017b,Shin2017OpenB,35,False,queued,,,both declared counts matched
 1199145,eeg-mental_imagery-default,Scherer2015Individually,33,False,queued,,,both declared counts matched
@@ -1010,9 +1010,9 @@ revision,entry,study,seed,lite,state,test_windows,baseline_parity,source_complet
 1199145,eeg-motor_imagery-schwarz2020,Schwarz2020Analyzing,33,False,queued,,,both declared counts matched
 1199145,eeg-motor_imagery-schwarz2020,Schwarz2020Analyzing,34,False,queued,,,both declared counts matched
 1199145,eeg-motor_imagery-schwarz2020,Schwarz2020Analyzing,35,False,queued,,,both declared counts matched
-1199145,eeg-motor_imagery-stieger2021,Stieger2021Continuous,33,False,queued,,,unverified
-1199145,eeg-motor_imagery-stieger2021,Stieger2021Continuous,34,False,queued,,,unverified
-1199145,eeg-motor_imagery-stieger2021,Stieger2021Continuous,35,False,queued,,,unverified
+1199145,eeg-motor_imagery-stieger2021,Stieger2021Continuous,33,False,dedicated_node_local,,,unverified
+1199145,eeg-motor_imagery-stieger2021,Stieger2021Continuous,34,False,dedicated_node_local,,,unverified
+1199145,eeg-motor_imagery-stieger2021,Stieger2021Continuous,35,False,dedicated_node_local,,,unverified
 1199145,eeg-motor_imagery-tangermann2012,Tangermann2012Review,33,False,reference_complete,1152,exact,both declared counts matched
 1199145,eeg-motor_imagery-tangermann2012,Tangermann2012Review,34,False,reference_complete,1152,exact,both declared counts matched
 1199145,eeg-motor_imagery-tangermann2012,Tangermann2012Review,35,False,reference_complete,1152,exact,both declared counts matched
@@ -1038,7 +1038,7 @@ revision,entry,study,seed,lite,state,test_windows,baseline_parity,source_complet
 1199145,eeg-n400-default,Kappenman2021ErpN400,34,False,queued,,,unverified
 1199145,eeg-n400-default,Kappenman2021ErpN400,35,False,queued,,,unverified
 1199145,eeg-p3-default,Kappenman2021ErpP3,33,True,reference_complete,1600,exact,both declared counts matched
-1199145,eeg-p3-default,Kappenman2021ErpP3,34,True,queued,,,both declared counts matched
+1199145,eeg-p3-default,Kappenman2021ErpP3,34,True,reference_complete,1600,exact,both declared counts matched
 1199145,eeg-p3-default,Kappenman2021ErpP3,35,True,queued,,,both declared counts matched
 1199145,eeg-p3-acqualagna2013,Acqualagna2013Gaze,33,False,queued,,,both declared counts matched
 1199145,eeg-p3-acqualagna2013,Acqualagna2013Gaze,34,False,queued,,,both declared counts matched
@@ -1046,9 +1046,9 @@ revision,entry,study,seed,lite,state,test_windows,baseline_parity,source_complet
 1199145,eeg-p3-arico2013,Arico2014Influence,33,False,queued,,,both declared counts matched
 1199145,eeg-p3-arico2013,Arico2014Influence,34,False,queued,,,both declared counts matched
 1199145,eeg-p3-arico2013,Arico2014Influence,35,False,queued,,,both declared counts matched
-1199145,eeg-p3-cattan2019vr,Cattan2019Dataset,33,False,queued,,,unverified
-1199145,eeg-p3-cattan2019vr,Cattan2019Dataset,34,False,queued,,,unverified
-1199145,eeg-p3-cattan2019vr,Cattan2019Dataset,35,False,queued,,,unverified
+1199145,eeg-p3-cattan2019vr,Cattan2019Dataset,33,False,queued,,,both declared counts matched
+1199145,eeg-p3-cattan2019vr,Cattan2019Dataset,34,False,queued,,,both declared counts matched
+1199145,eeg-p3-cattan2019vr,Cattan2019Dataset,35,False,queued,,,both declared counts matched
 1199145,eeg-p3-guger2009,Guger2009How,33,False,queued,,,both declared counts matched
 1199145,eeg-p3-guger2009,Guger2009How,34,False,queued,,,both declared counts matched
 1199145,eeg-p3-guger2009,Guger2009How,35,False,queued,,,both declared counts matched
@@ -1169,12 +1169,12 @@ revision,entry,study,seed,lite,state,test_windows,baseline_parity,source_complet
 1199145,eeg-ssvep-default,Wang2017Benchmark,33,False,queued,,,both declared counts matched
 1199145,eeg-ssvep-default,Wang2017Benchmark,34,False,queued,,,both declared counts matched
 1199145,eeg-ssvep-default,Wang2017Benchmark,35,False,queued,,,both declared counts matched
-1199145,eeg-ssvep-kalunga2016,Kalunga2016Online,33,False,queued,,,unverified
-1199145,eeg-ssvep-kalunga2016,Kalunga2016Online,34,False,queued,,,unverified
-1199145,eeg-ssvep-kalunga2016,Kalunga2016Online,35,False,queued,,,unverified
-1199145,eeg-ssvep-lee2019ssvep,Lee2019EegSsvep,33,False,queued,,,unverified
-1199145,eeg-ssvep-lee2019ssvep,Lee2019EegSsvep,34,False,queued,,,unverified
-1199145,eeg-ssvep-lee2019ssvep,Lee2019EegSsvep,35,False,queued,,,unverified
+1199145,eeg-ssvep-kalunga2016,Kalunga2016Online,33,False,queued,,,both declared counts matched
+1199145,eeg-ssvep-kalunga2016,Kalunga2016Online,34,False,queued,,,both declared counts matched
+1199145,eeg-ssvep-kalunga2016,Kalunga2016Online,35,False,queued,,,both declared counts matched
+1199145,eeg-ssvep-lee2019ssvep,Lee2019EegSsvep,33,False,queued,,,both declared counts matched
+1199145,eeg-ssvep-lee2019ssvep,Lee2019EegSsvep,34,False,queued,,,both declared counts matched
+1199145,eeg-ssvep-lee2019ssvep,Lee2019EegSsvep,35,False,queued,,,both declared counts matched
 1199145,eeg-ssvep-nakanishi2015,Nakanishi2015Comparison,33,False,queued,,,both declared counts matched
 1199145,eeg-ssvep-nakanishi2015,Nakanishi2015Comparison,34,False,queued,,,both declared counts matched
 1199145,eeg-ssvep-nakanishi2015,Nakanishi2015Comparison,35,False,queued,,,both declared counts matched
