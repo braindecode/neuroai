@@ -10,8 +10,10 @@ The class `Event` and its children (e.g. `Audio`, `Word`, etc.) define the
 expected fields for each event type.
 """
 
+import functools
 import hashlib
 import logging
+import stat
 import typing as tp
 from pathlib import Path
 
@@ -138,6 +140,19 @@ class Audio(BaseSplittableEvent):
         return out  # (Nsamples, Nchannels), as in scipy.io.wavfile.write
 
 
+def _video_metadata(
+    filepath: str, _file_identity: tuple[int, ...] = ()
+) -> tuple[float, float]:
+    from moviepy import VideoFileClip
+
+    with VideoFileClip(filepath) as clip:
+        return clip.fps, clip.duration
+
+
+# Store only scalars so repeated presentations never retain an FFmpeg reader.
+_cached_video_metadata = functools.lru_cache(maxsize=2048)(_video_metadata)
+
+
 class Video(BaseSplittableEvent):
     """Video event with support for partial loading.
 
@@ -162,12 +177,24 @@ class Video(BaseSplittableEvent):
 
     def model_post_init(self, log__: tp.Any) -> None:
         if self._missing_duration_or_frequency():
-            from moviepy import VideoFileClip  # noqa
-
             self._check_filepath(error=True)
-            video = VideoFileClip(str(self.filepath))
-            self._fill_from_file(video.fps, video.duration)
-            video.close()
+            filepath = str(self.filepath)
+            try:
+                info = Path(filepath).stat()
+            except (OSError, ValueError):
+                info = None
+            if info is not None and stat.S_ISREG(info.st_mode):
+                identity = (
+                    info.st_dev,
+                    info.st_ino,
+                    info.st_size,
+                    info.st_mtime_ns,
+                    info.st_ctime_ns,
+                )
+                metadata = _cached_video_metadata(filepath, identity)
+            else:
+                metadata = _video_metadata(filepath)
+            self._fill_from_file(*metadata)
         super().model_post_init(log__)
 
     def _read(self) -> tp.Any:
@@ -899,13 +926,22 @@ class Fmri(BaseSplittableEvent):
                     f"Right-hemisphere file derived from filepath not found: {right_fp}"
                 )
             hemi_nps = []
+            gifti = True
             for p in (fp, right_fp):
                 nii = nibabel.load(p, mmap=True)
                 if hasattr(nii, "darrays"):
-                    hemi_nps.append(np.stack([da.data for da in nii.darrays], axis=-1))
+                    # GIFTI stores one contiguous vertex array per time point.
+                    frames = np.stack([da.data for da in nii.darrays])
+                    hemi_nps.append(np.moveaxis(frames, 0, -1))
                 else:
+                    gifti = False
                     hemi_nps.append(nii.get_fdata().squeeze())  # type: ignore[attr-defined]
-            return nibabel.Nifti2Image(np.concatenate(hemi_nps, axis=0), affine=np.eye(4))
+            out = None
+            if gifti:
+                shape = (sum(hemi.shape[0] for hemi in hemi_nps), *hemi_nps[0].shape[1:])
+                out = np.empty(shape, dtype=np.result_type(*hemi_nps))
+            data = np.concatenate(hemi_nps, axis=0, out=out)
+            return nibabel.Nifti2Image(data, affine=np.eye(4))
         nii_img = nibabel.load(fp, mmap=True)
         if fp.endswith(".dtseries.nii"):
             # CIFTI: native shape is (time, nodes) -> transpose to (nodes, time)

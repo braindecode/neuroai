@@ -348,6 +348,51 @@ def test_eeglab_eeg_positions_come_from_template(
     _assert_template_positions(loaded, {"FP1": "Fp1", "Cz": "Cz", "T5": "T5", "O9": None})
 
 
+@pytest.mark.parametrize("layout", ["continuous", "nested", "epoched", "excluded"])
+def test_shirazi_timeline_timing(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, layout: str
+) -> None:
+    import pandas as pd
+    from scipy.io import savemat
+
+    from neuralset.events.study import SpecialLoader
+
+    excluded = "Eeg" if layout == "excluded" else None
+    study = Shirazi2024Hbn(path=tmp_path, exclude_events=excluded)
+    timeline = dict(subject="s", task="task-RestingState", release="R1", run=None)
+    header = dict(pnts=160, srate=80.0, trials=2 if layout == "epoched" else 1)
+    path = study._get_filename("eeg", timeline)
+    path.parent.mkdir(parents=True)
+    savemat(path, {"EEG": header} if layout == "nested" else header, appendmat=False)
+    reads = []
+
+    def _load_raw(self: tp.Any, timeline: dict[str, tp.Any]) -> mne.io.BaseRaw:
+        reads.append(timeline)
+        return mne.io.RawArray(np.zeros((1, 160)), mne.create_info(["Cz"], 80, "eeg"))
+
+    def events(self: tp.Any, timeline: dict[str, tp.Any]) -> pd.DataFrame:
+        loader = SpecialLoader(self._load_raw, timeline)
+        return pd.DataFrame(
+            [
+                dict(type="Eeg", start=0, filepath=loader.to_json(), age=10),
+                dict(type="Word", start=0.2, duration=0.05, text="test"),
+            ]
+        )
+
+    monkeypatch.setattr(Shirazi2024Hbn, "_load_raw", _load_raw)
+    monkeypatch.setattr(Shirazi2024Hbn, "_load_timeline_events", events)
+    # A missing scalar table exercises the public reader used by older files.
+    reference_path = path.with_suffix(".hold")
+    path.rename(reference_path)
+    reference = study._load_one(timeline)
+    reference_path.rename(path)
+    reads.clear()
+    actual = study._load_one(timeline)
+    pd.testing.assert_frame_equal(actual, reference, check_exact=True)
+    assert actual.attrs == reference.attrs
+    assert len(reads) == int(layout in ("nested", "epoched"))
+
+
 def test_shirazi2024hbn_eeg_positions_come_from_template(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:

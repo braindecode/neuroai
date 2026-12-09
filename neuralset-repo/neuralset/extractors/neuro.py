@@ -19,7 +19,7 @@ import urllib.request
 import warnings
 from collections import defaultdict
 from difflib import get_close_matches
-from itertools import compress
+from itertools import compress, groupby, pairwise
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -140,7 +140,15 @@ class MneTimedArray(TimedArray):
         start : float, optional
             Timeline start. Defaults to ``raw.first_samp / sfreq``.
         """
-        data = raw.get_data().astype(np.float32)
+        if (
+            raw.preload
+            and getattr(raw.get_data, "__func__", None) is mne.io.BaseRaw.get_data
+            and getattr(raw._getitem, "__func__", None) is mne.io.BaseRaw._getitem
+        ):
+            # get_data() would first copy the entire preloaded float64 signal.
+            data = np.array(raw._data, dtype=np.float32, order="C", copy=True)
+        else:
+            data = raw.get_data().astype(np.float32)
         if any("," in name for name in raw.ch_names):
             raise ValueError("Channel names must not contain commas")
         ch_locs = np.array([ch["loc"] for ch in raw.info["chs"]])
@@ -681,8 +689,34 @@ class MneRaw(_ChannelSlots, BaseExtractor):
         output shape."""
         events: list[etypes.MneRaw]
         events = self._event_types_helper.extract(obj)  # type: ignore
-        for ta in self._get_data(events):
-            self._update_channels(ta.ch_names)
+        groups: tp.Iterable[list[etypes.MneRaw]] = (events,)
+        if (
+            self.infra.cluster is None
+            and self.infra.folder is not None
+            and not self.infra.forbid_single_item_computation
+            and len(events) > 1
+            and all(
+                e._special_loader
+                and getattr(
+                    getattr(e._special_loader.method, "__self__", None),
+                    "_loads_subject_at_once",
+                    False,
+                )
+                for e in events
+            )
+        ):
+            # MapInfra shuffles misses. Group only studies that decode a whole subject.
+            repeated = {a.subject for a, b in pairwise(events) if a.subject == b.subject}
+            groups = (
+                list(group)
+                for _, group in groupby(
+                    events,
+                    key=lambda e: e.subject if e.subject in repeated else None,
+                )
+            )
+        for group in groups:
+            for ta in self._get_data(group):
+                self._update_channels(ta.ch_names)
         if events:
             self.extract(
                 events[0], start=events[0].start, duration=0.001, trigger=events[0]

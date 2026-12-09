@@ -11,7 +11,9 @@ import subprocess
 import sys
 import types
 import typing as tp
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
+from threading import Event
 from unittest.mock import MagicMock, Mock, patch
 
 import pytest
@@ -153,6 +155,30 @@ def test_success_writer(tmp_path: Path, suffix: str, success_msg: str) -> None:
     assert not run()
     assert not run(overwrite=True)
     assert marker.read_text("utf8") == success_msg
+
+
+def test_concurrent_mne_data_paths(tmp_path: Path) -> None:
+    attempted, entered, release = Event(), Event(), Event()
+    original = os.environ.get("MNE_DATA")
+
+    def second_reader():
+        attempted.set()
+        with download.temp_mne_data(tmp_path.parent):
+            entered.set()
+            assert release.wait(5)
+            return os.environ["MNE_DATA"]
+
+    with ThreadPoolExecutor(1) as executor:
+        try:
+            with download.temp_mne_data(tmp_path):
+                future = executor.submit(second_reader)
+                assert attempted.wait(5)
+                assert not entered.wait(0.2)
+                assert os.environ["MNE_DATA"] == str(tmp_path)
+        finally:
+            release.set()
+        assert future.result() == str(tmp_path.parent)
+    assert os.environ.get("MNE_DATA") == original
 
 
 def test_temp_mne_data(tmp_path: Path) -> None:
@@ -370,11 +396,9 @@ def test_gin_download_invokes_clone_register_and_get(tmp_path: Path) -> None:
     expected_url = (
         "https://gin.g-node.org/CUBRIC/WAND/raw/master/" + pointer_rel.as_posix()
     )
-    register_calls = [
-        c for c in annex.call_annex.call_args_list if c.args[0][:1] == ["registerurl"]
-    ]
-    assert len(register_calls) == 1
-    assert register_calls[0].args[0] == ["registerurl", annex_key, expected_url]
+    annex._call_annex.assert_called_once_with(
+        ["registerurl"], stdin=os.fsencode(f"{annex_key} {expected_url}\n")
+    )
 
     annex.get.assert_called_once()
     get_args, get_kwargs = annex.get.call_args
@@ -383,6 +407,26 @@ def test_gin_download_invokes_clone_register_and_get(tmp_path: Path) -> None:
         "--from web: datalad's remote= takes git remotes only"
     )
     assert get_kwargs["jobs"] == 3
+
+
+@pytest.mark.parametrize("separate", [False, True])
+def test_gin_batch_registration(tmp_path: Path, separate: bool) -> None:
+    gin = _make_gin(tmp_path)
+    annex = MagicMock()
+    key = "WORM-s1--space key" if separate else "MD5-s1--ab"
+    pairs = [(key, Path("first")), ("MD5-s2--cd", Path("é/second file"))]
+    assert gin._register_urls(annex, []) == 0
+    assert gin._register_urls(annex, pairs) == 2
+    urls = [(k, f"{gin._https_base}/{p.as_posix()}") for k, p in pairs]
+    if separate:
+        assert [c.args[0] for c in annex.call_annex.call_args_list] == [
+            ["registerurl", k, url] for k, url in urls
+        ]
+        annex._call_annex.assert_not_called()
+    else:
+        annex._call_annex.assert_called_once_with(
+            ["registerurl"], stdin=os.fsencode("".join(f"{k} {url}\n" for k, url in urls))
+        )
 
 
 def test_physionet_preserves_study_version_structure(tmp_path: Path) -> None:

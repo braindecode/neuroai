@@ -35,7 +35,7 @@ import neuralset as ns
 from neuralset import quantize
 from neuralset.base import TimedArray
 from neuralset.events import etypes, test_etypes
-from neuralset.events.utils import extract_events
+from neuralset.events.utils import SpecialLoader, extract_events
 from neuralset.extractors import batch_transforms as bt
 from neuralset.extractors import neuro
 
@@ -45,6 +45,61 @@ def test_neuro_pkl(cls: type[ns.extractors.BaseExtractor]) -> None:
     inst = cls()
     string = pickle.dumps(inst)
     _ = pickle.loads(string)
+
+
+@pytest.mark.parametrize(
+    "subjects,infra,loaders,expected",
+    [
+        (["b", "b", "a", "a", "b"], {}, "mmmmm", [["b", "b"], ["a", "a"], ["b"]]),
+        (["a", "b", "c"], {}, "mmm", [["a", "b", "c"]]),
+        (["a", "a", "b"], {}, "ooo", [["a", "a", "b"]]),
+        (["a", "a", "b"], {}, "mmo", [["a", "a", "b"]]),
+        (["a", "a", "b"], {}, "mmf", [["a", "a", "b"]]),
+        (["a", "a", "b"], {}, "mm-", [["a", "a", "b"]]),
+        (["a", "a", "b"], {"folder": None}, "mmm", [["a", "a", "b"]]),
+        (["b", "b", "a"], {"cluster": "threadpool"}, "mmm", [["b", "b", "a"]]),
+        (
+            ["a", "a", "b"],
+            {"forbid_single_item_computation": True},
+            "mmm",
+            [["a", "a", "b"]],
+        ),
+    ],
+)
+def test_prepare_subject_locality(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, subjects, infra, loaders, expected
+) -> None:
+    class Loader:
+        _loads_subject_at_once = False
+
+        def load(self):
+            pass
+
+    subject = Loader()
+    subject._loads_subject_at_once = True
+    regular = Loader()
+    ext = ns.extractors.EegExtractor(infra={"folder": tmp_path, **infra})
+    sources = {"m": subject.load, "o": regular.load, "f": lambda: None}
+    events = [
+        SimpleNamespace(
+            subject=name,
+            _special_loader=SpecialLoader(sources[key], {}) if key in sources else None,
+            start=0.0,
+        )
+        for name, key in zip(subjects, loaders, strict=True)
+    ]
+    mapped = []
+
+    def get_data(self, items):
+        mapped.append([event.subject for event in items])
+        return [SimpleNamespace(ch_names=[event.subject]) for event in items]
+
+    monkeypatch.setattr(type(ext._event_types_helper), "extract", lambda self, obj: obj)
+    monkeypatch.setattr(neuro.MneRaw, "_get_data", get_data)
+    monkeypatch.setattr(neuro.MneRaw, "extract", lambda *args, **kwargs: {})
+    ext.prepare(events)
+    assert mapped == expected
+    assert list(ext._channels) == list(dict.fromkeys(subjects))
 
 
 @pytest.mark.parametrize("name", ("MegExtractor", "SpikesExtractor", "FmriExtractor"))
@@ -1209,6 +1264,22 @@ def test_mne_timed_array_roundtrip() -> None:
     del ta.header["ch_coil_types"]  # as in an older cache
     default = mne.create_info(["X1"], sfreq=sfreq, ch_types="mag")["chs"][0]["coil_type"]
     assert [ch["coil_type"] for ch in ta.to_info()["chs"]] == [default] * 3
+
+
+def test_mne_timed_array_preloaded_copy_and_custom_reader():
+    class CustomRaw(mne.io.RawArray):
+        def get_data(self, *args, **kwargs):
+            return super().get_data(*args, **kwargs) + 1
+
+    info = mne.create_info(["Cz", "Fz"], sfreq=20, ch_types="eeg")
+    source = np.arange(20, dtype=float).reshape((2, 10))
+    for raw_type in (mne.io.RawArray, CustomRaw):
+        raw = raw_type(source.copy(), info, verbose=False)
+        expected = raw.get_data().astype(np.float32)
+        ta = neuro.MneTimedArray.from_native(raw)
+        np.testing.assert_array_equal(ta.data, expected)
+        raw._data[:] = -10
+        np.testing.assert_array_equal(ta.data, expected)
 
 
 def test_mne_timed_array_cache_roundtrip(tmp_path: Path) -> None:

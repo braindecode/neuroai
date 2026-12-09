@@ -9,6 +9,7 @@ import difflib
 import functools
 import importlib.metadata
 import logging
+import os
 import typing as tp
 import warnings
 from pathlib import Path
@@ -17,6 +18,7 @@ import exca
 import pandas as pd
 import pydantic
 from exca.steps import backends, patterns
+from joblib import cpu_count
 
 from neuralset import base
 
@@ -54,7 +56,7 @@ def _scan_package_for_studies(base_dir: Path, base_module: str, name: str) -> No
     alias, string literal, ...), until *name* is registered.
     """
     for fp in base_dir.rglob("*.py"):
-        if fp.name.startswith(("test_", "_")) or "-" in fp.stem:
+        if fp.name.startswith(("test_", "_", ".")) or "-" in fp.stem:
             continue
         rel = fp.relative_to(base_dir).with_suffix("")
         module = base_module + "." + ".".join(rel.parts)
@@ -286,6 +288,7 @@ class Study(patterns.Scatter, base.Step):  # type: ignore[misc]
     )
     _inline_loader: TimelineLoader | None = None
     _register_study: tp.ClassVar[bool] = False
+    _loads_subject_at_once: tp.ClassVar[bool] = False
 
     # Class level info
     _info: tp.ClassVar[None | StudyInfo] = None  # for easy testing
@@ -597,7 +600,13 @@ class Study(patterns.Scatter, base.Step):  # type: ignore[misc]
                     f"Column '{col}' from timeline dict already exists "
                     f"in the events dataframe with different values."
                 )
-        return utils.standardize_events(out)
+        return self._standardize_timeline_events(out, timeline)
+
+    def _standardize_timeline_events(
+        self, events: pd.DataFrame, timeline: dict[str, tp.Any]
+    ) -> pd.DataFrame:
+        """Validate events after study and timeline columns are in place."""
+        return utils.standardize_events(events)
 
     def _branch_excludes(self) -> list[str]:
         # neither defines a timeline: query selects them, the input is empty (source)
@@ -638,6 +647,15 @@ class Study(patterns.Scatter, base.Step):  # type: ignore[misc]
         if "infra" in loader.model_fields_set or loader.infra is None:
             return loader  # explicit choice
         if loader.infra.folder is not None:
+            # Exca sizes its pool from the host, even in a CPU-limited container.
+            if isinstance(loader.infra, backends.ProcessPool):
+                available = cpu_count()
+                if available < (os.cpu_count() or 1) and (
+                    loader.infra.max_jobs is None or available < loader.infra.max_jobs
+                ):
+                    return loader.model_copy(
+                        update={"infra": loader.infra.derive(max_jobs=available)}
+                    )
             return loader
         if self._inline_loader is None:
             self._inline_loader = loader.model_copy(update={"infra": None})

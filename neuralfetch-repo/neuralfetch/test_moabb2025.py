@@ -56,8 +56,26 @@ def test_get_cached_moabb_data_lru(tmp_path: Path) -> None:
         moabb2025._get_cached_moabb_data("ds", tmp_path, 1)
         assert moabb2025._get_cached_moabb_data.cache_info().hits == 1
 
+    assert _SyntheticMoabb._loads_subject_at_once
     assert moabb2025._get_cached_moabb_data.cache_info().maxsize == 2
     moabb2025._get_cached_moabb_data.cache_clear()
+
+
+def test_preprocessing_cannot_mutate_cached_run(tmp_path: Path) -> None:
+    study = _SyntheticMoabb(path=tmp_path)
+    (study.path / "download").mkdir(parents=True)
+    raw = mne.io.RawArray(
+        np.zeros((2, 100)), mne.create_info(["C3", "C4"], 100, "eeg"), verbose=False
+    )
+    timeline = {"subject": 1, "session": "0", "run": "0"}
+    with patch.object(
+        moabb2025, "_get_cached_moabb_data", return_value={1: {0: {0: raw}}}
+    ):
+        first = study._load_raw(timeline)
+        first.pick(["C3"]).apply_function(lambda samples: samples + 1)
+        again = study._load_raw(timeline)
+    assert again.ch_names == ["C3", "C4"]
+    assert not again.get_data().any()
 
 
 def test_basemoabb_disables_processpool(tmp_path: Path) -> None:

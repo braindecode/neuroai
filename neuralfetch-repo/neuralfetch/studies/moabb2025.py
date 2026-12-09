@@ -53,7 +53,6 @@ import os
 import re
 import types
 import typing as tp
-from collections import OrderedDict
 from functools import lru_cache
 from pathlib import Path
 
@@ -74,12 +73,6 @@ if tp.TYPE_CHECKING:
 
 logger = logging.getLogger(__name__)
 logger.propagate = False
-
-
-# Module-level bounded cache used by classes that bypass _get_cached_moabb_data
-# (e.g. Romani2025Brainform caches raw objects directly).
-_moabb_data_cache: OrderedDict[tuple[str, ...], tp.Any] = OrderedDict()
-_MOABB_CACHE_MAXSIZE = 2
 
 
 @lru_cache(maxsize=2)
@@ -172,6 +165,7 @@ def find_dataset_in_moabb(
 
 
 class _BaseMoabb(studies.Study):
+    _loads_subject_at_once: tp.ClassVar[bool] = True
     _dataset_kwargs: tp.ClassVar[dict[str, tp.Any]] = {}
     event_id: tp.ClassVar[dict[str, tp.Any]] = {}
     requirements: tp.ClassVar[tuple[str, ...]] = ("moabb>=1.7.1",)
@@ -420,7 +414,8 @@ class _BaseMoabb(studies.Study):
         data = _get_cached_moabb_data(self.aliases[0], dl_path, subject, kw)
         sessions = data[subject]
         runs = self._dict_get(sessions, tl["session"])
-        return self._dict_get(runs, tl["run"])
+        # Extractors pick, filter and resample in place. The subject cache owns the original.
+        return self._dict_get(runs, tl["run"]).copy()
 
 
 class _TemplatePositionsMoabb(_BaseMoabb):
@@ -455,7 +450,7 @@ class _ChannelFixMoabb(_BaseMoabb):
         return self._load_eeg_raw
 
     def _load_eeg_raw(self, timeline: dict[str, tp.Any]) -> mne.io.RawArray:
-        raw = self._load_raw(timeline).copy()  # _load_raw returns MOABB's cached object
+        raw = self._load_raw(timeline)
         names = set(raw.ch_names)
         raw.rename_channels(
             {k: v for k, v in self._channel_renames.items() if k in names}
@@ -3135,17 +3130,12 @@ class Romani2025Brainform(_BaseMoabb):
 
     def _load_raw(self, timeline: dict[str, tp.Any]) -> mne.io.RawArray:
         """Load raw EDF + BIDS events.tsv directly, bypassing mne_bids lock files."""
-        tl = timeline
-        subj_map = self._subject_map()
-        label = subj_map[tl["subject"]]
-        ses = tl["session"]
-        bids = self._bids_root()
+        label = self._subject_map()[timeline["subject"]]
+        return self._cached_raw(self._bids_root(), label, timeline["session"]).copy()
 
-        cache_key = (str(bids), tl["subject"], ses)
-        if cache_key in _moabb_data_cache:
-            _moabb_data_cache.move_to_end(cache_key)
-            return _moabb_data_cache[cache_key]
-
+    @staticmethod
+    @lru_cache(maxsize=2)
+    def _cached_raw(bids: Path, label: str, ses: str) -> mne.io.RawArray:
         eeg_dir = bids / f"sub-{label}" / f"ses-{ses}" / "eeg"
         prefix = f"sub-{label}_ses-{ses}_task-ERP"
         edf_path = eeg_dir / f"{prefix}_eeg.edf"
@@ -3206,10 +3196,6 @@ class Romani2025Brainform(_BaseMoabb):
         if len(ev_df) >= n_calib:
             last_onset = ev_df["onset"].iloc[n_calib - 1]
             raw = raw.crop(tmin=0, tmax=last_onset + 1.0)
-
-        _moabb_data_cache[cache_key] = raw
-        while len(_moabb_data_cache) > _MOABB_CACHE_MAXSIZE:
-            _moabb_data_cache.popitem(last=False)
 
         return raw
 
@@ -3716,7 +3702,7 @@ class Scherer2012Brain(_BaseMoabb):
         return events
 
     def _load_eeg_raw(self, timeline: dict[str, tp.Any]) -> mne.io.RawArray:
-        raw = self._load_raw(timeline).copy()  # _load_raw returns MOABB's cached object
+        raw = self._load_raw(timeline)
         eeg = [raw.ch_names[k] for k in mne.pick_types(raw.info, eeg=True)]
         if eeg != list(self._channel_renames):
             raise RuntimeError(f"Unexpected MOABB channel order: {eeg}")

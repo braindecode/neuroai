@@ -13,6 +13,7 @@ import mne
 import numpy as np
 import pandas as pd
 from pandas.api.types import CategoricalDtype
+from scipy.io import loadmat
 
 from neuralfetch import download
 from neuralfetch.utils import data
@@ -183,6 +184,34 @@ class Shirazi2024Hbn(study.Study):
         }
         events_df = events_df.astype(col_types)
         return events_df.dropna(subset=["type"])
+
+    def _standardize_timeline_events(
+        self, events: pd.DataFrame, timeline: dict[str, tp.Any]
+    ) -> pd.DataFrame:
+        eeg = events.type.eq("Eeg")
+        if type(self) is Shirazi2024Hbn and eeg.any():
+            # HBN stores these EEGLAB scalars outside the signal array.
+            try:
+                header = loadmat(
+                    self._get_filename("eeg", timeline),
+                    variable_names=["pnts", "srate", "trials"],
+                    squeeze_me=True,
+                )
+                points = float(header["pnts"])
+                rate = float(header["srate"])
+                continuous = float(header["trials"]) == 1
+            except (KeyError, OSError, TypeError, ValueError, NotImplementedError):
+                pass  # Nested or unsupported MAT layouts use the normal MNE reader.
+            else:
+                if (
+                    continuous
+                    and points.is_integer()
+                    and points > 2
+                    and 0 < rate < np.inf
+                ):
+                    events.loc[eeg, "frequency"] = rate
+                    events.loc[eeg, "duration"] = points / rate
+        return super()._standardize_timeline_events(events, timeline)
 
     def _get_filename(self, filetype: str, timeline: dict[str, tp.Any]) -> Path:
         tl = timeline

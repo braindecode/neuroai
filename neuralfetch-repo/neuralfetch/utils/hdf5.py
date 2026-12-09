@@ -22,8 +22,8 @@ class H5Raw(mne.io.BaseRaw):
 
     For recordings too large to materialize as an :class:`mne.io.RawArray`. The
     signal may be laid out either as one 2-D dataset spanning every channel, or
-    as one 1-D dataset per channel; the latter is read for the requested
-    channels alone.
+    as one 1-D dataset per channel. For a 2-D signal, each block read covers
+    the channel range needed by MNE. Per-channel datasets are read individually.
 
     Parameters
     ----------
@@ -143,12 +143,22 @@ class H5Raw(mne.io.BaseRaw):
         fill_nan = tp.cast(bool, extras["fill_nan"])
         block_samples = tp.cast(int, extras["block_samples"])
         picks: list[int] = []
+        channels = slice(None)
+        block_idx = idx
         if not isinstance(datasets, str):
             picks = (
                 list(range(*idx.indices(len(datasets))))
                 if isinstance(idx, slice)
                 else np.asarray(idx, dtype=int).tolist()
             )
+            block_idx = slice(None)
+        elif isinstance(idx, slice) and idx.step in (None, 1):
+            channels = idx
+            block_idx = slice(None)
+        elif isinstance(idx, np.ndarray) and idx.size:
+            first = int(idx.min())
+            channels = slice(first, int(idx.max()) + 1)
+            block_idx = idx - first
         offset = tp.cast(int, extras["offset"])
         with h5py.File(self.filenames[fi], "r") as h5:
             for lo in range(start, stop, block_samples):
@@ -156,13 +166,15 @@ class H5Raw(mne.io.BaseRaw):
                 at, to = offset + lo, offset + hi
                 if isinstance(datasets, str):
                     signal = h5[datasets]
-                    block = signal[at:to].T if time_axis == 0 else signal[:, at:to]
-                    block_idx = idx
+                    block = (
+                        signal[at:to, channels].T
+                        if time_axis == 0
+                        else signal[channels, at:to]
+                    )
                 else:
                     block = np.empty((len(picks), hi - lo), dtype=data.dtype)
                     for row, pick in enumerate(picks):
                         block[row] = h5[datasets[pick]][at:to]
-                    block_idx = slice(None)
                 if fill_nan:
                     block = np.nan_to_num(block, copy=False)
                 _mult_cal_one(

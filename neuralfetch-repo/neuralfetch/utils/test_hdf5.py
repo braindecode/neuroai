@@ -42,6 +42,25 @@ def _raw(tmp_path: Path, layout: str, signal: np.ndarray, **kwargs: tp.Any) -> H
     return H5Raw(path, dataset=dataset, time_axis=int(layout == "chan_major"), **kwargs)
 
 
+@pytest.mark.parametrize("layout", ["time_major", "chan_major"])
+@pytest.mark.parametrize(("picks", "width"), [([2, 3], 2), ([4, 1], 4)])
+def test_channel_read_size(tmp_path, monkeypatch, layout, picks, width):
+    signal = _signal()
+    raw = _raw(tmp_path, layout, signal)
+    read = h5py.Dataset.__getitem__
+    counts = []
+
+    def observe(dataset, key):
+        result = read(dataset, key)
+        counts.append(result.size)
+        return result
+
+    monkeypatch.setattr(h5py.Dataset, "__getitem__", observe)
+    result = raw.get_data(picks=picks, start=10, stop=30)
+    np.testing.assert_allclose(result, signal[picks, 10:30] * CAL)
+    assert counts == [width * 20]
+
+
 @pytest.mark.parametrize("layout", LAYOUTS)
 @pytest.mark.parametrize("block_samples", [1 << 21, 333], ids=["one_block", "blocked"])
 def test_reads_match_source(tmp_path: Path, layout: str, block_samples: int) -> None:

@@ -13,6 +13,7 @@ import shutil
 import stat
 import subprocess
 import tempfile
+import threading
 import typing as tp
 import urllib.parse
 import urllib.request
@@ -102,6 +103,19 @@ def success_writer(
         success_fname.write_text(success_msg, encoding="utf8")
 
 
+_mne_data_lock = threading.RLock()
+
+
+def _reset_mne_data_lock() -> None:
+    # A forked worker has no thread that can release the parent's lock.
+    global _mne_data_lock
+    _mne_data_lock = threading.RLock()
+
+
+if hasattr(os, "register_at_fork"):
+    os.register_at_fork(after_in_child=_reset_mne_data_lock)
+
+
 @contextlib.contextmanager
 def temp_mne_data(path: Path, *, clear_dataset_configs: bool = False):
     """Context manager that temporarily redirects MNE's data path.
@@ -122,28 +136,30 @@ def temp_mne_data(path: Path, *, clear_dataset_configs: bool = False):
     if not path.exists():
         raise FileNotFoundError(f"MNE data path does not exist: {path}")
 
-    saved_env: dict[str, str | None] = {}
-    try:
-        saved_env["MNE_DATA"] = os.environ.get("MNE_DATA")
-        os.environ["MNE_DATA"] = str(path)
+    # The environment is shared by all loader threads in this process.
+    with _mne_data_lock:
+        saved_env: dict[str, str | None] = {}
+        try:
+            saved_env["MNE_DATA"] = os.environ.get("MNE_DATA")
+            os.environ["MNE_DATA"] = str(path)
 
-        if clear_dataset_configs:
-            all_cfg = mne.get_config() or {}
-            ds_keys = [
-                k
-                for k in all_cfg
-                if k.startswith("MNE_DATASETS_") and k.endswith("_PATH")
-            ]
-            for k in ds_keys:
-                saved_env[k] = os.environ.get(k)
-                os.environ[k] = str(path)
-        yield
-    finally:
-        for k, v in saved_env.items():
-            if v is None:
-                os.environ.pop(k, None)
-            else:
-                os.environ[k] = v
+            if clear_dataset_configs:
+                all_cfg = mne.get_config() or {}
+                ds_keys = [
+                    k
+                    for k in all_cfg
+                    if k.startswith("MNE_DATASETS_") and k.endswith("_PATH")
+                ]
+                for k in ds_keys:
+                    saved_env[k] = os.environ.get(k)
+                    os.environ[k] = str(path)
+            yield
+        finally:
+            for k, v in saved_env.items():
+                if v is None:
+                    os.environ.pop(k, None)
+                else:
+                    os.environ[k] = v
 
 
 def _apply_download_permissions(path: Path, identity: tuple[int, int]) -> None:
@@ -898,15 +914,19 @@ class Gin(Datalad):
         return pairs
 
     def _register_urls(self, annex: tp.Any, pairs: list[tuple[str, Path]]) -> int:
-        """Register a GIN web URL for every ``(key, relpath)`` pair. Returns count.
-
-        Uses datalad's ``AnnexRepo`` (``registerurl``) rather than a raw
-        ``git annex`` subprocess.
-        """
-        for key, rel in pairs:
-            url = f"{self._https_base}/{rel.as_posix()}"
-            annex.call_annex(["registerurl", key, url])
-        return len(pairs)
+        """Register each pointer's GIN URL in the annex metadata."""
+        entries = [(key, f"{self._https_base}/{rel.as_posix()}") for key, rel in pairs]
+        if any(
+            " " in key or any(c in key + url for c in "\r\n\0") for key, url in entries
+        ):
+            # Preserve argument boundaries for names outside the batch protocol.
+            for key, url in entries:
+                annex.call_annex(["registerurl", key, url])
+        elif entries:
+            # With no arguments registerurl reads key/URL lines, including on older git-annex.
+            records = b"".join(os.fsencode(f"{key} {url}\n") for key, url in entries)
+            annex._call_annex(["registerurl"], stdin=records)
+        return len(entries)
 
     def _annex_get_web(self, annex: tp.Any, rels: list[Path]) -> None:
         """Fetch the given repo-relative paths from git-annex's ``web`` remote.

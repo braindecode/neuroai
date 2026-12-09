@@ -29,6 +29,41 @@ def test_lru(tmp_path: Path) -> None:
     event.read()  # from the lru cache
 
 
+def test_video_metadata_reused_until_file_replaced(tmp_path: Path, monkeypatch) -> None:
+    moviepy = pytest.importorskip("moviepy")
+    path = tmp_path / "clip.mp4"
+    path.write_text("3")
+    opens = []
+
+    class Clip:
+        fps = 25.0
+
+        def __init__(self, filepath):
+            opens.append(filepath)
+            self.duration = float(Path(filepath).read_text())
+
+        def close(self):
+            pass
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *args):
+            self.close()
+
+    monkeypatch.setattr(moviepy, "VideoFileClip", Clip)
+    first = etypes.Video(filepath=path, start=0, timeline="a")
+    second = etypes.Video(filepath=path, start=0, timeline="b", offset=1)
+    assert (first.duration, second.duration, second.frequency) == (3, 2, 25)
+    assert opens == [str(path)]
+    replacement = tmp_path / "replacement"
+    replacement.write_text("6")
+    replacement.replace(path)
+    third = etypes.Video(filepath=path, start=0, timeline="b", offset=1)
+    assert (third.duration, third.frequency) == (5, 25)
+    assert opens == [str(path), str(path)]
+
+
 def test_event_from_dict_with_nan() -> None:
     data = {
         "type": "Word",
@@ -433,8 +468,29 @@ def test_fmri_surface_read(tmp_path: Path) -> None:
     event = make_fmri_event(
         tmp_path, surface=True, space="fsaverage", n_vertices=n_v, n_times=n_t
     )
-    assert event.read().get_fdata().shape == (n_v * 2, n_t)
+    data = np.asarray(event.read().dataobj)
+    assert data.shape == (n_v * 2, n_t)
+    assert data.dtype == np.float32
+    assert data.flags.c_contiguous
+    for i, side in enumerate(("L", "R")):
+        path = str(event.filepath).replace("hemi-L", f"hemi-{side}")
+        source = nibabel.load(path)
+        for t, frame in enumerate(source.darrays):  # type: ignore[attr-defined]
+            np.testing.assert_array_equal(data[i * n_v : (i + 1) * n_v, t], frame.data)
     assert event.read_mask() is None
+
+
+def test_fmri_hemisphere_nifti_layout(tmp_path: Path) -> None:
+    paths = [_make_nifti(tmp_path, f"hemi-{side}.nii.gz", (6, 1, 1, 3)) for side in "LR"]
+    expected = np.concatenate(
+        [nibabel.load(path).get_fdata().squeeze() for path in paths]
+    )
+    event = etypes.Fmri(
+        filepath=paths[0], subject="s", frequency=1, timeline="t", start=0
+    )
+    actual = np.asarray(event.read().dataobj)
+    np.testing.assert_array_equal(actual, expected)
+    assert actual.strides == expected.strides
 
 
 def test_fmri_cifti_read(tmp_path: Path) -> None:

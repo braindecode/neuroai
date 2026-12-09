@@ -341,6 +341,20 @@ def _build_simple(tmp_path: Path, **overrides: tp.Any) -> pd.DataFrame:
     return study.run()
 
 
+def test_default_timeline_workers_respect_cpu_quota(tmp_path, monkeypatch):
+    monkeypatch.setenv("LOKY_MAX_CPU_COUNT", "2")
+    study = FakeData2025(path=tmp_path)
+    study.timelines.infra.folder = tmp_path
+    assert study._body().infra.max_jobs <= 2
+    explicit = FakeData2025(
+        path=tmp_path,
+        timelines={
+            "infra": {"backend": "ProcessPool", "folder": tmp_path, "max_jobs": 8}
+        },
+    )
+    assert explicit._body().infra.max_jobs == 8
+
+
 def test_timeline_dict_auto_columns(tmp_path: Path) -> None:
     df = _build_simple(tmp_path)
     assert df.loc[0, "condition"] == "rest"
@@ -506,6 +520,12 @@ def test_sub_chain(tmp_path) -> None:
 def test_scan_skips_dangling_links(tmp_path: Path) -> None:
     (tmp_path / "removed.py").symlink_to(tmp_path / "missing.py")
     base._scan_package_for_studies(tmp_path, "nopkg", "")  # importing it would raise
+
+
+@pytest.mark.parametrize("name", ["UnknownStudy", ""])
+def test_scan_skips_appledouble_files(tmp_path: Path, name: str) -> None:
+    (tmp_path / "._example.py").write_bytes(b"\x00\x05\x16\x07\xff")
+    base._scan_package_for_studies(tmp_path, "nopkg", name)
 
 
 def test_no_full_scan_on_unpickle(tmp_path: Path) -> None:
