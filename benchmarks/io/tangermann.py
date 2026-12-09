@@ -13,11 +13,32 @@ from braindecode.models import EEGNet
 from neuralbench import get_default_dataloaders
 
 
+def _prepare_subject_signals() -> None:
+    """Prepare native Tangermann recordings while each subject is still decoded."""
+    from neuralbench.data import Data
+    from neuralbench.experiment_config import build_experiment_configs
+
+    config = build_experiment_configs(
+        "eeg", "motor_imagery", dataset="tangermann2012", quiet=True, cluster=None
+    )[0]["data"]
+    config["neuro.mne_cpus"] = 1
+    data = Data(**config)
+    source = data.study["source"]
+    for subject in source.study_summary()["subject"].unique():
+        subset = source.model_copy(update={"query": f"subject == {subject!r}"})
+        data.neuro.prepare(subset.run())
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("output", type=Path)
     parser.add_argument(
         "--profile", action="store_true", help="Save a Pyinstrument HTML flamegraph"
+    )
+    parser.add_argument(
+        "--prepare-by-subject",
+        action="store_true",
+        help="Warm the local signal cache one Tangermann subject at a time",
     )
     args = parser.parse_args()
 
@@ -31,6 +52,8 @@ def main() -> None:
         profiler = Profiler(interval=0.002)
         profiler.start()
     start = perf_counter()
+    if args.prepare_by_subject:
+        _prepare_subject_signals()
     loaders = get_default_dataloaders(
         "eeg",
         "motor_imagery",

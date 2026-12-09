@@ -2,6 +2,10 @@
 
 On Voyager CPU, the original Tangermann data-to-prediction run took 256.70 seconds. Grouping serial MOABB cache misses by subject and removing redundant recording operations reduced the median to 196.15 seconds on the same shared filesystem. Keeping the application cache on the worker’s local disk reduced it to 78.67 seconds. All nine runs reproduced the same five input fields, window order and EEGNet logits across all 5,184 windows. These figures cover this EEG task. Different studies spend their time in different stages.
 
+On the complete native Tangermann input, preparing signals while each subject was still decoded cut logical MAT decoder demand from 1.56 to 0.78 GB. Across three interleaved pairs on an Apple M4 Pro at runtime revision `3405e4f`, cold pipeline time fell from 29.73 to 26.14 s and preparation time from 24.49 to 20.93 s. Both schedules returned identical labels, dense inputs, segment order and EEGNet predictions across all 5,184 windows. Peak RSS was 1.79 and 1.80 GB respectively. [Per-run measurements](tangermann-subject-timings.csv) · [Default cold flamegraph](tangermann-subject-before.svg) · [Subject-prepared cold flamegraph](tangermann-subject-after.svg)
+
+To reproduce the subject-prepared run, use `python benchmarks/io/tangermann.py subject.json --prepare-by-subject` with a fresh local application cache. The optional flag warms recording keys before the ordinary whole-study split and evaluates all nine subjects. The standard invocation on a separate fresh cache provides the control. With existing caches both paths made zero MAT opens and took 5.45 and 5.43 s, respectively.
+
 | Fresh application cache | Preparation (s) | Data to predictions (s) | Range (s) | Read calls during preparation | GB returned to read calls |
 |---|---:|---:|---:|---:|---:|
 | Original, Ceph | 251.63 | 256.70 | 244.21–309.18 | 19,185 | 25.83 |
