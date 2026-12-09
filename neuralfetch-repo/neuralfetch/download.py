@@ -901,18 +901,19 @@ class Gin(Datalad):
         ``.git/annex/objects``.
         """
         pairs: list[tuple[str, Path]] = []
-        for path in sorted(repo_root.rglob("*")):
-            if path.is_dir():  # real directories only; broken symlinks are files
-                continue
-            rel = path.relative_to(repo_root)
-            if rel.parts and rel.parts[0] in {".git", ".datalad"}:
-                continue
-            if not self._selects(rel.as_posix()):
-                continue
-            key = self._read_pointer_key(path)
-            if key is None:
-                continue
-            pairs.append((key, rel))
+        for folder, dirs, files in os.walk(repo_root):
+            directory = Path(folder)
+            if directory == repo_root:
+                dirs[:] = [name for name in dirs if name not in {".git", ".datalad"}]
+                files = [name for name in files if name not in {".git", ".datalad"}]
+            relative_dir = directory.relative_to(repo_root)
+            for name in files:
+                rel = relative_dir / name
+                if self._selects(rel.as_posix()):
+                    key = self._read_pointer_key(directory / name)
+                    if key is not None:
+                        pairs.append((key, rel))
+        pairs.sort(key=lambda pair: pair[1])
         return pairs
 
     def _register_urls(self, annex: tp.Any, pairs: list[tuple[str, Path]]) -> int:

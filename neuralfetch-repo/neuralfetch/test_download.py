@@ -373,6 +373,29 @@ def test_gin_read_pointer_key(tmp_path: Path) -> None:
         assert download.Gin._read_pointer_key(path) is None, path.name
 
 
+def test_gin_pointer_scan_prunes_metadata_and_keeps_path_order(tmp_path, monkeypatch):
+    gin = _make_gin(tmp_path)
+    root = gin._dl_dir / gin.repo_name
+    rels = [Path("z"), Path("a/.git/recording"), Path("a-b/recording")]
+    for rel in [*rels, Path(".git/annex/objects/key"), Path(".datalad/config")]:
+        path = root / rel
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text("/annex/objects/key\n")
+    (root / "linked-dir").symlink_to(root / "a", target_is_directory=True)
+    (root / "broken").symlink_to("../.git/annex/objects/x/x")
+    scandir = os.scandir
+
+    def check_directory(directory):
+        assert Path(directory) not in {root / ".git", root / ".datalad"}
+        return scandir(directory)
+
+    monkeypatch.setattr(os, "scandir", check_directory)
+    assert gin._selected_pointers(root) == sorted(
+        [("key", rel) for rel in rels] + [("x", Path("broken"))],
+        key=lambda pair: pair[1],
+    )
+
+
 def test_gin_download_invokes_clone_register_and_get(tmp_path: Path) -> None:
     gin = _make_gin(
         tmp_path,
