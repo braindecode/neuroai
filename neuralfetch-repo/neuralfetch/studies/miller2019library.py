@@ -567,7 +567,11 @@ class Miller2019Library(study.Study):
             fif, tsv = self._prepared_paths(timeline)
             fif.parent.mkdir(parents=True, exist_ok=True)
             raw, events = self._convert(timeline, word_lists)
-            ecog = raw.copy().pick("ecog").ch_names
+            ecog = [
+                name
+                for name, kind in zip(raw.ch_names, raw.get_channel_types())
+                if kind == "ecog"
+            ]
             if self._key(timeline) in positions:
                 xyz, frame = positions[self._key(timeline)]
                 montage = mne.channels.make_dig_montage(
