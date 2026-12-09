@@ -24,6 +24,18 @@ from neuralset.events import etypes
 from . import base, hf
 
 
+@pytest.mark.parametrize("aggregation", ["single", "sum"])
+@pytest.mark.parametrize("start,duration", [(0.75, 1.0), (2.0, 0.5), (1.0, 0.0)])
+def test_single_static_output(aggregation: str, start: float, duration: float) -> None:
+    data = np.array([-0.0, np.nan, 1.25], dtype=np.float32)
+    event = nsbase.TimedArray(frequency=0, start=0.5, duration=0.5, data=data)
+    expected = nsbase.TimedArray(frequency=0, start=start, duration=duration)
+    expected += event
+    out = base.BaseExtractor._tarrays_to_tensor([event], start, duration, 0, aggregation)
+    assert out.numpy().tobytes() == expected.data.tobytes()
+    assert not np.shares_memory(out.numpy(), data)
+
+
 class Model(ns.BaseModel):
     extractors: tp.Sequence[ns.extractors.BaseExtractor] = ()
 

@@ -286,8 +286,9 @@ class Data(ns.BaseModel):
             "val": self.val_shuffle,
             "test": self.test_shuffle,
         }
+        split_labels = dataset.triggers.split
         for split in tqdm(["train", "val", "test"], desc="Preparing segments"):
-            split_dataset = dataset.select(dataset.triggers.split == split)
+            split_dataset = dataset.select(split_labels == split)
             if split != "train":
                 split_dataset.extractors = {
                     name: _without_augmentations(ext)

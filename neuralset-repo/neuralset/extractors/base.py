@@ -335,11 +335,14 @@ class BaseExtractor(base.NamedModel, base._Module):
         else:
             yielded = self._get_timed_arrays(ns_events, start=start, duration=duration)
         tarrays = [ta if isinstance(ta, dict) else {"": ta} for ta in yielded]
-        keys = list(tarrays[0])
-        key_sets = {frozenset(ta) for ta in tarrays}
-        if self._missing_default:  # keys of the first call
-            key_sets.add(frozenset(self._missing_default))
-        if len(key_sets) > 1:
+        keys = tarrays[0].keys()
+        missing_default = self._missing_default
+        if (missing_default and keys != missing_default.keys()) or any(
+            ta.keys() != keys for ta in tarrays[1:]
+        ):
+            key_sets = {frozenset(ta) for ta in tarrays}
+            if missing_default:
+                key_sets.add(frozenset(missing_default))
             raise ValueError(f"{self.name} yields outputs of different keys: {key_sets}")
         out = {}
         defaults: dict[str, tuple[torch.Tensor, float]] = {}
@@ -376,11 +379,12 @@ class BaseExtractor(base.NamedModel, base._Module):
                     timed, start, duration, freq, aggregation
                 )
             # allow_missing default: zeros, without the time axis
-            if key not in self._missing_default:
+            if key not in missing_default:
                 shape = tuple(out[key].shape[: -1 if freq else None])
                 defaults[key] = torch.zeros(shape, dtype=out[key].dtype), freq
         # once every output succeeded; a new dict, not shared with model copies
-        self._missing_default = self._missing_default | defaults
+        if defaults:
+            self._missing_default = missing_default | defaults
         if self._effective_frequency is None and "" in self._missing_default:
             self._effective_frequency = self._missing_default[""][1]
         return out
@@ -412,25 +416,23 @@ class BaseExtractor(base.NamedModel, base._Module):
                 aggregation = self.aggregation
                 msg = f"Extractor {self.name} has {aggregation=} but trigger is {trigger!r} (not {event_types})"
                 raise ValueError(msg)
-            events = [trigger]
+            return [trigger]
 
         # make sure events is list[Event]
         ns_events = self._event_types_helper.extract(events)
-        if self.aggregation != "trigger":  # the trigger is read as is
-            ns_events = self._filter_events(ns_events)
-        if ns_events and len(timelines := {e.timeline for e in ns_events}) > 1:
+        ns_events = self._filter_events(ns_events)
+        if len(ns_events) <= 1:
+            return ns_events  # a lone event also supplies the out-of-window zero fill
+        if len(timelines := {e.timeline for e in ns_events}) > 1:
             msg = f"Multiple timelines {timelines} in events passed to extractor {self!r}: {ns_events}"
             raise ValueError(msg)
 
-        if self.aggregation != "trigger":
-            lo, hi = start + _OVERLAP_TOL, start + duration - _OVERLAP_TOL
-            in_window = [
-                e for e in ns_events if e.start < hi and e.start + e.duration > lo
-            ]
-            # none in window: keep all, for the zero-fill of raw data (Meg, Audio...)
-            ns_events = in_window or ns_events
+        lo, hi = start + _OVERLAP_TOL, start + duration - _OVERLAP_TOL
+        in_window = [e for e in ns_events if e.start < hi and e.start + e.duration > lo]
+        # none in window: keep all, for the zero-fill of raw data (Meg, Audio...)
+        ns_events = in_window or ns_events
 
-        if self.aggregation in ("first", "trigger"):
+        if self.aggregation == "first":
             ns_events = ns_events[:1]
         elif self.aggregation == "last":
             ns_events = ns_events[-1:]
@@ -462,7 +464,19 @@ class BaseExtractor(base.NamedModel, base._Module):
             "frequency": frequency,
             "duration": duration,
         }
-        if aggregation in ("sum", "mean", "single"):
+        if aggregation == "single" and len(tarrays) == 1:
+            aggregation = "sum"  # one contribution cannot collide with another
+        if (
+            aggregation == "sum"
+            and len(tarrays) == 1
+            and not frequency
+            and not tarrays[0].frequency
+        ):
+            ta = tarrays[0]
+            data = np.zeros(ta.data.shape, dtype=ta.data.dtype)
+            if ta._overlap_slice(start, duration) is not None:
+                data += np.asarray(ta.data)
+        elif aggregation in ("sum", "mean", "single"):
             tarray = TimedArray(aggregation=aggregation, **segment_info)  # type: ignore
             for ta in tarrays:
                 tarray += ta
