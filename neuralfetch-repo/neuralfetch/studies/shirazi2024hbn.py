@@ -7,6 +7,7 @@
 import json
 import logging
 import typing as tp
+from functools import lru_cache
 from pathlib import Path
 
 import mne
@@ -35,6 +36,21 @@ BAD_SUBJECTS = [
     "sub-NDARUJ292JXV",
     "sub-NDARBA381JGH",
 ]
+
+
+@lru_cache(maxsize=16)
+def _participant_table(path: Path, revision: tuple[int, ...]) -> pd.DataFrame:
+    """Reuse the release TSV across timelines handled by this worker."""
+    columns = [
+        "sex",
+        "age",
+        "ehq_total",
+        "p_factor",
+        "attention",
+        "internalizing",
+        "externalizing",
+    ]
+    return pd.read_csv(path, sep="\t").set_index("participant_id")[columns]
 
 
 class Shirazi2024Hbn(study.Study):
@@ -252,22 +268,11 @@ class Shirazi2024Hbn(study.Study):
     def _get_participant_characteristics(
         self, timeline: dict[str, tp.Any]
     ) -> pd.DataFrame:
-        particpant_file = self._get_filename("participant_info", timeline)
-        df = pd.read_csv(particpant_file, sep="\t")
-        participant_mask = df.participant_id == timeline["subject"]
-        output = df.loc[
-            participant_mask,
-            [
-                "sex",
-                "age",
-                "ehq_total",
-                "p_factor",
-                "attention",
-                "internalizing",
-                "externalizing",
-            ],
-        ]
-        return output.reset_index(drop=True)
+        path = self._get_filename("participant_info", timeline)
+        stat = path.stat()
+        revision = (stat.st_ino, stat.st_size, stat.st_mtime_ns, stat.st_ctime_ns)
+        table = _participant_table(path, revision)
+        return table.loc[table.index == timeline["subject"]].reset_index(drop=True)
 
     def _get_task_info(self, timeline: dict[str, tp.Any]) -> dict:
         info_file = self._get_filename("task_info", timeline)

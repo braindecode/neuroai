@@ -393,6 +393,55 @@ def test_shirazi_timeline_timing(
     assert len(reads) == int(layout in ("nested", "epoched"))
 
 
+def test_shirazi_participant_table_reuse(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    import pandas as pd
+
+    study = Shirazi2024Hbn(path=tmp_path)
+    timeline = dict(subject="s", release="R1")
+    path = study._get_filename("participant_info", timeline)
+    path.parent.mkdir(parents=True)
+    table = pd.DataFrame(
+        {
+            "participant_id": ["s", "s", "t"],
+            "sex": ["F", "F", "M"],
+            "age": [9, 10, 8],
+            **{
+                key: [1.0, 2.0, 3.0]
+                for key in (
+                    "ehq_total",
+                    "p_factor",
+                    "attention",
+                    "internalizing",
+                    "externalizing",
+                )
+            },
+        }
+    )
+    table.to_csv(path, sep="\t", index=False)
+    reads = []
+    original_read = pd.read_csv
+
+    def read_csv(*args: tp.Any, **kwargs: tp.Any) -> pd.DataFrame:
+        reads.append(args[0])
+        return original_read(*args, **kwargs)
+
+    monkeypatch.setattr(pd, "read_csv", read_csv)
+    first = study._get_participant_characteristics(timeline)
+    pd.testing.assert_frame_equal(first, table.drop(columns="participant_id").iloc[:2])
+    first.loc[0, "age"] = 100
+    assert study._get_participant_characteristics(timeline)["age"].tolist() == [9, 10]
+    assert study._get_participant_characteristics(dict(timeline, subject="missing")).empty
+    assert reads == [path]
+    table["age"] += 1
+    updated = path.with_suffix(".new")
+    table.to_csv(updated, sep="\t", index=False)
+    updated.replace(path)
+    assert study._get_participant_characteristics(timeline)["age"].tolist() == [10, 11]
+    assert reads == [path, path]
+
+
 def test_shirazi2024hbn_eeg_positions_come_from_template(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
