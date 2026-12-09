@@ -61,6 +61,51 @@ def test_channel_read_size(tmp_path, monkeypatch, layout, picks, width):
     assert counts == [width * 20]
 
 
+@pytest.mark.parametrize("time_axis", [0, 1])
+@pytest.mark.parametrize("chunk_width,read_widths", [(1, [1, 1]), (3, [6])])
+def test_sparse_chunk_reads(tmp_path, monkeypatch, time_axis, chunk_width, read_widths):
+    signal = _signal()
+    path = tmp_path / "sparse.h5"
+    with h5py.File(path, "w") as h5:
+        disk = signal if time_axis else signal.T
+        chunks = (chunk_width, 100) if time_axis else (100, chunk_width)
+        h5.create_dataset("data", data=disk, chunks=chunks, compression="gzip")
+    raw = H5Raw(path, _info(), "data", time_axis=time_axis, window=(1000, 500), cal=CAL)
+    read = h5py.Dataset.__getitem__
+    sizes = []
+
+    def observe(dataset, key):
+        result = read(dataset, key)
+        sizes.append(result.size)
+        return result
+
+    monkeypatch.setattr(h5py.Dataset, "__getitem__", observe)
+    result = raw.get_data(picks=[5, 0], start=10, stop=30)
+    np.testing.assert_array_equal(result, signal[[5, 0], 1010:1030].astype(float) * CAL)
+    assert sizes == [width * 20 for width in read_widths]
+
+
+@pytest.mark.parametrize("time_axis", [0, 1])
+def test_sparse_chunk_projection(tmp_path, time_axis):
+    path = tmp_path / "projection.h5"
+    signal = _signal()
+    with h5py.File(path, "w") as h5:
+        data = signal if time_axis else signal.T
+        h5.create_dataset(
+            "chunked", data=data, chunks=(1, 100) if time_axis else (100, 1)
+        )
+        h5.create_dataset("contiguous", data=data)
+
+    def projected(key):
+        info = _info(["eeg", "misc", "misc", "misc", "misc", "eeg"])
+        raw = H5Raw(path, info, key, time_axis=time_axis, cal=CAL)
+        raw.set_eeg_reference("average", projection=True, verbose=False)
+        raw.apply_proj(verbose=False)
+        return raw.get_data(picks=[5, 0], start=10, stop=30)
+
+    np.testing.assert_array_equal(projected("chunked"), projected("contiguous"))
+
+
 @pytest.mark.parametrize("layout", LAYOUTS)
 @pytest.mark.parametrize("block_samples", [1 << 21, 333], ids=["one_block", "blocked"])
 def test_reads_match_source(tmp_path: Path, layout: str, block_samples: int) -> None:

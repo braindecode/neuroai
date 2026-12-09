@@ -161,16 +161,29 @@ class H5Raw(mne.io.BaseRaw):
             block_idx = idx - first
         offset = tp.cast(int, extras["offset"])
         with h5py.File(self.filenames[fi], "r") as h5:
+            signal = h5[datasets] if isinstance(datasets, str) else None
+            spans = [channels]
+            if (
+                signal is not None
+                and signal.chunks is not None
+                and signal.chunks[1 - time_axis] == 1
+                and isinstance(idx, np.ndarray)
+                and idx.size
+                and channels.stop - channels.start >= 2 * len(idx)
+            ):
+                # Each skipped channel is an independent HDF5 chunk.
+                ordered, block_idx = np.unique(idx, return_inverse=True)
+                runs = np.split(ordered, np.flatnonzero(np.diff(ordered) != 1) + 1)
+                spans = [slice(run[0], run[-1] + 1) for run in runs]
             for lo in range(start, stop, block_samples):
                 hi = min(lo + block_samples, stop)
                 at, to = offset + lo, offset + hi
-                if isinstance(datasets, str):
-                    signal = h5[datasets]
-                    block = (
-                        signal[at:to, channels].T
-                        if time_axis == 0
-                        else signal[channels, at:to]
-                    )
+                if signal is not None:
+                    blocks = [
+                        signal[at:to, span].T if time_axis == 0 else signal[span, at:to]
+                        for span in spans
+                    ]
+                    block = blocks[0] if len(blocks) == 1 else np.concatenate(blocks)
                 else:
                     block = np.empty((len(picks), hi - lo), dtype=data.dtype)
                     for row, pick in enumerate(picks):
