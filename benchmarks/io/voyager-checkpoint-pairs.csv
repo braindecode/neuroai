@@ -1,0 +1,7 @@
+lane,method,seed,configured_epochs,test_windows,seconds,exact
+0,default,33,40,1152,511.41334392130375,True
+0,same-directory,33,40,1152,393.5677836686373,True
+1,default,33,40,1152,434.3354090601206,True
+1,same-directory,33,40,1152,385.6016186326742,True
+2,default,33,40,1152,511.79144307971,True
+2,same-directory,33,40,1152,356.1212708503008,True

@@ -14,6 +14,8 @@ Three rotations ran on one CPU pod. All arms read the same 108 source recordings
 
 Three interleaved cold-process pairs compared upstream `2e0dc20` with the combined fork at `1199145` on Apple Silicon. Median data-to-prediction time fell from **68.78 to 31.79 seconds (2.16×)**. The three original runs ranged from 68.53 to 71.08 seconds, and the fork runs from 31.41 to 31.84. Every run reproduced all 5,184 windows, dense input fields, window order and raw predictions. MAT file opens fell from 178 to 36. Separately on Voyager, all three complete Wei 2022A fits reproduced the original checkpoint epoch, 600 held-out predictions per seed, labels, metadata and seven test metrics. The combined revision also matched all 600 resolved catalog configurations, 14 public callable signatures and 11 model field layouts. Its combined regression run passed 1,160 tests with 212 skips. [Local paired timings](local-timings.csv) · [Original flamegraph](local-original.svg) · [Combined fork flamegraph](local-candidate.svg)
 
+On a single Voyager CPU pod, a second three-pair comparison held application-cache placement constant on node-local disk. The original median was **213.49 seconds** and the combined fork at `1199145` took **79.73 seconds** (2.68×). Both arms read the same raw source on Ceph and started each repetition in a new process with an empty application cache. All six runs exactly matched all five input fields, window order, split counts and predictions. [Paired Voyager phase timings](voyager-local-cache-pairs.csv)
+
 ## Reproducing the Tangermann comparison
 
 Point `NEURALBENCH_CONFIG` at a local site configuration with the complete Tangermann recordings in its data directory, CPU extraction and a fresh `CACHE_DIR`. Keep the same source directory and environment for both revisions. Execute the same script once per fresh interpreter, alternating revision order across repetitions. A warm-cache run uses the same cache directory on a subsequent invocation.
@@ -24,11 +26,23 @@ MOABB_DOWNLOAD_PROVIDER=upstream python tangermann.py run.json
 
 The script visits the public train, validation and test loaders with a fixed EEGNet initialization and verifies their lengths. Compare the `split_sizes`, `inputs`, `order` and `predictions` objects in the resulting JSON. The reference training experiments separately fit NeuralBench’s configured model for its published schedule. To inspect a wall-time flamegraph, install Pyinstrument in the profiling environment and run the script with `--profile`.
 
+## Reproducing a catalog entry
+
+With the study data, stimulus weights and derivatives installed for your site, run the first configured reference model through every window in its training, validation and test splits. This probe sets two Torch CPU threads, one MNE preprocessing job, ordered batches and zero loader workers to match the controlled traversal. Each JSON records split sizes, dense-input, order and prediction digests, and elapsed times for six phases. Compare the `splits` objects between revisions on the same machine and software stack. Output hashing is excluded from the phase timers. Where the distributed campaign reused frozen features, rebuilding them independently is a separate experiment.
+
+```sh
+python catalog_entry.py eeg motor_imagery tangermann.json --dataset tangermann2012
+```
+
+The NeuralBench CLI runs full training schedules. For example, `neuralbench eeg lite` selects the EEG Lite suite and `neuralbench eeg extended` selects its Extended catalog. Extended includes the Lite members. The per-entry ledger records the selected study, release status and measured coverage for each device.
+
 ## Where full catalog traversals spend time
 
 In the original Voyager CPU survey, preparation was the longest measured phase for 89 of the 125 full configurations with a prediction match. Imports led for 22, waiting for batches for 11, and model forward for three. Preparation accounted for 39.71 of 46.08 summed worker-hours in the six instrumented phases. These are elapsed times per entry, including waits. Jobs ran concurrently with different source and cache states. The sum excludes output verification and does not estimate the time to finish the remaining catalog. Each row gives the train, validation and test window counts so that a large task can be distinguished from an expensive import on a small one. [Per-entry stage measurements](original-catalog-phases.csv)
 
 The bottleneck changed after preparation. In one complete warm Tangermann training run, loading and collation accounted for 176.32 of 426.07 sampled seconds. Checkpoint save and restore took 74.73 seconds. The trace places 74.62 seconds under a cross-filesystem file move between the pod temporary directory and Ceph. Training throughput and acceleration claims therefore depend on where both prepared data and temporary checkpoints live. [Voyager training flamegraph](voyager-training.svg)
+
+Three alternating-order pairs measured the effect of publishing Lightning checkpoints from a temporary file on the destination filesystem. Median time for a full 40-epoch Tangermann fit fell from 511.41 to 385.60 seconds (24.6%). All six fits reproduced 1,152 held-out predictions, labels, metadata and seven metrics. The fork applies atomic replacement to local absolute POSIX paths on the standard single-device and DDP strategies. Other checkpoint backends use Lightning’s existing writer. [Checkpoint-only training pairs](voyager-checkpoint-pairs.csv)
 
 ## Which costs move
 
@@ -36,9 +50,10 @@ The bottleneck changed after preparation. In one complete warm Tangermann traini
 - **Training setup.** Encoding each distinct static trigger label once reduced class-weight preparation from 10.270 to 0.290 seconds on 89,602 EEG typing windows, and from 17.398 to 0.422 seconds on 147,960 EEG P3 windows. Both used three rotated fresh-process comparisons and preserved labels, weights and RNG state. These are setup times.
 - **Job counts.** One, two and four MNE preprocessing jobs took 173.41, 231.96 and 216.63 seconds on the measured Voyager workload. Across all three Tangermann splits, four persistent loader workers reduced second-epoch batch wait from 3.64 to 0.46 seconds. Worker startup matters for short runs.
 - **Prepared dataset snapshots.** Joblib reduced the cost of reopening a dataset. Replayed training also requires matching DataLoader generator state. Large mapped snapshots can exceed descriptor limits. Braindecode Zarr amortized conversion on repeated full inference passes after an estimated 5 passes on iEEG attention direction, 11 on EEG typing and 44 on MEG mental imagery with the measured storage placements. Joblib and Zarr were evaluated as alternatives. Native storage remains the default.
+- **Coordinating seeds.** Three Wei 2022A workers shared one cold application cache per arm. Letting one finish data preparation before releasing the other two reduced median full-launch time for the three fits from 244.1 to 167.2 seconds across three paired rotations. All 18 fits preserved the original predictions and metrics. [Per-rotation elapsed times and cache waits](voyager-seed-schedule.csv)
 - **Training and synchronization.** In a separate two-pod Exca test, another worker reclaimed a live computation after 621 seconds. Renewable claims and ownership checks at publication merit an upstream discussion. Device-specific timing requires synchronization at the measurement boundary. The older Gaudi container could see the card but its project user lacked permission to allocate a tensor. The compatible container was still awaiting placement at the observation time.
 
-At revision `9cbcdeb`, 1,170 regression tests passed and 212 were skipped. Comparing with the original found identical values for all 600 resolved seeded configs, 14 public callable signatures and 11 model field layouts. A separate source-level comparison preserved the signatures of all 365 existing public definitions in the 15 modified modules.
+At revision `025c153`, 1,179 regression tests passed and 212 were skipped. The passing cases include the new checkpoint and channel-layout tests. Comparing with the original found identical values for all 600 resolved seeded configs, 14 public callable signatures and 11 model field layouts. A separate source-level comparison preserved the signatures of all 365 existing public definitions in the 15 modified modules.
 
 The measured CPU environment included Torch 2.15.0, Braindecode 2.1.0, MOABB 1.7.2, MNE 1.13.2, Exca 0.6.2 and Joblib 1.6.0. The Gaudi bridge uses vendor-matched versions.
 
