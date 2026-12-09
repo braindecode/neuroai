@@ -286,6 +286,27 @@ def finite_target_fraction(
 
 
 def get_targets_from_dataset(dataset: SegmentDataset) -> torch.Tensor:
+    target = dataset.extractors["target"]
+    if (
+        type(dataset) is SegmentDataset
+        and type(target) is LabelEncoder
+        and target.aggregation == "trigger"
+        and target.frequency == 0
+        and target.batch_transform is None
+        and target._missing_default.keys() == {""}
+        and len(dataset)
+    ):
+        triggers, inverse = dataset.segments.unique_triggers()
+        if all(isinstance(t, target._event_types_helper.classes) for t in triggers):
+            # A static trigger label is independent of the window around it.
+            labels = [target._field_value(t) for t in triggers]
+            examples = dict(zip(labels, triggers))
+            encoded = {
+                label: target.get_static(event) for label, event in examples.items()
+            }
+            rows = [encoded[labels[i]] for i in inverse]
+            # Keep load_all's single loader iteration, including its torch RNG draw.
+            return next(iter(DataLoader(rows, batch_size=len(rows))))
     feat_dataset = copy(dataset)
     # Drop neuro as it takes the most time to process
     feat_dataset.extractors = {"target": feat_dataset.extractors["target"]}

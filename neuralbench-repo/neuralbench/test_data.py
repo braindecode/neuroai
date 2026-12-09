@@ -21,6 +21,33 @@ from .transforms import ChannelSubsetDataset
 from .utils import get_neuro_and_targets_from_dataset, get_targets_from_dataset
 
 
+@pytest.mark.parametrize("one_hot", [False, True])
+def test_static_trigger_targets_preserve_window_order_and_rng(
+    build_data: Callable[..., Data], one_hot: bool
+) -> None:
+    data = build_data(
+        seed=7,
+        target={
+            "name": "LabelEncoder",
+            "event_types": "Word",
+            "event_field": ["subject", "text"],
+            "aggregation": "trigger",
+            "return_one_hot": one_hot,
+        },
+    )
+    dataset = data.prepare()["train"].dataset.select([3, 1, 3, 2, 1])
+    reference = ns.SegmentDataset(
+        {"target": dataset.extractors["target"]}, dataset.segments
+    )
+    torch.manual_seed(91)
+    expected = reference.load_all().data["target"]
+    rng = torch.get_rng_state()
+    torch.manual_seed(91)
+    targets = get_targets_from_dataset(dataset)
+    torch.testing.assert_close(targets, expected, rtol=0, atol=0)
+    assert torch.equal(torch.get_rng_state(), rng)
+
+
 def test_split_batch_size_and_shuffle(build_data):
     loaders = build_data(
         seed=33,
