@@ -421,7 +421,7 @@ class BaseExtractor(base.NamedModel, base._Module):
         # make sure events is list[Event]
         ns_events = self._event_types_helper.extract(events)
         ns_events = self._filter_events(ns_events)
-        if len(ns_events) <= 1:
+        if len(ns_events) == 1:
             return ns_events  # a lone event also supplies the out-of-window zero fill
         if len(timelines := {e.timeline for e in ns_events}) > 1:
             msg = f"Multiple timelines {timelines} in events passed to extractor {self!r}: {ns_events}"
@@ -474,8 +474,8 @@ class BaseExtractor(base.NamedModel, base._Module):
         ):
             ta = tarrays[0]
             data = np.zeros(ta.data.shape, dtype=ta.data.dtype)
-            if ta._overlap_slice(start, duration) is not None:
-                data += np.asarray(ta.data)
+            if TimedArray._overlap_slice(ta, start, duration) is not None:
+                data[..., None] += np.asarray(ta.data[..., None])
         elif aggregation in ("sum", "mean", "single"):
             tarray = TimedArray(aggregation=aggregation, **segment_info)  # type: ignore
             for ta in tarrays:

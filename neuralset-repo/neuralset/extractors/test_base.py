@@ -36,6 +36,23 @@ def test_single_static_output(aggregation: str, start: float, duration: float) -
     assert not np.shares_memory(out.numpy(), data)
 
 
+def test_empty_middle_and_static_array_proxy() -> None:
+    with pytest.raises(IndexError):
+        base.Pulse(aggregation="middle").extract([], 0.0, 1.0)
+
+    class Proxy:
+        shape = (1,)
+        dtype = np.dtype("float32")
+
+        def __getitem__(self, key):
+            assert key == (Ellipsis, None)
+            return np.array([[3.0]], dtype=self.dtype)
+
+    event = nsbase.TimedArray(frequency=0, start=0.0, duration=1.0, data=Proxy())  # type: ignore
+    out = base.BaseExtractor._tarrays_to_tensor([event], 0.0, 1.0, 0.0, "sum")
+    torch.testing.assert_close(out, torch.tensor([3.0]))
+
+
 class Model(ns.BaseModel):
     extractors: tp.Sequence[ns.extractors.BaseExtractor] = ()
 
