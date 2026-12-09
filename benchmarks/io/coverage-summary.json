@@ -1,0 +1,143 @@
+{
+  "observed_utc": "2026-12-09T23:04:59+00:00",
+  "4d8099e": {
+    "catalog": {
+      "status": {
+        "pending": 46,
+        "error": 55,
+        "unreleased": 27,
+        "ok": 99
+      },
+      "count_and_prediction_matches": 99,
+      "matches_including_dense_and_order": 98,
+      "declared_source_counts_matched_among_prediction_matches": 96,
+      "observed_prediction_disagreements": []
+    },
+    "lite": {
+      "eeg": {
+        "status": {
+          "ok": 5,
+          "error": 1,
+          "pending": 1
+        },
+        "count_and_prediction_matches": 5,
+        "matches_including_dense_and_order": 5,
+        "declared_source_counts_matched_among_prediction_matches": 5,
+        "observed_prediction_disagreements": []
+      },
+      "ieeg": {
+        "status": {
+          "ok": 3,
+          "pending": 1,
+          "unreleased": 2,
+          "error": 1
+        },
+        "count_and_prediction_matches": 3,
+        "matches_including_dense_and_order": 3,
+        "declared_source_counts_matched_among_prediction_matches": 3,
+        "observed_prediction_disagreements": []
+      },
+      "meg": {
+        "status": {
+          "error": 2,
+          "ok": 3,
+          "pending": 1,
+          "unreleased": 1
+        },
+        "count_and_prediction_matches": 3,
+        "matches_including_dense_and_order": 3,
+        "declared_source_counts_matched_among_prediction_matches": 3,
+        "observed_prediction_disagreements": []
+      },
+      "fmri": {
+        "status": {
+          "error": 5,
+          "unreleased": 2
+        },
+        "count_and_prediction_matches": 0,
+        "matches_including_dense_and_order": 0,
+        "declared_source_counts_matched_among_prediction_matches": 0,
+        "observed_prediction_disagreements": []
+      }
+    },
+    "training": {
+      "observed_utc": "2026-12-09T23:04:46+00:00",
+      "commit": "4d8099e85c4cc7ef369172ffc35e2b2ec759cbea",
+      "seeds": 600,
+      "status": {
+        "superseded or preceding fit in flight": 539,
+        "reference_complete": 61
+      },
+      "prior_matched_seed_pairs": 110,
+      "baseline_comparisons": {
+        "exact": 61
+      }
+    }
+  },
+  "1199145": {
+    "catalog": {
+      "status": {
+        "pending": 176,
+        "unreleased": 27,
+        "ok": 24
+      },
+      "count_and_prediction_matches": 24,
+      "matches_including_dense_and_order": 23,
+      "declared_source_counts_matched_among_prediction_matches": 24,
+      "observed_prediction_disagreements": []
+    },
+    "lite": {
+      "eeg": {
+        "status": {
+          "ok": 3,
+          "pending": 4
+        },
+        "count_and_prediction_matches": 3,
+        "matches_including_dense_and_order": 3,
+        "declared_source_counts_matched_among_prediction_matches": 3,
+        "observed_prediction_disagreements": []
+      },
+      "ieeg": {
+        "status": {
+          "ok": 1,
+          "pending": 4,
+          "unreleased": 2
+        },
+        "count_and_prediction_matches": 1,
+        "matches_including_dense_and_order": 1,
+        "declared_source_counts_matched_among_prediction_matches": 1,
+        "observed_prediction_disagreements": []
+      },
+      "meg": {
+        "status": {
+          "pending": 6,
+          "unreleased": 1
+        },
+        "count_and_prediction_matches": 0,
+        "matches_including_dense_and_order": 0,
+        "declared_source_counts_matched_among_prediction_matches": 0,
+        "observed_prediction_disagreements": []
+      },
+      "fmri": {
+        "status": {
+          "pending": 5,
+          "unreleased": 2
+        },
+        "count_and_prediction_matches": 0,
+        "matches_including_dense_and_order": 0,
+        "declared_source_counts_matched_among_prediction_matches": 0,
+        "observed_prediction_disagreements": []
+      }
+    },
+    "training": {
+      "observed_utc": "2026-12-09T23:04:51+00:00",
+      "commit": "1199145be15a8f5955e59e76888741a24f9fd482",
+      "seeds": 600,
+      "status": {
+        "queued": 600
+      },
+      "prior_matched_seed_pairs": 110,
+      "baseline_comparisons": {}
+    }
+  }
+}
