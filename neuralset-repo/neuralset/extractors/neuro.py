@@ -196,7 +196,8 @@ class MneTimedArray(TimedArray):
         info = mne.create_info(
             self.ch_names, sfreq=float(self.frequency), ch_types=self.ch_types
         )
-        ch_locs: np.ndarray = self.header["ch_locs"]
+        # Cached locations share one contiguous table. Read it once for all channels.
+        ch_locs = np.asarray(self.header["ch_locs"])
         coil_types = self.header.get("ch_coil_types")
         coils = coil_types.split(",") if coil_types else None
         for i, ch in enumerate(info["chs"]):

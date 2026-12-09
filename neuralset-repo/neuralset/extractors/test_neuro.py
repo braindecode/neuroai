@@ -1282,7 +1282,9 @@ def test_mne_timed_array_preloaded_copy_and_custom_reader():
         np.testing.assert_array_equal(ta.data, expected)
 
 
-def test_mne_timed_array_cache_roundtrip(tmp_path: Path) -> None:
+def test_mne_timed_array_cache_roundtrip(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
     ch_names = ["EEG 001", "EEG 002"]
     sfreq = 128.0
     data = np.random.RandomState(0).randn(len(ch_names), int(sfreq)).astype(np.float32)
@@ -1332,6 +1334,18 @@ def test_mne_timed_array_cache_roundtrip(tmp_path: Path) -> None:
     assert isinstance(loaded, neuro.MneTimedArray), "downgraded to a plain TimedArray"
     assert loaded.ch_names == ch_names
     assert loaded.ch_types == ["eeg", "eeg"]
+    proxy = type(loaded.header["ch_locs"])
+    asarray = proxy.__array__
+    reads = []
+
+    def observe(array, *args, **kwargs):
+        reads.append(array.shape)
+        return asarray(array, *args, **kwargs)
+
+    with monkeypatch.context() as patch:
+        patch.setattr(proxy, "__array__", observe)
+        loaded.to_info()
+    assert reads == [(len(ch_names), 12)]
     _assert_raw_equal(loaded.to_native(), raw)
 
 

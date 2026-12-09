@@ -41,6 +41,28 @@ def fsaverage_head_to_mni() -> np.ndarray:
     return np.array(mne.read_trans(path)["trans"], dtype=np.float64)
 
 
+@functools.lru_cache(maxsize=16)
+def _standard_montage_positions(name: str, mni: bool) -> dict[str, list[float]]:
+    """Coordinates of an MNE built-in montage, shared across recordings."""
+    montage = mne.channels.make_standard_montage(name)
+    trans = mne.channels.compute_native_head_t(montage)["trans"]
+    if mni:
+        trans = fsaverage_head_to_mni() @ trans
+    ch_pos = montage.get_positions()["ch_pos"]
+    # [0, 0, 0] = unknown, as for ch_locs; none expected in standard montages
+    mapping = {
+        name: mne.transforms.apply_trans(trans, pos).tolist()
+        for name, pos in ch_pos.items()
+        if not np.all(pos == 0)
+    }
+    if not mapping:
+        raise RuntimeError(
+            "No valid montage positions found (all positions were zero). "
+            "Please check the montage name."
+        )
+    return mapping
+
+
 class _PerChannelStatic(BaseStatic):
     """One row per channel slot of ``neuro``, computed from each recording.
 
@@ -245,23 +267,9 @@ class _PositionOptions(pydantic.BaseModel):
         self, ta: MneTimedArray, ch_locs: np.ndarray | None = None
     ) -> dict[str, list[float]]:
         if self.layout_or_montage_name is not None:
-            montage = mne.channels.make_standard_montage(self.layout_or_montage_name)
-            trans = mne.channels.compute_native_head_t(montage)["trans"]
-            if self.coord_frame == "mni":
-                trans = fsaverage_head_to_mni() @ trans
-            ch_pos = montage.get_positions()["ch_pos"]
-            # [0, 0, 0] = unknown, as for ch_locs; none expected in standard montages
-            mapping = {
-                name: mne.transforms.apply_trans(trans, pos).tolist()
-                for name, pos in ch_pos.items()
-                if not np.all(pos == 0)
-            }
-            if not mapping:
-                raise RuntimeError(
-                    "No valid montage positions found (all positions were zero). "
-                    "Please check the montage name."
-                )
-            return mapping
+            return _standard_montage_positions(
+                self.layout_or_montage_name, self.coord_frame == "mni"
+            )
         return self._get_positions_from_ch_locs(ta, ch_locs)
 
     def _compute_positions(

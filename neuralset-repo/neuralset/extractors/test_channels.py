@@ -27,6 +27,7 @@ from neuralset.extractors.channels import (
     _lateral_labels,
     _parse_ch_regions,
     _parse_ch_types_unknown,
+    _standard_montage_positions,
     fsaverage_head_to_mni,
 )
 from neuralset.extractors.neuro import (
@@ -394,6 +395,23 @@ def test_channel_positions_on_a_line() -> None:
     eeg = ns.extractors.EegExtractor()
     ch_pos = ns.extractors.ChannelPositions(neuro=eeg, layout_or_montage_name="EEG1005")
     assert (ch_pos._compute_positions(_eeg("Fpz", "Cz", "Pz"))[:, 0] == 0.0).all()
+
+
+def test_named_montage_shared_between_recordings() -> None:
+    a, b = _eeg("Fpz", "Cz"), _eeg("Cz", "Pz")
+    kwargs = dict(layout_or_montage_name="biosemi64", normalize=None, n_spatial_dims=3)
+    positions = ns.extractors.ChannelPositions(**kwargs)
+    _standard_montage_positions.cache_clear()
+    with mock.patch.object(
+        mne.channels, "make_standard_montage", wraps=mne.channels.make_standard_montage
+    ) as load:
+        head_a = positions._compute_positions(a)
+        head_b = positions._compute_positions(b)
+        assert load.call_count == 1
+        np.testing.assert_array_equal(head_a[1], head_b[0])
+        mni = ns.extractors.ChannelPositions(**kwargs, coord_frame="mni")
+        assert not np.array_equal(mni._compute_positions(a), head_a)
+        assert load.call_count == 2
 
 
 @pytest.mark.parametrize("montage_name", ["standard_1020", "standard_1005", "biosemi128"])
