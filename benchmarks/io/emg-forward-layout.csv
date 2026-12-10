@@ -1,0 +1,11 @@
+layout,trial,seconds,train_batch_byte_parity,val_batch_byte_parity,test_batch_byte_parity
+standard,1,2.902353,True,True,True
+channels_last,1,2.352343,False,False,False
+channels_last,2,2.334526,False,False,False
+standard,2,2.913535,True,True,True
+standard,3,2.958741,True,True,True
+channels_last,3,2.337107,False,False,False
+channels_last,4,2.286304,False,False,False
+standard,4,2.860257,True,True,True
+standard,5,2.897373,True,True,True
+channels_last,5,2.285075,False,False,False
