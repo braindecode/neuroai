@@ -220,25 +220,47 @@ class Salter2024Emg2pose(study.Study):
         filepath = study.SpecialLoader(method=self._load_raw, timeline=timeline).to_json()
         return pd.DataFrame([dict(type="Emg", filepath=filepath, start=0.0)])
 
-    def _load_raw(self, timeline: dict[str, tp.Any]) -> mne.io.BaseRaw:
-        """Load a zero-origin recording and blank targets whose IK did not resolve."""
+    def _standardize_timeline_events(
+        self, events: pd.DataFrame, timeline: dict[str, tp.Any]
+    ) -> pd.DataFrame:
+        if not events.empty:
+            # Validation otherwise decodes all EMG and target samples just to obtain
+            # their common frequency and annotation-cropped recording duration.
+            with self._open_recording(timeline, preload=False) as raw:
+                if raw.first_samp == 0:
+                    events = events.assign(
+                        duration=raw.duration, frequency=raw.info["sfreq"]
+                    )
+        return super()._standardize_timeline_events(events, timeline)
+
+    def _open_recording(
+        self, timeline: dict[str, tp.Any], *, preload: bool
+    ) -> mne.io.BaseRaw:
+        """Open the recording header and crop trailing BDF padding."""
         raw = mne_bids.read_raw_bids(
             mne_bids.get_bids_path_from_fname(timeline["path"]), verbose=False
-        ).load_data()
+        )
+        if preload:
+            raw.load_data()
         valid_end = max(
             (
                 annotation["onset"] + annotation["duration"]
                 for annotation in raw.annotations
                 if annotation["description"] != self.IK_ANNOTATION
             ),
-            default=raw.times[-1] + 1 / raw.info["sfreq"],
+            default=None,
         )
-        stop = max(
-            1, min(raw.n_times, raw.time_as_index([valid_end], use_rounding=True)[0])
-        )
-        if stop < raw.n_times:
-            raw.crop(tmax=raw.times[stop - 1])
+        if valid_end is not None:
+            stop = max(
+                1, min(raw.n_times, raw.time_as_index([valid_end], use_rounding=True)[0])
+            )
+            if stop < raw.n_times:
+                raw.crop(tmax=(stop - 1) / raw.info["sfreq"])
+        return raw
 
+    def _load_raw(self, timeline: dict[str, tp.Any]) -> mne.io.BaseRaw:
+        """Load a zero-origin recording and blank targets whose IK did not resolve."""
+        raw = self._open_recording(timeline, preload=True)
         invalid = np.zeros(raw.n_times, dtype=bool)
         for annotation in raw.annotations:
             if annotation["description"] != self.IK_ANNOTATION:
