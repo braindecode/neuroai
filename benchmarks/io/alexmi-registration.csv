@@ -1,0 +1,13 @@
+run,registration,application_cache,process_s,process_peak_mib,imports_only_s,imports_only_peak_mib,modules_after_import
+1,deferred,first use,16.182,946.87,7.5106,613.07,5255
+2,eager,first use,16.2249,990.27,7.7497,668.97,6141
+3,eager,populated,9.3218,815.5,6.8996,664.26,6141
+4,deferred,populated,8.759,768.53,6.3814,608.85,5255
+5,deferred,populated,8.6658,769.23,6.4785,608.49,5255
+6,eager,populated,9.6298,815.42,7.2514,664.37,6141
+7,eager,populated,9.8229,815.78,7.5203,663.72,6141
+8,deferred,populated,9.8296,769.19,6.9714,608.88,5255
+9,deferred,populated,9.5091,769.41,6.9532,608.96,5255
+10,eager,populated,10.19,815.79,7.696,664.36,6141
+11,eager,populated,10.1646,815.8,7.5721,664.46,6141
+12,deferred,populated,9.6437,769.34,7.2054,609.01,5255
