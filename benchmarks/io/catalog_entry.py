@@ -19,7 +19,12 @@ def main() -> None:
         default=1,
         help="Build and traverse the same experiment repeatedly in one Python process",
     )
+    parser.add_argument(
+        "--threads", type=int, default=2, help="Torch CPU threads (default: 2)"
+    )
     args = parser.parse_args()
+    if args.threads < 1:
+        parser.error("--threads must be positive")
     if args.repeat < 1:
         parser.error("--repeat must be positive")
 
@@ -46,7 +51,7 @@ def run(args: argparse.Namespace, parser: argparse.ArgumentParser) -> dict:
     from neuralbench.main import Experiment
 
     seconds = {"imports": perf_counter() - start}
-    torch.set_num_threads(2)
+    torch.set_num_threads(args.threads)
     torch.manual_seed(33)
     np.random.seed(33)
     start = perf_counter()
@@ -128,6 +133,7 @@ def run(args: argparse.Namespace, parser: argparse.ArgumentParser) -> dict:
         "task": args.task,
         "dataset": args.dataset,
         "seconds": seconds,
+        "threads": torch.get_num_threads(),
         "splits": splits,
     }
 

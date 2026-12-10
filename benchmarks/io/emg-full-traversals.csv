@@ -1,0 +1,2 @@
+torch_threads,imports_s,config_s,prepare_s,model_setup_s,load_s,forward_s,process_wall_s,cache_state,application_cache_bytes,train_windows,val_windows,test_windows,original_all_split_digests_equal
+8,18.0545,0.1039,342.4033,0.2134,97.0564,699.7688,1269,cold,19071994071,19009,11091,7050,True
