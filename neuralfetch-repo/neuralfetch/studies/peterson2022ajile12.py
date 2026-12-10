@@ -40,17 +40,20 @@ _KEYPOINTS: tuple[str, ...] = (
 _POSE_HZ: float = 30.0
 
 
-def _usable_reaches(onsets: np.ndarray, gap: np.ndarray, rate: float) -> np.ndarray:
-    """Mask of reach onsets whose +/-:data:`_GAP_MARGIN_S` window has signal.
-
-    Drops onsets past the end of a truncated ``ElectricalSeries`` as well as
-    those straddling a recording gap.
-    """
+def _usable_reaches(onsets: np.ndarray, signal: h5py.Dataset, rate: float) -> np.ndarray:
+    """Keep reaches with an in-bounds onset and a gap-free peri-onset window."""
     margin = int(_GAP_MARGIN_S * rate)
-    lo = np.clip((onsets * rate).astype(int) - margin, 0, gap.size)
-    hi = np.clip((onsets * rate).astype(int) + margin, 0, gap.size)
-    blanks = np.concatenate([[0], np.cumsum(gap)])
-    return (onsets * rate + margin < gap.size) & (blanks[hi] == blanks[lo])
+    n_samples = signal.shape[0]
+    samples = onsets * rate
+    keep = samples + margin < n_samples
+    centers = samples.astype(int)
+    lo = np.clip(centers - margin, 0, n_samples)
+    hi = np.clip(centers + margin, 0, n_samples)
+    # The same gaps affect all electrodes. Read just the windows of eligible reaches.
+    for i in np.flatnonzero(keep):
+        start, stop = sorted((lo[i], hi[i]))
+        keep[i] = not np.isnan(signal[start:stop, 0]).any()
+    return keep
 
 
 class Peterson2022Ajile12(study.Study):
@@ -254,7 +257,7 @@ class Peterson2022Ajile12(study.Study):
         Field provenance:
             Ieeg.start                # constant: 0.0 (one file == one timeline)
             Ieeg.filepath             # SpecialLoader -> _load_raw
-            Ieeg.duration|frequency   # autoload: neuralset reads the Raw
+            Ieeg.duration|frequency   # ElectricalSeries sample count and starting_time rate
             Kinematics.start          # constant: 0.0 (shares the session clock)
             Kinematics.duration       # file: pose sample count / _POSE_HZ
             Kinematics.frequency      # constant: _POSE_HZ
@@ -276,11 +279,10 @@ class Peterson2022Ajile12(study.Study):
             series = nwb["acquisition/ElectricalSeries"]
             rate = float(series["starting_time"].attrs["rate"])
             n_samples = series["data"].shape[0]
-            # gaps blank all channels at once, and storage is (n_samples, 1)-chunked
-            gap = np.isnan(series["data"][:, 0])
             reaches = {
                 name: column[:] for name, column in nwb["intervals/reaches"].items()
             }
+            keep = _usable_reaches(reaches["start_time"], series["data"], rate)
             epochs = nwb["intervals/epochs"]
             labels = np.array([label.decode() for label in epochs["labels"][:]])
             epoch_start, epoch_stop = epochs["start_time"][:], epochs["stop_time"][:]
@@ -288,7 +290,6 @@ class Peterson2022Ajile12(study.Study):
             n_pose = nwb[f"processing/behavior/Position/{_KEYPOINTS[0]}/data"].shape[0]
 
         duration = n_samples / rate
-        keep = _usable_reaches(reaches["start_time"], gap, rate)
         reaches = {name: column[keep] for name, column in reaches.items()}
         in_stream = epoch_start < duration
         labels, epoch_start = labels[in_stream], epoch_start[in_stream]
@@ -328,6 +329,8 @@ class Peterson2022Ajile12(study.Study):
                     filepath=study.SpecialLoader(
                         method=self._load_raw, timeline=timeline
                     ).to_json(),
+                    duration=duration,
+                    frequency=rate,
                 )
             ]
         )

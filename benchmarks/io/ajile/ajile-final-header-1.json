@@ -1,0 +1,60 @@
+{
+  "arm": "header",
+  "trial": "1",
+  "source_release": 55,
+  "rdcc_bytes": 8388608,
+  "chunk_shapes": [
+    [
+      84375,
+      1
+    ]
+  ],
+  "chunk_intersections": 1168,
+  "unique_chunks": 734,
+  "file_path_opens": 8,
+  "file_handle_wrappers": 1278,
+  "raw_constructions": 0,
+  "selected": 8,
+  "rows": 12374,
+  "actions": 1127,
+  "elapsed_s": 51.463980570435524,
+  "peak_B": 2706528,
+  "process_rss_B": 498274304,
+  "signal_h5_calls": 1142,
+  "signal_h5_bytes": 9136000,
+  "ordered_event_digests": [
+    [
+      0,
+      "f69a265b1702613e7928d40d99e247df23e17465458b87277aa7dc45cc20dc7b"
+    ],
+    [
+      7,
+      "6a744bcb4e226219465fed3d257edaaf6dee6e2ef57316850225d43104d0baec"
+    ],
+    [
+      15,
+      "f1d8fb48f9d0e0d32c36ba9a9fa8238f2968815e56a7118469b3892d479918be"
+    ],
+    [
+      23,
+      "306efffc964dc049e8e04326be040661a6c91bcd29ddbeddf1e6bceae9d5d222"
+    ],
+    [
+      30,
+      "803cc84a7b78c3a38a5e0551c26d9a608d43f2bf4777dd343fe389d7e23e995f"
+    ],
+    [
+      38,
+      "b88159de79b0054162f5b1003382a0624876fa2f32356004df09f68c99df6470"
+    ],
+    [
+      46,
+      "09a0dc311a631aded2e471c4a58aa36cb6c2fb5a307e5a0e3c37aa7d3026be20"
+    ],
+    [
+      54,
+      "9e3c508288059d6550c48a5dab9cefe7baa520691d54311919b342921bad2cc4"
+    ]
+  ],
+  "source_hash": "cf4bb9dc5c425e2333a89164bebb09431237b6dd52eaa15e35fdf82fbdf3a933"
+}
