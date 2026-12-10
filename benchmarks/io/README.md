@@ -78,7 +78,7 @@ On CNP BART, seven reconstructed surfaces were available for 263 raw runs. Openi
 
 At revision `8d71fb5`, the combined regression selection passed 1,184 tests with 212 skips. The selection includes the new checkpoint, fMRI derivative and channel-layout tests. The API audit at `025c153` found identical values for all 600 resolved seeded configs, 14 public callable signatures and 11 model field layouts. A separate source-level comparison preserved the signatures of all 365 existing public definitions in the 15 modified modules.
 
-The combined fMRI and iEEG changes at `16733d3` passed 1,256 tests with 212 skips. All 600 resolved configurations, 14 public callable signatures, 11 model field layouts and 400 pre-existing public definitions in 19 changed modules matched the original. The subsequent Salter change passed its five dedicated cases.
+The combined fMRI and iEEG changes at `16733d3` passed 1,256 tests with 212 skips. All 600 resolved configurations, 14 public callable signatures, 11 model field layouts and 400 pre-existing public definitions in 19 changed modules matched the original. After integrating Salter, the combined run at `a0b5832` passed 1,261 tests with 212 skips and preserved all 406 existing public definitions across the 20 changed modules.
 
 The configured Extended workload and the raw release can have different sizes. For example, EMG typing selects 120 of the 1,135 native recordings under its published study query. Its standard benchmark parity covers those 120 recordings.
 
