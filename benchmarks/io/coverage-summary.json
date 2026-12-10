@@ -1,17 +1,18 @@
 {
-  "observed_utc": "2026-12-10T00:00:58+00:00",
+  "observed_utc": "2026-12-10T00:08:06+00:00",
   "4d8099e": {
     "catalog": {
       "status": {
         "process_exit": 1,
-        "pending": 31,
-        "error": 54,
+        "pending": 22,
+        "error": 50,
         "unreleased": 27,
-        "ok": 114
+        "ok": 126,
+        "awaiting_node_local_run": 1
       },
-      "count_and_prediction_matches": 113,
-      "matches_including_dense_and_order": 112,
-      "declared_source_counts_matched_among_prediction_matches": 110,
+      "count_and_prediction_matches": 124,
+      "matches_including_dense_and_order": 123,
+      "declared_source_counts_matched_among_prediction_matches": 121,
       "observed_prediction_disagreements": []
     },
     "lite": {
@@ -27,14 +28,13 @@
       },
       "ieeg": {
         "status": {
-          "ok": 3,
+          "ok": 4,
           "pending": 1,
-          "unreleased": 2,
-          "error": 1
+          "unreleased": 2
         },
-        "count_and_prediction_matches": 3,
-        "matches_including_dense_and_order": 3,
-        "declared_source_counts_matched_among_prediction_matches": 3,
+        "count_and_prediction_matches": 4,
+        "matches_including_dense_and_order": 4,
+        "declared_source_counts_matched_among_prediction_matches": 4,
         "observed_prediction_disagreements": []
       },
       "meg": {
@@ -61,30 +61,31 @@
       }
     },
     "training": {
-      "observed_utc": "2026-12-10T00:00:40+00:00",
+      "observed_utc": "2026-12-10T00:07:52+00:00",
       "commit": "4d8099e85c4cc7ef369172ffc35e2b2ec759cbea",
       "seeds": 600,
       "status": {
-        "superseded or preceding fit in flight": 522,
-        "reference_complete": 78
+        "superseded or preceding fit in flight": 521,
+        "reference_complete": 79
       },
       "prior_matched_seed_pairs": 110,
       "baseline_comparisons": {
-        "exact": 73
+        "exact": 74
       }
     }
   },
   "1199145": {
     "catalog": {
       "status": {
-        "pending": 39,
-        "ok": 122,
-        "error": 39,
+        "awaiting_node_local_run": 1,
+        "ok": 130,
+        "error": 36,
+        "pending": 33,
         "unreleased": 27
       },
-      "count_and_prediction_matches": 121,
-      "matches_including_dense_and_order": 120,
-      "declared_source_counts_matched_among_prediction_matches": 118,
+      "count_and_prediction_matches": 127,
+      "matches_including_dense_and_order": 126,
+      "declared_source_counts_matched_among_prediction_matches": 124,
       "observed_prediction_disagreements": []
     },
     "lite": {
@@ -100,14 +101,13 @@
       },
       "ieeg": {
         "status": {
-          "ok": 3,
+          "ok": 4,
           "pending": 1,
-          "unreleased": 2,
-          "error": 1
+          "unreleased": 2
         },
-        "count_and_prediction_matches": 3,
-        "matches_including_dense_and_order": 3,
-        "declared_source_counts_matched_among_prediction_matches": 3,
+        "count_and_prediction_matches": 4,
+        "matches_including_dense_and_order": 4,
+        "declared_source_counts_matched_among_prediction_matches": 4,
         "observed_prediction_disagreements": []
       },
       "meg": {
@@ -135,24 +135,74 @@
       }
     },
     "training": {
-      "observed_utc": "2026-12-10T00:00:42+00:00",
+      "observed_utc": "2026-12-10T00:07:55+00:00",
       "commit": "1199145be15a8f5955e59e76888741a24f9fd482",
       "seeds": 600,
       "status": {
-        "dedicated_node_local": 21,
-        "queued": 448,
-        "awaiting data recovery": 105,
-        "reference_complete": 25,
+        "dedicated_node_local": 20,
+        "queued": 440,
+        "awaiting data recovery": 108,
+        "reference_complete": 31,
         "error": 1
       },
       "prior_matched_seed_pairs": 110,
       "baseline_comparisons": {
-        "exact": 24
+        "exact": 28
       },
       "comparison_sources": {
-        "historical": 17,
+        "historical": 21,
         "independent matched schedules": 6,
         "new shared prepared inputs": 1
+      },
+      "lite_suites": {
+        "eeg": {
+          "named_entries": 7,
+          "released_entries": 7,
+          "released_schedules": 21,
+          "completed": 4,
+          "exact": 3,
+          "states": {
+            "queued": 14,
+            "reference_complete": 4,
+            "awaiting data recovery": 3
+          }
+        },
+        "ieeg": {
+          "named_entries": 7,
+          "released_entries": 5,
+          "released_schedules": 15,
+          "completed": 1,
+          "exact": 1,
+          "states": {
+            "queued": 10,
+            "reference_complete": 1,
+            "error": 1,
+            "dedicated_node_local": 3
+          }
+        },
+        "meg": {
+          "named_entries": 7,
+          "released_entries": 6,
+          "released_schedules": 18,
+          "completed": 2,
+          "exact": 1,
+          "states": {
+            "awaiting data recovery": 3,
+            "queued": 13,
+            "reference_complete": 2
+          }
+        },
+        "fmri": {
+          "named_entries": 7,
+          "released_entries": 5,
+          "released_schedules": 15,
+          "completed": 0,
+          "exact": 0,
+          "states": {
+            "awaiting data recovery": 9,
+            "queued": 6
+          }
+        }
       }
     }
   },
@@ -160,7 +210,7 @@
     "catalog": {
       "registered": 227,
       "released": 200,
-      "exact_in_at_least_one_wave": 128
+      "exact_in_at_least_one_wave": 134
     },
     "lite": {
       "eeg": {
@@ -171,7 +221,7 @@
       "ieeg": {
         "registered": 7,
         "released": 5,
-        "exact_in_at_least_one_wave": 3
+        "exact_in_at_least_one_wave": 4
       },
       "meg": {
         "registered": 7,
@@ -183,6 +233,12 @@
         "released": 5,
         "exact_in_at_least_one_wave": 0
       }
+    },
+    "training": {
+      "released_schedules": 600,
+      "exact_distinct_schedules": 116,
+      "entries_with_exact_fit": 77,
+      "entries_with_three_exact_seeds": 11
     }
   }
 }
