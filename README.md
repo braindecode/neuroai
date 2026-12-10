@@ -52,7 +52,7 @@ pip install neuraltrain
 
 ### <a href="https://facebookresearch.github.io/neuroai/neuralbench/index.html#gh-light-mode-only"><img src="neuralbench-repo/assets/logo-on-light.svg#gh-light-mode-only" alt="NeuralBench" height="40"></a><a href="https://facebookresearch.github.io/neuroai/neuralbench/index.html#gh-dark-mode-only"><img src="neuralbench-repo/assets/logo-on-dark.svg#gh-dark-mode-only" alt="NeuralBench" height="40"></a>
 
-Unified benchmark for NeuroAI models.
+Unified benchmark for NeuroAI models. The [Voyager benchmark report](benchmarks/io/README.md) covers this fork’s performance changes, prediction checks, flamegraphs, and progress across the Lite and Extended suites.
 
 ```bash
 pip install neuralbench

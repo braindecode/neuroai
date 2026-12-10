@@ -1,5 +1,42 @@
 # NeuralBench I/O measurements
 
+## Voyager results
+
+In the matched Tangermann comparison, the fork took **79.73 s** from a fresh application cache to predictions for all 5,184 windows, down from **213.49 s** on the same CPU worker. Timing a full training schedule, warming a dataset cache, and timing model inference answer different questions. The measurements below identify which cost changed.
+
+| Voyager workload | Measured result | What matched the original |
+|---|---|---|
+| Tangermann EEG, cold data to predictions | 213.49 → 79.73 s median over three same-worker pairs with node-local application caches | Five dense inputs, window order, split counts and prediction bytes for all 5,184 windows. [Paired timings](voyager-local-cache-pairs.csv) |
+| Tangermann EEG, full 40-epoch fit | 511.41 → 385.60 s median after changing checkpoint publication | All 1,152 held-out predictions, labels, metadata and seven metrics. [Training comparisons](voyager-checkpoint-pairs.csv) |
+| EMG typing, full model forward | 2,174.82 → 699.77 s using two and eight threads on the same worker. A separate 24-CPU worker took 383.52 s | Predictions, dense inputs and order for all 37,150 windows. Preparation cache states differed. [Timings](emg-full-traversals.csv) · [Two-thread flamegraph](emg-forward-2.svg) · [Eight-thread flamegraph](emg-forward-8.svg) |
+| ERP CORE, repeat preparation of the same task | LRP 125.75 → 0.95 s and P3 66.51 → 0.43 s. Separately, copying two live-style lock filenames into a private snapshot incurred two 60 s waits on a single participant | Full original inputs, predictions and order on both tasks. ERN and LRP require distinct processed caches even where native signals match. [Cache, lock and worker-count experiments](erp-preparation.md) |
+| AJILE12, event construction | 443.78 → 18.12 s median across eight recordings on one worker. Logical EEG reads fell from 1.38 GB to 9.14 MB | Ordered event frames, schema and indices across **all 55 recordings** and 80,972 rows. [Full-release checks and flamegraphs](ajile/README.md) |
+| AlexMI EEG, two CPUs and 16 GiB RAM | Cold original/fork medians 24.40/24.74 s. Repeat original/fork medians 0.812/0.545 s. A clean fork run peaked at 933 MiB RSS | Inputs, labels, order and predictions for all 480 windows on every traversal. The clean install, source and cache occupied 2.475 GB excluding the worker image. [Reproducer, timings and flamegraphs](alexmi.md) |
+
+For Mayo, the full native audit covered 155,182 clips and exact predictions on all 113,260 configured windows. Bounding JSON read-ahead in a separate experiment reduced process read volume from 7.75 GB to 7.63 MB for 2,048 cache keys. Elapsed times varied substantially. Braindecode Zarr conversion paid back after an estimated 5–44 inference passes in the measured placements. Joblib replay also depended on DataLoader generator state and available file descriptors. [Mayo source and prediction parity](mayo-native/README.md) · [Cache read profiles](bounded-json/README.md) · [Storage alternatives](storage-alternatives.csv)
+
+### Catalog coverage on 10 December 2026 at 05:30 UTC
+
+| Scope | Verified |
+|---|---|
+| Extended, fixed-weight prediction parity | **151/200** released configurations matched original predictions and split counts on every configured window in at least one measured revision. Another 27 registrations have no released loader. |
+| Lite, fixed-weight prediction parity | **16/23** released entries. EEG 6/7, iEEG 4/5, MEG 5/6 and fMRI 1/5. These entries also count toward Extended. |
+| Full training on frozen revision `1199145` | **197/600** seed schedules finished, **149** with an exact original comparison. The three seeds per configuration are tracked individually. |
+
+Published source selections can cover a subset of a native release. The per-entry ledger gives the dataset variant, selection, available source counts and parity on each revision. Missing recordings, access agreements and reconstruction derivatives still limit coverage. All performance figures above were measured on Voyager CPUs. HPU throughput remains unmeasured. [Per-entry coverage and sources](catalog-overview.csv) · [Split and input parity by revision](extended-coverage.csv) · [Training by seed](reference-fits.csv) · [Timestamped summary](coverage-summary.json)
+
+### Reproduce a small complete benchmark
+
+From the repository root, use an installed fork with `NEURALBENCH_CONFIG` pointing to a CPU site configuration and all eight native AlexMI recordings. The runner measures one first request and two repeat requests in the same process. It rebuilds the model and checks every split fingerprint on each repeat.
+
+```bash
+MOABB_DOWNLOAD_PROVIDER=upstream python benchmarks/io/catalog_entry.py eeg motor_imagery alexmi.json --dataset barachant2012 --threads 2 --repeat 3
+```
+
+Use the same runner, native files, software stack and CPU allocation for both revisions. Compare the split digests and record cache state for each arm. [AlexMI setup and expected split sizes](alexmi.md)
+
+## Tangermann storage placement
+
 On Voyager CPU, the original Tangermann data-to-prediction run took 256.70 seconds. Grouping serial MOABB cache misses by subject and removing redundant recording operations reduced the median to 196.15 seconds on the same shared filesystem. Keeping the application cache on the worker’s local disk reduced it to 78.67 seconds. All nine runs reproduced the same five input fields, window order and EEGNet logits across all 5,184 windows. These figures cover this EEG task. Different studies spend their time in different stages.
 
 | Fresh application cache | Preparation (s) | Data to predictions (s) | Range (s) | Read calls during preparation | GB returned to read calls |
