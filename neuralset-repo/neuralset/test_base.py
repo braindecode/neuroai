@@ -428,7 +428,9 @@ def test_bounded_json_legacy_storage(tmp_path: Path, size: int) -> None:
     path.write_bytes(b"prefix" + payload + b"trailing other objects")
     ctx = DumpContext(tmp_path)
     info = dict(filename=path.name, offset=6, length=len(payload))
-    assert base._BoundedJson.__load_from_info__(ctx, **info) == Json.__load_from_info__(ctx, **info)
+    assert base._BoundedJson.__load_from_info__(
+        ctx, **info
+    ) == Json.__load_from_info__(ctx, **info)
     assert base._BoundedJson.__load_from_info__(ctx, content=value) is value
     info["length"] = 2
     with pytest.raises(orjson.JSONDecodeError):

@@ -41,3 +41,8 @@ invalid payload and existing TimedArray round-trip tests. See comparison.json,
 individual receipts, and timeline flamegraphs. Reproduction drivers retain the
 campaign layout and require its pre-existing native caches; they contain no data.
 No source records, cache payloads or credentials are included.
+
+The raw Mayo receipts retain `json_reads` and `serialized_json_B` fields from
+an earlier instrumentation wrapper. Both are uninstrumented zero placeholders
+in this matched driver, not measurements of JSON traffic. Use `linux_io.rchar`
+for the measured process read volume; comparison.json excludes those placeholders.
