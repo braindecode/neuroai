@@ -245,12 +245,16 @@ def dkt_parcels(parcellation: Path, *, surface_ras: bool) -> dict[str, "spatial.
             f"{parcellation} is missing; run the study's download() to copy it there"
         )
     image = nib.load(parcellation)
-    volume = np.asarray(image.dataobj).astype(np.int64)  # type: ignore[attr-defined]
+    # MGZ stores voxels in Fortran order. Use its contiguous transpose for
+    # the membership scans and widen only the retained labels for sorting.
+    volume = np.asarray(image.dataobj)  # type: ignore[attr-defined]
+    if not np.can_cast(volume.dtype, np.int64, casting="safe"):
+        volume = volume.astype(np.int64)
     lut, _ = mne.read_freesurfer_lut()
     names = {code: name for name, code in lut.items()}
     labels = {
         code: label
-        for code in np.unique(volume).tolist()
+        for code in np.unique(volume.T).tolist()
         if (label := _dkt_name(names.get(code, ""))) is not None
     }
     if not labels:
@@ -258,10 +262,10 @@ def dkt_parcels(parcellation: Path, *, surface_ras: bool) -> dict[str, "spatial.
             f"{parcellation}: no voxel carries a FreeSurfer label in DKT_ATLAS; "
             "expected an aparc+aseg, aparc.DKTatlas+aseg or wmparc volume"
         )
-    keep = np.isin(volume, list(labels))
+    keep = np.isin(volume.T, list(labels)).T
     header = image.header  # type: ignore[attr-defined]
     affine = header.get_vox2ras_tkr() if surface_ras else image.affine  # type: ignore[attr-defined]
-    codes = volume[keep]
+    codes = volume[keep].astype(np.int64, copy=False)
     order = np.argsort(codes)
     positions = nib.affines.apply_affine(affine, np.argwhere(keep)[order])
     present, starts = np.unique(codes[order], return_index=True)

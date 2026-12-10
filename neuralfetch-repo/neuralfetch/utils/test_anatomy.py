@@ -109,6 +109,17 @@ def test_dkt_labels_take_the_nearest_voxel_dkt_names(tmp_path: Path) -> None:
     ]
 
 
+def test_dkt_parcels_preserves_fractional_label_conversion(tmp_path: Path) -> None:
+    volume = np.zeros((3, 4, 5), dtype=np.float32)
+    volume[1, 2, 3] = 17.75  # existing readers truncate to left hippocampus (17)
+    path = tmp_path / "fractional.mgz"
+    nib.save(nib.MGHImage(volume, np.eye(4)), path)
+
+    parcels = anatomy.dkt_parcels(path, surface_ras=False)
+    assert list(parcels) == ["Left-Hippocampus"]
+    np.testing.assert_array_equal(parcels["Left-Hippocampus"].data, [[1, 2, 3]])
+
+
 def test_fsaverage_parcellation_reads_only_the_downloaded_copy(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
