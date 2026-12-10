@@ -1,5 +1,5 @@
 {
-  "observed_utc": "2026-12-10T00:08:06+00:00",
+  "observed_utc": "2026-12-10T00:11:52+00:00",
   "4d8099e": {
     "catalog": {
       "status": {
@@ -61,7 +61,7 @@
       }
     },
     "training": {
-      "observed_utc": "2026-12-10T00:07:52+00:00",
+      "observed_utc": "2026-12-10T00:11:30+00:00",
       "commit": "4d8099e85c4cc7ef369172ffc35e2b2ec759cbea",
       "seeds": 600,
       "status": {
@@ -83,9 +83,9 @@
         "pending": 33,
         "unreleased": 27
       },
-      "count_and_prediction_matches": 127,
-      "matches_including_dense_and_order": 126,
-      "declared_source_counts_matched_among_prediction_matches": 124,
+      "count_and_prediction_matches": 129,
+      "matches_including_dense_and_order": 128,
+      "declared_source_counts_matched_among_prediction_matches": 126,
       "observed_prediction_disagreements": []
     },
     "lite": {
@@ -135,22 +135,21 @@
       }
     },
     "training": {
-      "observed_utc": "2026-12-10T00:07:55+00:00",
+      "observed_utc": "2026-12-10T00:11:32+00:00",
       "commit": "1199145be15a8f5955e59e76888741a24f9fd482",
       "seeds": 600,
       "status": {
-        "dedicated_node_local": 20,
-        "queued": 440,
+        "dedicated_node_local": 19,
+        "queued": 438,
         "awaiting data recovery": 108,
-        "reference_complete": 31,
-        "error": 1
+        "reference_complete": 35
       },
       "prior_matched_seed_pairs": 110,
       "baseline_comparisons": {
-        "exact": 28
+        "exact": 30
       },
       "comparison_sources": {
-        "historical": 21,
+        "historical": 23,
         "independent matched schedules": 6,
         "new shared prepared inputs": 1
       },
@@ -171,12 +170,11 @@
           "named_entries": 7,
           "released_entries": 5,
           "released_schedules": 15,
-          "completed": 1,
+          "completed": 2,
           "exact": 1,
           "states": {
             "queued": 10,
-            "reference_complete": 1,
-            "error": 1,
+            "reference_complete": 2,
             "dedicated_node_local": 3
           }
         },

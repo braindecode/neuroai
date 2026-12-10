@@ -762,7 +762,7 @@ revision,entry,study,seed,lite,state,test_windows,baseline_parity,source_complet
 1199145,ieeg-arm_emg-default,Pollina2026Decoupling,34,False,queued,,,both declared counts matched
 1199145,ieeg-arm_emg-default,Pollina2026Decoupling,35,False,queued,,,both declared counts matched
 1199145,ieeg-attention_direction-default,Hammer2024Antagonistic,33,True,reference_complete,629,exact,both declared counts matched
-1199145,ieeg-attention_direction-default,Hammer2024Antagonistic,34,True,error,,,both declared counts matched
+1199145,ieeg-attention_direction-default,Hammer2024Antagonistic,34,True,reference_complete,629,,both declared counts matched
 1199145,ieeg-attention_direction-default,Hammer2024Antagonistic,35,True,queued,,,both declared counts matched
 1199145,ieeg-clinical_event-default,Nejedly2020MulticenterMayo,33,True,queued,,,unverified
 1199145,ieeg-clinical_event-default,Nejedly2020MulticenterMayo,34,True,queued,,,unverified
@@ -779,7 +779,7 @@ revision,entry,study,seed,lite,state,test_windows,baseline_parity,source_complet
 1199145,ieeg-meg_sensors-default,Rassoulou2024Exploring,33,False,queued,,,both declared counts matched
 1199145,ieeg-meg_sensors-default,Rassoulou2024Exploring,34,False,queued,,,both declared counts matched
 1199145,ieeg-meg_sensors-default,Rassoulou2024Exploring,35,False,queued,,,both declared counts matched
-1199145,ieeg-motor_execution-default,Miller2019Library,33,False,dedicated_node_local,,,both declared counts matched
+1199145,ieeg-motor_execution-default,Miller2019Library,33,False,reference_complete,225,,both declared counts matched
 1199145,ieeg-motor_execution-default,Miller2019Library,34,False,dedicated_node_local,,,both declared counts matched
 1199145,ieeg-motor_execution-default,Miller2019Library,35,False,dedicated_node_local,,,both declared counts matched
 1199145,ieeg-motor_imagery-default,Miller2019Library,33,False,reference_complete,84,,both declared counts matched
@@ -968,7 +968,7 @@ revision,entry,study,seed,lite,state,test_windows,baseline_parity,source_complet
 1199145,eeg-mental_imagery-default,Scherer2015Individually,33,False,reference_complete,1750,exact,both declared counts matched
 1199145,eeg-mental_imagery-default,Scherer2015Individually,34,False,queued,,,both declared counts matched
 1199145,eeg-mental_imagery-default,Scherer2015Individually,35,False,queued,,,both declared counts matched
-1199145,eeg-mental_workload-default,Hinss2023Open,33,False,queued,,,both declared counts matched
+1199145,eeg-mental_workload-default,Hinss2023Open,33,False,reference_complete,3186,exact,both declared counts matched
 1199145,eeg-mental_workload-default,Hinss2023Open,34,False,queued,,,both declared counts matched
 1199145,eeg-mental_workload-default,Hinss2023Open,35,False,queued,,,both declared counts matched
 1199145,eeg-mismatch_negativity-default,Kappenman2021ErpMmn,33,False,queued,,,unverified
@@ -995,7 +995,7 @@ revision,entry,study,seed,lite,state,test_windows,baseline_parity,source_complet
 1199145,eeg-motor_imagery-dreyer2026proteus,Dreyer2026Proteus,33,False,reference_complete,755,exact,both declared counts matched
 1199145,eeg-motor_imagery-dreyer2026proteus,Dreyer2026Proteus,34,False,queued,,,both declared counts matched
 1199145,eeg-motor_imagery-dreyer2026proteus,Dreyer2026Proteus,35,False,queued,,,both declared counts matched
-1199145,eeg-motor_imagery-faller2012,Faller2012Autocalibration,33,False,queued,,,both declared counts matched
+1199145,eeg-motor_imagery-faller2012,Faller2012Autocalibration,33,False,reference_complete,1400,exact,both declared counts matched
 1199145,eeg-motor_imagery-faller2012,Faller2012Autocalibration,34,False,queued,,,both declared counts matched
 1199145,eeg-motor_imagery-faller2012,Faller2012Autocalibration,35,False,queued,,,both declared counts matched
 1199145,eeg-motor_imagery-grossewentrup2009,GrosseWentrup2009Beamforming,33,False,queued,,,both declared counts matched
