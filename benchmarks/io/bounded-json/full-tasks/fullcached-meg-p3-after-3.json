@@ -1,0 +1,99 @@
+{
+  "device": "meg",
+  "task": "p3",
+  "variant": "",
+  "query": null,
+  "batch_limit": null,
+  "neuralset": "/tmp/mayo-after/neuralset/__init__.py",
+  "neuralfetch": "/voyager/ceph/groups/sdp190/bpinto/neuroai-io-20261209-xBFGoj/workspace/codex/mayo-matched-source/neuralfetch-repo/neuralfetch/__init__.py",
+  "source_digests": {
+    "neuralset.events.study": "f4514c95a64235ed0767c51956abbf43d42c44fcef9d6baac23d3c1d21683b46",
+    "neuralset.events.etypes": "cd88c94564bf0f8f39785ea377496b6a64117a62be640d7c72f1cf700a15f791",
+    "neuralset.extractors.neuro": "fff2e41e9aa03e5db9875e137c47c57cb919e720ea29464b6f51c1a651d3e961",
+    "neuralfetch.studies.moabb2025": "b7ca5f2d543536dfcc301529310842d99d568f08f4406675b3607e9b002f0f94",
+    "neuralfetch.download": "d88d1454f7e9e21f885b051d2a8142789626e4d9bdf29ba4e8b3e95964c317d1",
+    "neuralset.extractors.video": "c4a5e5b09dd949f3177f90fb7774835bb561553c58666c2b760f9f94db49b9a1",
+    "neuralfetch.utils.hdf5": "a57cec665348dd5a0663e3db866f67cecc62467e2f121b53203117c7df42ab4b"
+  },
+  "package_versions": {
+    "exca": "0.6.2",
+    "torch": "2.15.0+cpu",
+    "mne": "1.13.2",
+    "joblib": "1.6.0"
+  },
+  "imports_s": 0.2565525621175766,
+  "source_root_override": "/voyager/ceph/groups/sdp190/bpinto/neuroai-io-20261209-xBFGoj/extra-data",
+  "effective_study": "Nugent2022NimhOddball",
+  "effective_query": null,
+  "loader_workers": 0,
+  "config_s": 0.11831505596637726,
+  "counts": {
+    "train": 17373,
+    "val": 4848,
+    "test": 4764
+  },
+  "prepare_s": 2.114877477288246,
+  "model_s": 0.1751089245080948,
+  "inputs": {
+    "train": {
+      "neuro": "d5f081de752d11c59c00f6fac12e487ca7b9026b489af6f1333c9ce4364561e8",
+      "target": "26ffdb9034fc2b4dc073748bed977a6e39a544cc2082c4c1a07ca235b18f1615",
+      "subject_id": "5fad85b743705e5f280b17017b763b14a667324e60750bfd865c26161fa4f209",
+      "timeline_id": "5fad85b743705e5f280b17017b763b14a667324e60750bfd865c26161fa4f209",
+      "channel_positions": "279fe4db2f13e1a507e8e3179d71e12f1710392ada23b7f9e6072a3f87f98679"
+    },
+    "val": {
+      "neuro": "09339c801bf314d8108a0e2c045e583d73816dd6a0ef0318dedef351a12ad62b",
+      "target": "bdb4d3b0ccaa35dbecc9c15f1de779c82c20d4e8a3c98db8a28de4167b921851",
+      "subject_id": "cdedcaa61bca364de0d81fb0929f71c5ba17a23860325569ff9aeee63b2db292",
+      "timeline_id": "cdedcaa61bca364de0d81fb0929f71c5ba17a23860325569ff9aeee63b2db292",
+      "channel_positions": "e1a0482c9588eb40656eaf76b1488b4ba2cb5125d123a4a7eaa5e6f664872a9c"
+    },
+    "test": {
+      "neuro": "37f522ee988bf3f3d8763b9ffb68cd0a30dcf1ec179d517000057102e7fa6b81",
+      "target": "d19d6e27c267251ac65d3acae9e46a4965041c130bdbf36322c2e294d844eb71",
+      "subject_id": "c52cd8c3ab109ec83850e47c71fc1b2c60856d9d15f3c9c3b079047acb31af56",
+      "timeline_id": "c52cd8c3ab109ec83850e47c71fc1b2c60856d9d15f3c9c3b079047acb31af56",
+      "channel_positions": "39345c35587fbbc98ff9237de905e9a3c38556ceb220aeb5f44db13e9224a366"
+    }
+  },
+  "order": {
+    "train": "2b40fe1d042a6be1b38b7675ff6d5de12774973d5e3315a82459af1006217882",
+    "val": "6651953a7fcf6c87f5d158a336c0b85c22af3fddaea89f26894b9d355d4c6ff2",
+    "test": "a100859aaeb7ee6613c9f1beb953f8b55cd1fb944fd635e3af47ef352f02d588"
+  },
+  "timings": {
+    "load": 22.049407228827477,
+    "forward": 27.348037779331207
+  },
+  "predictions": {
+    "train": {
+      "n": 17373,
+      "digest": "cf875d24eb90ff916898972a4c492634e72d345877f358fc3cda76bf2c50f3c0"
+    },
+    "val": {
+      "n": 4848,
+      "digest": "f6b0c645c7daeabe8cc083a006960fcad6a7fe865960fae38bf5d2534dbaf7f5"
+    },
+    "test": {
+      "n": 4764,
+      "digest": "1e7addeb531dddf5d1549da91f4e19e2aaf5d2440d6178f8463a2124f7ebc623"
+    }
+  },
+  "predict_s": 56.89265674352646,
+  "status": "ok",
+  "arm": "after",
+  "trial": "3",
+  "wall_s": 59.561209872365,
+  "cpu_s": 88.107590708,
+  "node": "nb-codex-cached-meg-p3-trials-1210-zqdd8",
+  "peak_rss_B": 1215352832,
+  "base_sha256": "47eee463303fc6cd8fe811579439a7e810e82f13a2a17248d87839305da4b295",
+  "source_preparation_allowed": false,
+  "vs_prior_full": {
+    "counts": true,
+    "predictions": true,
+    "inputs": true,
+    "order": true
+  }
+}

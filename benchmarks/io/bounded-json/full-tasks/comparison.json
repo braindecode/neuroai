@@ -1,0 +1,68 @@
+{
+  "meg-p3": {
+    "windows": 26985,
+    "node": "vgr-10-36",
+    "parity": "exact counts, inputs, order and predictions across every arm/trial/profile and prior full reference",
+    "arms": {
+      "before": {
+        "wall_s": [
+          59.90682853758335,
+          59.58029283583164,
+          60.00876986980438
+        ],
+        "median_wall_s": 59.90682853758335,
+        "peak_rss_B": [
+          1216884736,
+          1219452928,
+          1157976064
+        ]
+      },
+      "after": {
+        "wall_s": [
+          59.991090565919876,
+          60.316304832696915,
+          59.561209872365
+        ],
+        "median_wall_s": 59.991090565919876,
+        "peak_rss_B": [
+          1216724992,
+          1213915136,
+          1215352832
+        ]
+      }
+    }
+  },
+  "fmri-video": {
+    "windows": 40170,
+    "node": "vgr-10-24",
+    "parity": "exact counts, inputs, order and predictions across every arm/trial/profile and prior full reference",
+    "arms": {
+      "before": {
+        "wall_s": [
+          151.51686376333237,
+          135.62608374655247,
+          136.46902103722095
+        ],
+        "median_wall_s": 136.46902103722095,
+        "peak_rss_B": [
+          3685687296,
+          1263964160,
+          1319964672
+        ]
+      },
+      "after": {
+        "wall_s": [
+          138.62171712517738,
+          135.9033464640379,
+          134.82124382257462
+        ],
+        "median_wall_s": 135.9033464640379,
+        "peak_rss_B": [
+          1296056320,
+          1320177664,
+          1297870848
+        ]
+      }
+    }
+  }
+}
