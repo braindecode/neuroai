@@ -1,0 +1,28 @@
+{
+  "updated": 1796900497.3651004,
+  "arms": {
+    "scalar": {
+      "contacts": 257,
+      "clips": 155182,
+      "rows": 310364
+    },
+    "batched": {
+      "contacts": 257,
+      "clips": 155182,
+      "rows": 310364
+    }
+  },
+  "both_contacts": 257,
+  "both_clips": 155182,
+  "mismatches": {},
+  "complete": true,
+  "published_dtype": "float16",
+  "both_packed_contacts": 257,
+  "both_packed_clips": 155182,
+  "packed_mismatches": [],
+  "stock_cache_spot_checks": {
+    "scalar": 5,
+    "batched": 5
+  },
+  "full_cache_complete": true
+}

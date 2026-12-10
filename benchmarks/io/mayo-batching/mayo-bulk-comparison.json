@@ -1,0 +1,27 @@
+{
+  "batched_contacts": 257,
+  "batched_clips": 155182,
+  "batched_s": 1689.3776531368494,
+  "batched_direct_native_spot_checks": 771,
+  "paired": {
+    "original": {
+      "contacts": 257,
+      "clips": 155182,
+      "differences": {
+        "n": [],
+        "frames": [],
+        "schema": []
+      }
+    },
+    "fork": {
+      "contacts": 257,
+      "clips": 155182,
+      "differences": {
+        "n": [],
+        "frames": [],
+        "schema": []
+      }
+    }
+  },
+  "complete": true
+}

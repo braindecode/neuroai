@@ -1,0 +1,12 @@
+{
+  "clips": 128,
+  "batch_size": 16,
+  "read_s": 5.838126584887505,
+  "compute_s": 1.8498278558254242,
+  "total_s": 7.690150871872902,
+  "filter_s": 1.4618911445140839,
+  "design_batches": 8,
+  "signal": "d01f96c79965183de9098ea69ef1ea43a77b2b10c70fe92f2d635fa9143b411f",
+  "metadata": "08477daf3b7016dc424ee1c67cfc5885cdeefec3100f1d3fb23c30ac637c0e04",
+  "matched_original": true
+}

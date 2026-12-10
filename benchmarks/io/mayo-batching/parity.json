@@ -1,0 +1,12 @@
+{
+  "scalar_vs_batched_vs_stock_original": {
+    "counts": true,
+    "inputs": true,
+    "order": true,
+    "predictions": true
+  },
+  "source_clips_each": 155182,
+  "contacts_each": 257,
+  "selected_windows_each": 113260,
+  "decoded_cache_digest_equal": true
+}

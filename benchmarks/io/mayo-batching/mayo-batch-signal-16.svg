@@ -1,0 +1,734 @@
+<?xml version="1.0" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN" "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<svg version="1.1" width="1500" height="438" onload="init(evt)" viewBox="0 0 1500 438" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<!-- Flame graph stack visualization. See https://github.com/brendangregg/FlameGraph for latest version, and http://www.brendangregg.com/flamegraphs.html for examples. -->
+<!-- NOTES:  -->
+<defs>
+	<linearGradient id="background" y1="0" y2="1" x1="0" x2="0" >
+		<stop stop-color="#eeeeee" offset="5%" />
+		<stop stop-color="#eeeeb0" offset="95%" />
+	</linearGradient>
+</defs>
+<style type="text/css">
+	text { font-family:Verdana; font-size:12px; fill:rgb(0,0,0); }
+	#search, #ignorecase { opacity:0.1; cursor:pointer; }
+	#search:hover, #search.show, #ignorecase:hover, #ignorecase.show { opacity:1; }
+	#subtitle { text-anchor:middle; font-color:rgb(160,160,160); }
+	#title { text-anchor:middle; font-size:17px}
+	#unzoom { cursor:pointer; }
+	#frames > *:hover { stroke:black; stroke-width:0.5; cursor:pointer; }
+	.hide { display:none; }
+	.parent { opacity:0.5; }
+</style>
+<script type="text/ecmascript">
+<![CDATA[
+	"use strict";
+	var details, searchbtn, unzoombtn, matchedtxt, svg, searching, currentSearchTerm, ignorecase, ignorecaseBtn;
+	function init(evt) {
+		details = document.getElementById("details").firstChild;
+		searchbtn = document.getElementById("search");
+		ignorecaseBtn = document.getElementById("ignorecase");
+		unzoombtn = document.getElementById("unzoom");
+		matchedtxt = document.getElementById("matched");
+		svg = document.getElementsByTagName("svg")[0];
+		searching = 0;
+		currentSearchTerm = null;
+
+		// use GET parameters to restore a flamegraphs state.
+		var params = get_params();
+		if (params.x && params.y)
+			zoom(find_group(document.querySelector('[x="' + params.x + '"][y="' + params.y + '"]')));
+                if (params.s) search(params.s);
+	}
+
+	// event listeners
+	window.addEventListener("click", function(e) {
+		var target = find_group(e.target);
+		if (target) {
+			if (target.nodeName == "a") {
+				if (e.ctrlKey === false) return;
+				e.preventDefault();
+			}
+			if (target.classList.contains("parent")) unzoom(true);
+			zoom(target);
+			if (!document.querySelector('.parent')) {
+				// we have basically done a clearzoom so clear the url
+				var params = get_params();
+				if (params.x) delete params.x;
+				if (params.y) delete params.y;
+				history.replaceState(null, null, parse_params(params));
+				unzoombtn.classList.add("hide");
+				return;
+			}
+
+			// set parameters for zoom state
+			var el = target.querySelector("rect");
+			if (el && el.attributes && el.attributes.y && el.attributes._orig_x) {
+				var params = get_params()
+				params.x = el.attributes._orig_x.value;
+				params.y = el.attributes.y.value;
+				history.replaceState(null, null, parse_params(params));
+			}
+		}
+		else if (e.target.id == "unzoom") clearzoom();
+		else if (e.target.id == "search") search_prompt();
+		else if (e.target.id == "ignorecase") toggle_ignorecase();
+	}, false)
+
+	// mouse-over for info
+	// show
+	window.addEventListener("mouseover", function(e) {
+		var target = find_group(e.target);
+		if (target) details.nodeValue = "Function: " + g_to_text(target);
+	}, false)
+
+	// clear
+	window.addEventListener("mouseout", function(e) {
+		var target = find_group(e.target);
+		if (target) details.nodeValue = ' ';
+	}, false)
+
+	// ctrl-F for search
+	// ctrl-I to toggle case-sensitive search
+	window.addEventListener("keydown",function (e) {
+		if (e.keyCode === 114 || (e.ctrlKey && e.keyCode === 70)) {
+			e.preventDefault();
+			search_prompt();
+		}
+		else if (e.ctrlKey && e.keyCode === 73) {
+			e.preventDefault();
+			toggle_ignorecase();
+		}
+	}, false)
+
+	// functions
+	function get_params() {
+		var params = {};
+		var paramsarr = window.location.search.substr(1).split('&');
+		for (var i = 0; i < paramsarr.length; ++i) {
+			var tmp = paramsarr[i].split("=");
+			if (!tmp[0] || !tmp[1]) continue;
+			params[tmp[0]]  = decodeURIComponent(tmp[1]);
+		}
+		return params;
+	}
+	function parse_params(params) {
+		var uri = "?";
+		for (var key in params) {
+			uri += key + '=' + encodeURIComponent(params[key]) + '&';
+		}
+		if (uri.slice(-1) == "&")
+			uri = uri.substring(0, uri.length - 1);
+		if (uri == '?')
+			uri = window.location.href.split('?')[0];
+		return uri;
+	}
+	function find_child(node, selector) {
+		var children = node.querySelectorAll(selector);
+		if (children.length) return children[0];
+	}
+	function find_group(node) {
+		var parent = node.parentElement;
+		if (!parent) return;
+		if (parent.id == "frames") return node;
+		return find_group(parent);
+	}
+	function orig_save(e, attr, val) {
+		if (e.attributes["_orig_" + attr] != undefined) return;
+		if (e.attributes[attr] == undefined) return;
+		if (val == undefined) val = e.attributes[attr].value;
+		e.setAttribute("_orig_" + attr, val);
+	}
+	function orig_load(e, attr) {
+		if (e.attributes["_orig_"+attr] == undefined) return;
+		e.attributes[attr].value = e.attributes["_orig_" + attr].value;
+		e.removeAttribute("_orig_"+attr);
+	}
+	function g_to_text(e) {
+		var text = find_child(e, "title").firstChild.nodeValue;
+		return (text)
+	}
+	function g_to_func(e) {
+		var func = g_to_text(e);
+		// if there's any manipulation we want to do to the function
+		// name before it's searched, do it here before returning.
+		return (func);
+	}
+	function update_text(e) {
+		var r = find_child(e, "rect");
+		var t = find_child(e, "text");
+		var w = parseFloat(r.attributes.width.value) -3;
+		var txt = find_child(e, "title").textContent.replace(/\([^(]*\)$/,"");
+		t.attributes.x.value = parseFloat(r.attributes.x.value) + 3;
+
+		// Smaller than this size won't fit anything
+		if (w < 2 * 12 * 0.59) {
+			t.textContent = "";
+			return;
+		}
+
+		t.textContent = txt;
+		var sl = t.getSubStringLength(0, txt.length);
+		// check if only whitespace or if we can fit the entire string into width w
+		if (/^ *$/.test(txt) || sl < w)
+			return;
+
+		// this isn't perfect, but gives a good starting point
+		// and avoids calling getSubStringLength too often
+		var start = Math.floor((w/sl) * txt.length);
+		for (var x = start; x > 0; x = x-2) {
+			if (t.getSubStringLength(0, x + 2) <= w) {
+				t.textContent = txt.substring(0, x) + "..";
+				return;
+			}
+		}
+		t.textContent = "";
+	}
+
+	// zoom
+	function zoom_reset(e) {
+		if (e.attributes != undefined) {
+			orig_load(e, "x");
+			orig_load(e, "width");
+		}
+		if (e.childNodes == undefined) return;
+		for (var i = 0, c = e.childNodes; i < c.length; i++) {
+			zoom_reset(c[i]);
+		}
+	}
+	function zoom_child(e, x, ratio) {
+		if (e.attributes != undefined) {
+			if (e.attributes.x != undefined) {
+				orig_save(e, "x");
+				e.attributes.x.value = (parseFloat(e.attributes.x.value) - x - 10) * ratio + 10;
+				if (e.tagName == "text")
+					e.attributes.x.value = find_child(e.parentNode, "rect[x]").attributes.x.value + 3;
+			}
+			if (e.attributes.width != undefined) {
+				orig_save(e, "width");
+				e.attributes.width.value = parseFloat(e.attributes.width.value) * ratio;
+			}
+		}
+
+		if (e.childNodes == undefined) return;
+		for (var i = 0, c = e.childNodes; i < c.length; i++) {
+			zoom_child(c[i], x - 10, ratio);
+		}
+	}
+	function zoom_parent(e) {
+		if (e.attributes) {
+			if (e.attributes.x != undefined) {
+				orig_save(e, "x");
+				e.attributes.x.value = 10;
+			}
+			if (e.attributes.width != undefined) {
+				orig_save(e, "width");
+				e.attributes.width.value = parseInt(svg.width.baseVal.value) - (10 * 2);
+			}
+		}
+		if (e.childNodes == undefined) return;
+		for (var i = 0, c = e.childNodes; i < c.length; i++) {
+			zoom_parent(c[i]);
+		}
+	}
+	function zoom(node) {
+		var attr = find_child(node, "rect").attributes;
+		var width = parseFloat(attr.width.value);
+		var xmin = parseFloat(attr.x.value);
+		var xmax = parseFloat(xmin + width);
+		var ymin = parseFloat(attr.y.value);
+		var ratio = (svg.width.baseVal.value - 2 * 10) / width;
+
+		// XXX: Workaround for JavaScript float issues (fix me)
+		var fudge = 0.0001;
+
+		unzoombtn.classList.remove("hide");
+
+		var el = document.getElementById("frames").children;
+		for (var i = 0; i < el.length; i++) {
+			var e = el[i];
+			var a = find_child(e, "rect").attributes;
+			var ex = parseFloat(a.x.value);
+			var ew = parseFloat(a.width.value);
+			var upstack;
+			// Is it an ancestor
+			if (0 == 0) {
+				upstack = parseFloat(a.y.value) > ymin;
+			} else {
+				upstack = parseFloat(a.y.value) < ymin;
+			}
+			if (upstack) {
+				// Direct ancestor
+				if (ex <= xmin && (ex+ew+fudge) >= xmax) {
+					e.classList.add("parent");
+					zoom_parent(e);
+					update_text(e);
+				}
+				// not in current path
+				else
+					e.classList.add("hide");
+			}
+			// Children maybe
+			else {
+				// no common path
+				if (ex < xmin || ex + fudge >= xmax) {
+					e.classList.add("hide");
+				}
+				else {
+					zoom_child(e, xmin, ratio);
+					update_text(e);
+				}
+			}
+		}
+		search();
+	}
+	function unzoom(dont_update_text) {
+		unzoombtn.classList.add("hide");
+		var el = document.getElementById("frames").children;
+		for(var i = 0; i < el.length; i++) {
+			el[i].classList.remove("parent");
+			el[i].classList.remove("hide");
+			zoom_reset(el[i]);
+			if(!dont_update_text) update_text(el[i]);
+		}
+		search();
+	}
+	function clearzoom() {
+		unzoom();
+
+		// remove zoom state
+		var params = get_params();
+		if (params.x) delete params.x;
+		if (params.y) delete params.y;
+		history.replaceState(null, null, parse_params(params));
+	}
+
+	// search
+	function toggle_ignorecase() {
+		ignorecase = !ignorecase;
+		if (ignorecase) {
+			ignorecaseBtn.classList.add("show");
+		} else {
+			ignorecaseBtn.classList.remove("show");
+		}
+		reset_search();
+		search();
+	}
+	function reset_search() {
+		var el = document.querySelectorAll("#frames rect");
+		for (var i = 0; i < el.length; i++) {
+			orig_load(el[i], "fill")
+		}
+		var params = get_params();
+		delete params.s;
+		history.replaceState(null, null, parse_params(params));
+	}
+	function search_prompt() {
+		if (!searching) {
+			var term = prompt("Enter a search term (regexp " +
+			    "allowed, eg: ^ext4_)"
+			    + (ignorecase ? ", ignoring case" : "")
+			    + "\nPress Ctrl-i to toggle case sensitivity", "");
+			if (term != null) search(term);
+		} else {
+			reset_search();
+			searching = 0;
+			currentSearchTerm = null;
+			searchbtn.classList.remove("show");
+			searchbtn.firstChild.nodeValue = "Search"
+			matchedtxt.classList.add("hide");
+			matchedtxt.firstChild.nodeValue = ""
+		}
+	}
+	function search(term) {
+		if (term) currentSearchTerm = term;
+		if (currentSearchTerm === null) return;
+
+		var re = new RegExp(currentSearchTerm, ignorecase ? 'i' : '');
+		var el = document.getElementById("frames").children;
+		var matches = new Object();
+		var maxwidth = 0;
+		for (var i = 0; i < el.length; i++) {
+			var e = el[i];
+			var func = g_to_func(e);
+			var rect = find_child(e, "rect");
+			if (func == null || rect == null)
+				continue;
+
+			// Save max width. Only works as we have a root frame
+			var w = parseFloat(rect.attributes.width.value);
+			if (w > maxwidth)
+				maxwidth = w;
+
+			if (func.match(re)) {
+				// highlight
+				var x = parseFloat(rect.attributes.x.value);
+				orig_save(rect, "fill");
+				rect.attributes.fill.value = "rgb(230,0,230)";
+
+				// remember matches
+				if (matches[x] == undefined) {
+					matches[x] = w;
+				} else {
+					if (w > matches[x]) {
+						// overwrite with parent
+						matches[x] = w;
+					}
+				}
+				searching = 1;
+			}
+		}
+		if (!searching)
+			return;
+		var params = get_params();
+		params.s = currentSearchTerm;
+		history.replaceState(null, null, parse_params(params));
+
+		searchbtn.classList.add("show");
+		searchbtn.firstChild.nodeValue = "Reset Search";
+
+		// calculate percent matched, excluding vertical overlap
+		var count = 0;
+		var lastx = -1;
+		var lastw = 0;
+		var keys = Array();
+		for (k in matches) {
+			if (matches.hasOwnProperty(k))
+				keys.push(k);
+		}
+		// sort the matched frames by their x location
+		// ascending, then width descending
+		keys.sort(function(a, b){
+			return a - b;
+		});
+		// Step through frames saving only the biggest bottom-up frames
+		// thanks to the sort order. This relies on the tree property
+		// where children are always smaller than their parents.
+		var fudge = 0.0001;	// JavaScript floating point
+		for (var k in keys) {
+			var x = parseFloat(keys[k]);
+			var w = matches[keys[k]];
+			if (x >= lastx + lastw - fudge) {
+				count += w;
+				lastx = x;
+				lastw = w;
+			}
+		}
+		// display matched percent
+		matchedtxt.classList.remove("hide");
+		var pct = 100 * count / maxwidth;
+		if (pct != 100) pct = pct.toFixed(1)
+		matchedtxt.firstChild.nodeValue = "Matched: " + pct + "%";
+	}
+]]>
+</script>
+<rect x="0.0" y="0" width="1500.0" height="438.0" fill="url(#background)"  />
+<text id="title" x="750.00" y="24" >mayo-batch-signal-16 | Voyager CPU wall time</text>
+<text id="details" x="10.00" y="421" > </text>
+<text id="unzoom" x="10.00" y="24" class="hide">Reset Zoom</text>
+<text id="search" x="1390.00" y="24" >Search</text>
+<text id="ignorecase" x="1474.00" y="24" >ic</text>
+<text id="matched" x="1390.00" y="421" > </text>
+<g id="frames">
+<g >
+<title>control.py:&lt;module&gt; (440,675 microseconds, 3.93%)</title><rect x="1008.2" y="101" width="58.1" height="15.0" fill="rgb(249,146,48)" rx="2" ry="2" />
+<text  x="1011.18" y="111.5" >contro..</text>
+</g>
+<g >
+<title>base.py:copy (354,170 microseconds, 3.16%)</title><rect x="1239.0" y="293" width="46.7" height="15.0" fill="rgb(248,98,48)" rx="2" ry="2" />
+<text  x="1241.97" y="303.5" >base..</text>
+</g>
+<g >
+<title>filter.py:notch_filter (1,109,550 microseconds, 9.89%)</title><rect x="1343.6" y="293" width="146.4" height="15.0" fill="rgb(240,183,38)" rx="2" ry="2" />
+<text  x="1346.64" y="303.5" >filter.py:notch_fi..</text>
+</g>
+<g >
+<title>neuro.py:_band_filter (256,511 microseconds, 2.29%)</title><rect x="1305.1" y="357" width="33.8" height="15.0" fill="rgb(240,191,38)" rx="2" ry="2" />
+<text  x="1308.08" y="367.5" >ne..</text>
+</g>
+<g >
+<title>copy.py:deepcopy (354,170 microseconds, 3.16%)</title><rect x="1239.0" y="277" width="46.7" height="15.0" fill="rgb(248,140,48)" rx="2" ry="2" />
+<text  x="1241.97" y="287.5" >copy..</text>
+</g>
+<g >
+<title>study.py:_load_raw (147,019 microseconds, 1.31%)</title><rect x="1285.7" y="293" width="19.4" height="15.0" fill="rgb(225,130,22)" rx="2" ry="2" />
+<text  x="1288.68" y="303.5" ></text>
+</g>
+<g >
+<title>coverage_support.py:&lt;module&gt; (448,997 microseconds, 4.00%)</title><rect x="1007.1" y="133" width="59.2" height="15.0" fill="rgb(249,120,48)" rx="2" ry="2" />
+<text  x="1010.08" y="143.5" >covera..</text>
+</g>
+<g >
+<title>cpu.py:load_additional_registries (334,046 microseconds, 2.98%)</title><rect x="1192.5" y="213" width="44.1" height="15.0" fill="rgb(237,118,36)" rx="2" ry="2" />
+<text  x="1195.51" y="223.5" >cpu...</text>
+</g>
+<g >
+<title>ir_utils.py:&lt;module&gt; (503,917 microseconds, 4.49%)</title><rect x="999.8" y="197" width="66.5" height="15.0" fill="rgb(249,134,48)" rx="2" ry="2" />
+<text  x="1002.84" y="207.5" >ir_util..</text>
+</g>
+<g >
+<title>special.py:&lt;module&gt; (557,302 microseconds, 4.97%)</title><rect x="1096.9" y="229" width="73.5" height="15.0" fill="rgb(249,163,48)" rx="2" ry="2" />
+<text  x="1099.90" y="239.5" >special...</text>
+</g>
+<g >
+<title>copy.py:deepcopy (354,170 microseconds, 3.16%)</title><rect x="1239.0" y="149" width="46.7" height="15.0" fill="rgb(248,140,48)" rx="2" ry="2" />
+<text  x="1241.97" y="159.5" >copy..</text>
+</g>
+<g >
+<title>all (11,219,913 microseconds, 100%)</title><rect x="10.0" y="389" width="1480.0" height="15.0" fill="rgb(255,230,55)" rx="2" ry="2" />
+<text  x="13.00" y="399.5" ></text>
+</g>
+<g >
+<title>numerics.py:_arange_div (1,990,832 microseconds, 17.74%)</title><rect x="974.0" y="293" width="262.6" height="15.0" fill="rgb(231,191,29)" rx="2" ry="2" />
+<text  x="976.96" y="303.5" >numerics.py:_arange_div</text>
+</g>
+<g >
+<title>context.py:&lt;module&gt; (548,799 microseconds, 4.89%)</title><rect x="1098.0" y="197" width="72.4" height="15.0" fill="rgb(249,146,48)" rx="2" ry="2" />
+<text  x="1101.03" y="207.5" >context...</text>
+</g>
+<g >
+<title>filter.py:_construct_fir_filter (241,511 microseconds, 2.15%)</title><rect x="1307.1" y="293" width="31.8" height="15.0" fill="rgb(240,183,38)" rx="2" ry="2" />
+<text  x="1310.06" y="303.5" >fi..</text>
+</g>
+<g >
+<title>etypes.py:read (8,969,881 microseconds, 79.95%)</title><rect x="121.9" y="357" width="1183.2" height="15.0" fill="rgb(241,188,40)" rx="2" ry="2" />
+<text  x="124.88" y="367.5" >etypes.py:read</text>
+</g>
+<g >
+<title>filter.py:filter_data (1,109,550 microseconds, 9.89%)</title><rect x="1343.6" y="261" width="146.4" height="15.0" fill="rgb(235,183,33)" rx="2" ry="2" />
+<text  x="1346.64" y="271.5" >filter.py:filter_d..</text>
+</g>
+<g >
+<title>copy.py:_deepcopy_list (351,169 microseconds, 3.13%)</title><rect x="1239.4" y="133" width="46.3" height="15.0" fill="rgb(232,140,30)" rx="2" ry="2" />
+<text  x="1242.36" y="143.5" >copy..</text>
+</g>
+<g >
+<title>base.py:refresh (465,514 microseconds, 4.15%)</title><rect x="1175.2" y="229" width="61.4" height="15.0" fill="rgb(239,98,37)" rx="2" ry="2" />
+<text  x="1178.17" y="239.5" >base.p..</text>
+</g>
+<g >
+<title>copy.py:deepcopy (351,169 microseconds, 3.13%)</title><rect x="1239.4" y="117" width="46.3" height="15.0" fill="rgb(248,140,48)" rx="2" ry="2" />
+<text  x="1242.36" y="127.5" >copy..</text>
+</g>
+<g >
+<title>stencil.py:&lt;module&gt; (748,403 microseconds, 6.67%)</title><rect x="998.2" y="213" width="98.7" height="15.0" fill="rgb(249,143,48)" rx="2" ry="2" />
+<text  x="1001.18" y="223.5" >stencil.py:..</text>
+</g>
+<g >
+<title>extending.py:&lt;module&gt; (494,867 microseconds, 4.41%)</title><rect x="1001.0" y="181" width="65.3" height="15.0" fill="rgb(249,145,48)" rx="2" ry="2" />
+<text  x="1004.03" y="191.5" >extendi..</text>
+</g>
+<g >
+<title>utils.py:load (519,345 microseconds, 4.63%)</title><rect x="1236.6" y="325" width="68.5" height="15.0" fill="rgb(243,114,41)" rx="2" ry="2" />
+<text  x="1239.57" y="335.5" >utils.p..</text>
+</g>
+<g >
+<title>filter.py:_filter_attenuation (231,994 microseconds, 2.07%)</title><rect x="1308.3" y="277" width="30.6" height="15.0" fill="rgb(247,183,46)" rx="2" ry="2" />
+<text  x="1311.31" y="287.5" >fi..</text>
+</g>
+<g >
+<title>copy.py:_reconstruct (354,170 microseconds, 3.16%)</title><rect x="1239.0" y="261" width="46.7" height="15.0" fill="rgb(238,140,36)" rx="2" ry="2" />
+<text  x="1241.97" y="271.5" >copy..</text>
+</g>
+<g >
+<title>collector.py:&lt;module&gt; (384,063 microseconds, 3.42%)</title><rect x="1015.6" y="85" width="50.7" height="15.0" fill="rgb(249,152,48)" rx="2" ry="2" />
+<text  x="1018.65" y="95.5" >colle..</text>
+</g>
+<g >
+<title>neuro.py:_notch_filter (1,145,392 microseconds, 10.21%)</title><rect x="1338.9" y="357" width="151.1" height="15.0" fill="rgb(240,191,38)" rx="2" ry="2" />
+<text  x="1341.91" y="367.5" >neuro.py:_notch_fil..</text>
+</g>
+<g >
+<title>__init__.py:&lt;module&gt; (448,997 microseconds, 4.00%)</title><rect x="1007.1" y="117" width="59.2" height="15.0" fill="rgb(249,125,48)" rx="2" ry="2" />
+<text  x="1010.08" y="127.5" >__init..</text>
+</g>
+<g >
+<title>mayo_public_batch.py:&lt;module&gt; (11,219,649 microseconds, 100.00%)</title><rect x="10.0" y="373" width="1480.0" height="15.0" fill="rgb(249,109,48)" rx="2" ry="2" />
+<text  x="13.03" y="383.5" >mayo_public_batch.py:&lt;module&gt;</text>
+</g>
+<g >
+<title>&lt;decorator-gen-16&gt;:create_filter (241,511 microseconds, 2.15%)</title><rect x="1307.1" y="325" width="31.8" height="15.0" fill="rgb(240,208,38)" rx="2" ry="2" />
+<text  x="1310.06" y="335.5" >&lt;d..</text>
+</g>
+<g >
+<title>copy.py:_reconstruct (354,170 microseconds, 3.16%)</title><rect x="1239.0" y="197" width="46.7" height="15.0" fill="rgb(238,140,36)" rx="2" ry="2" />
+<text  x="1241.97" y="207.5" >copy..</text>
+</g>
+<g >
+<title>__init__.py:&lt;module&gt; (508,882 microseconds, 4.54%)</title><rect x="1103.3" y="181" width="67.1" height="15.0" fill="rgb(249,125,48)" rx="2" ry="2" />
+<text  x="1106.29" y="191.5" >__init_..</text>
+</g>
+<g >
+<title>copy.py:_reconstruct (348,169 microseconds, 3.10%)</title><rect x="1239.8" y="101" width="45.9" height="15.0" fill="rgb(238,140,36)" rx="2" ry="2" />
+<text  x="1242.76" y="111.5" >copy..</text>
+</g>
+<g >
+<title>__init__.py:&lt;module&gt; (557,302 microseconds, 4.97%)</title><rect x="1096.9" y="213" width="73.5" height="15.0" fill="rgb(249,125,48)" rx="2" ry="2" />
+<text  x="1099.90" y="223.5" >__init__..</text>
+</g>
+<g >
+<title>copy.py:deepcopy (345,169 microseconds, 3.08%)</title><rect x="1240.2" y="53" width="45.5" height="15.0" fill="rgb(248,140,48)" rx="2" ry="2" />
+<text  x="1243.15" y="63.5" >copy..</text>
+</g>
+<g >
+<title>&lt;decorator-gen-17&gt;:notch_filter (1,109,550 microseconds, 9.89%)</title><rect x="1343.6" y="309" width="146.4" height="15.0" fill="rgb(240,208,38)" rx="2" ry="2" />
+<text  x="1346.64" y="319.5" >&lt;decorator-gen-17&gt;..</text>
+</g>
+<g >
+<title>base.py:crop (2,027,193 microseconds, 18.07%)</title><rect x="969.2" y="325" width="267.4" height="15.0" fill="rgb(246,98,45)" rx="2" ry="2" />
+<text  x="972.17" y="335.5" >base.py:crop</text>
+</g>
+<g >
+<title>&lt;built-in&gt;:compile (357,047 microseconds, 3.18%)</title><rect x="1019.2" y="37" width="47.1" height="15.0" fill="rgb(237,150,35)" rx="2" ry="2" />
+<text  x="1022.21" y="47.5" >&lt;bui..</text>
+</g>
+<g >
+<title>registry.py:&lt;module&gt; (231,943 microseconds, 2.07%)</title><rect x="1066.3" y="197" width="30.6" height="15.0" fill="rgb(249,165,48)" rx="2" ry="2" />
+<text  x="1069.31" y="207.5" >re..</text>
+</g>
+<g >
+<title>nejedly2020multicenter.py:_load_raw (519,345 microseconds, 4.63%)</title><rect x="1236.6" y="309" width="68.5" height="15.0" fill="rgb(225,187,22)" rx="2" ry="2" />
+<text  x="1239.57" y="319.5" >nejedly..</text>
+</g>
+<g >
+<title>_filter_design.py:freqz (231,994 microseconds, 2.07%)</title><rect x="1308.3" y="261" width="30.6" height="15.0" fill="rgb(244,145,43)" rx="2" ry="2" />
+<text  x="1311.31" y="271.5" >_f..</text>
+</g>
+<g >
+<title>base.py:notch_filter (1,145,392 microseconds, 10.21%)</title><rect x="1338.9" y="325" width="151.1" height="15.0" fill="rgb(240,98,38)" rx="2" ry="2" />
+<text  x="1341.91" y="335.5" >base.py:notch_filter</text>
+</g>
+<g >
+<title>&lt;decorator-gen-339&gt;:crop (2,027,193 microseconds, 18.07%)</title><rect x="969.2" y="341" width="267.4" height="15.0" fill="rgb(246,208,45)" rx="2" ry="2" />
+<text  x="972.17" y="351.5" >&lt;decorator-gen-339&gt;:crop</text>
+</g>
+<g >
+<title>caching.py:load_overload (471,515 microseconds, 4.20%)</title><rect x="1174.4" y="245" width="62.2" height="15.0" fill="rgb(243,102,41)" rx="2" ry="2" />
+<text  x="1177.37" y="255.5" >cachin..</text>
+</g>
+<g >
+<title>context.py:refresh (131,468 microseconds, 1.17%)</title><rect x="1175.2" y="213" width="17.3" height="15.0" fill="rgb(239,146,37)" rx="2" ry="2" />
+<text  x="1178.17" y="223.5" ></text>
+</g>
+<g >
+<title>study.py:_read_raw_with_sidecar_types (147,019 microseconds, 1.31%)</title><rect x="1285.7" y="277" width="19.4" height="15.0" fill="rgb(241,130,39)" rx="2" ry="2" />
+<text  x="1288.68" y="287.5" ></text>
+</g>
+<g >
+<title>_read_raw.py:read_raw (140,287 microseconds, 1.25%)</title><rect x="1286.6" y="261" width="18.5" height="15.0" fill="rgb(225,153,22)" rx="2" ry="2" />
+<text  x="1289.57" y="271.5" ></text>
+</g>
+<g >
+<title>dispatcher.py:compile (474,516 microseconds, 4.23%)</title><rect x="1174.0" y="261" width="62.6" height="15.0" fill="rgb(237,177,35)" rx="2" ry="2" />
+<text  x="1176.98" y="271.5" >dispat..</text>
+</g>
+<g >
+<title>copy.py:deepcopy (354,170 microseconds, 3.16%)</title><rect x="1239.0" y="213" width="46.7" height="15.0" fill="rgb(248,140,48)" rx="2" ry="2" />
+<text  x="1241.97" y="223.5" >copy..</text>
+</g>
+<g >
+<title>decorators.py:&lt;module&gt; (752,780 microseconds, 6.71%)</title><rect x="997.6" y="229" width="99.3" height="15.0" fill="rgb(249,210,48)" rx="2" ry="2" />
+<text  x="1000.61" y="239.5" >decorators.p..</text>
+</g>
+<g >
+<title>copy.py:_deepcopy_dict (354,170 microseconds, 3.16%)</title><rect x="1239.0" y="165" width="46.7" height="15.0" fill="rgb(238,140,36)" rx="2" ry="2" />
+<text  x="1241.97" y="175.5" >copy..</text>
+</g>
+<g >
+<title>_polyutils.py:npp_polyval (231,994 microseconds, 2.07%)</title><rect x="1308.3" y="245" width="30.6" height="15.0" fill="rgb(224,170,21)" rx="2" ry="2" />
+<text  x="1311.31" y="255.5" >_p..</text>
+</g>
+<g >
+<title>copy.py:_deepcopy_dict (345,169 microseconds, 3.08%)</title><rect x="1240.2" y="69" width="45.5" height="15.0" fill="rgb(238,140,36)" rx="2" ry="2" />
+<text  x="1243.15" y="79.5" >copy..</text>
+</g>
+<g >
+<title>copy.py:deepcopy (354,170 microseconds, 3.16%)</title><rect x="1239.0" y="181" width="46.7" height="15.0" fill="rgb(248,140,48)" rx="2" ry="2" />
+<text  x="1241.97" y="191.5" >copy..</text>
+</g>
+<g >
+<title>filter.py:create_filter (241,511 microseconds, 2.15%)</title><rect x="1307.1" y="309" width="31.8" height="15.0" fill="rgb(240,183,38)" rx="2" ry="2" />
+<text  x="1310.06" y="319.5" >fi..</text>
+</g>
+<g >
+<title>dispatcher.py:_compile_for_args (501,517 microseconds, 4.47%)</title><rect x="1170.4" y="277" width="66.2" height="15.0" fill="rgb(237,177,35)" rx="2" ry="2" />
+<text  x="1173.42" y="287.5" >dispatc..</text>
+</g>
+<g >
+<title>dispatcher.py:&lt;module&gt; (223,496 microseconds, 1.99%)</title><rect x="1067.4" y="181" width="29.5" height="15.0" fill="rgb(249,177,48)" rx="2" ry="2" />
+<text  x="1070.42" y="191.5" >di..</text>
+</g>
+<g >
+<title>compiler.py:&lt;module&gt; (212,235 microseconds, 1.89%)</title><rect x="1068.9" y="165" width="28.0" height="15.0" fill="rgb(249,149,48)" rx="2" ry="2" />
+<text  x="1071.91" y="175.5" >c..</text>
+</g>
+<g >
+<title>&lt;built-in&gt;:listdir (378,732 microseconds, 3.38%)</title><rect x="1120.5" y="165" width="49.9" height="15.0" fill="rgb(238,150,37)" rx="2" ry="2" />
+<text  x="1123.46" y="175.5" >&lt;buil..</text>
+</g>
+<g >
+<title>base.py:times (1,990,832 microseconds, 17.74%)</title><rect x="974.0" y="309" width="262.6" height="15.0" fill="rgb(243,98,42)" rx="2" ry="2" />
+<text  x="976.96" y="319.5" >base.py:times</text>
+</g>
+<g >
+<title>sysmon.py:&lt;module&gt; (360,049 microseconds, 3.21%)</title><rect x="1018.8" y="53" width="47.5" height="15.0" fill="rgb(249,167,48)" rx="2" ry="2" />
+<text  x="1021.82" y="63.5" >sysm..</text>
+</g>
+<g >
+<title>pythonapi.py:&lt;module&gt; (479,642 microseconds, 4.27%)</title><rect x="1003.0" y="165" width="63.3" height="15.0" fill="rgb(249,188,48)" rx="2" ry="2" />
+<text  x="1006.04" y="175.5" >python..</text>
+</g>
+<g >
+<title>&lt;decorator-gen-336&gt;:notch_filter (1,145,392 microseconds, 10.21%)</title><rect x="1338.9" y="341" width="151.1" height="15.0" fill="rgb(240,208,38)" rx="2" ry="2" />
+<text  x="1341.91" y="351.5" >&lt;decorator-gen-336&gt;..</text>
+</g>
+<g >
+<title>lowering.py:&lt;module&gt; (461,709 microseconds, 4.12%)</title><rect x="1005.4" y="149" width="60.9" height="15.0" fill="rgb(249,125,48)" rx="2" ry="2" />
+<text  x="1008.41" y="159.5" >loweri..</text>
+</g>
+<g >
+<title>callconv.py:&lt;module&gt; (112,742 microseconds, 1.00%)</title><rect x="1082.0" y="149" width="14.9" height="15.0" fill="rgb(249,112,48)" rx="2" ry="2" />
+<text  x="1085.03" y="159.5" ></text>
+</g>
+<g >
+<title>neuro.py:_fir_n_samples (241,511 microseconds, 2.15%)</title><rect x="1307.1" y="341" width="31.8" height="15.0" fill="rgb(244,191,43)" rx="2" ry="2" />
+<text  x="1310.06" y="351.5" >ne..</text>
+</g>
+<g >
+<title>&lt;decorator-gen-15&gt;:filter_data (1,109,550 microseconds, 9.89%)</title><rect x="1343.6" y="277" width="146.4" height="15.0" fill="rgb(235,208,33)" rx="2" ry="2" />
+<text  x="1346.64" y="287.5" >&lt;decorator-gen-15&gt;..</text>
+</g>
+<g >
+<title>copy.py:deepcopy (345,169 microseconds, 3.08%)</title><rect x="1240.2" y="85" width="45.5" height="15.0" fill="rgb(248,140,48)" rx="2" ry="2" />
+<text  x="1243.15" y="95.5" >copy..</text>
+</g>
+<g >
+<title>__init__.py:&lt;module&gt; (1,447,053 microseconds, 12.90%)</title><rect x="979.5" y="245" width="190.9" height="15.0" fill="rgb(249,125,48)" rx="2" ry="2" />
+<text  x="982.54" y="255.5" >__init__.py:&lt;module&gt;</text>
+</g>
+<g >
+<title>_numerics_numba.py:&lt;module&gt; (1,453,568 microseconds, 12.96%)</title><rect x="978.7" y="277" width="191.7" height="15.0" fill="rgb(249,161,48)" rx="2" ry="2" />
+<text  x="981.68" y="287.5" >_numerics_numba.py:&lt;module&gt;</text>
+</g>
+<g >
+<title>base.py:read (519,345 microseconds, 4.63%)</title><rect x="1236.6" y="341" width="68.5" height="15.0" fill="rgb(241,98,40)" rx="2" ry="2" />
+<text  x="1239.57" y="351.5" >base.py..</text>
+</g>
+<g >
+<title>_numba.py:&lt;module&gt; (1,453,568 microseconds, 12.96%)</title><rect x="978.7" y="261" width="191.7" height="15.0" fill="rgb(249,161,48)" rx="2" ry="2" />
+<text  x="981.68" y="271.5" >_numba.py:&lt;module&gt;</text>
+</g>
+<g >
+<title>copy.py:deepcopy (354,170 microseconds, 3.16%)</title><rect x="1239.0" y="245" width="46.7" height="15.0" fill="rgb(248,140,48)" rx="2" ry="2" />
+<text  x="1241.97" y="255.5" >copy..</text>
+</g>
+<g >
+<title>core.py:&lt;module&gt; (371,274 microseconds, 3.31%)</title><rect x="1017.3" y="69" width="49.0" height="15.0" fill="rgb(249,133,48)" rx="2" ry="2" />
+<text  x="1020.33" y="79.5" >core..</text>
+</g>
+<g >
+<title>copy.py:_deepcopy_dict (354,170 microseconds, 3.16%)</title><rect x="1239.0" y="229" width="46.7" height="15.0" fill="rgb(238,140,36)" rx="2" ry="2" />
+<text  x="1241.97" y="239.5" >copy..</text>
+</g>
+</g>
+</svg>

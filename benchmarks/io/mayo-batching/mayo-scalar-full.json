@@ -1,0 +1,91 @@
+{
+  "device": "ieeg",
+  "task": "clinical_event",
+  "variant": "",
+  "query": null,
+  "batch_limit": null,
+  "neuralset": "/voyager/ceph/groups/sdp190/bpinto/neuroai-io-20261209-xBFGoj/source/neuralset-repo/neuralset/__init__.py",
+  "neuralfetch": "/voyager/ceph/groups/sdp190/bpinto/neuroai-io-20261209-xBFGoj/source/neuralfetch-repo/neuralfetch/__init__.py",
+  "source_digests": {
+    "neuralset.events.study": "87298349f9dc7852bbfaf6848090f570485482616c41b6028a727e77a7ca91b0",
+    "neuralset.events.etypes": "de7ec7f0e5f814dbd707b905edeb0fb29c27f57a18975cb7b22f3584cd53b08e",
+    "neuralset.extractors.neuro": "ff6bef5b9045ca0259d639a991d9f1b1fe21157a17360bc5ace34bb869721609",
+    "neuralfetch.studies.moabb2025": "1eea8990583d45a631f1d004ac05f85d2217bc8498449372108b5743ccf3caf6",
+    "neuralfetch.download": "14627239b34b79fc3c5a7b47054435649e0263092c7fab1895a0b7887833e00d",
+    "neuralset.extractors.video": "c4a5e5b09dd949f3177f90fb7774835bb561553c58666c2b760f9f94db49b9a1",
+    "neuralfetch.utils.hdf5": "d80a94c206cae51ec49c65984327ffa1d2eb2bfb3e47438603e17190e05de68f"
+  },
+  "package_versions": {
+    "exca": "0.6.2",
+    "torch": "2.15.0+cpu",
+    "mne": "1.13.2",
+    "joblib": "1.6.0"
+  },
+  "imports_s": 0.2500256299972534,
+  "source_root_override": "/voyager/ceph/groups/sdp190/bpinto/shared_data/studies",
+  "effective_study": "Nejedly2020MulticenterMayo",
+  "effective_query": null,
+  "loader_workers": 0,
+  "config_s": 0.0269535630941391,
+  "counts": {
+    "train": 82255,
+    "val": 11169,
+    "test": 19836
+  },
+  "prepare_s": 28392.11882081628,
+  "model_s": 0.28395436704158783,
+  "inputs": {
+    "train": {
+      "neuro": "c5029cef2f759eaaafe8e2372da8c8a592f44e897b7cfacba95ba0133bb11d63",
+      "target": "0ce1c719787f70f7d5b54589c6067b4f8da5d4c822665fb4f4c38e91213abef1",
+      "subject_id": "5777a36369e530d7d14bef4608b988a17af72ddceafee0a5f29d367d7f4f4da7",
+      "timeline_id": "59e021652188b4e9edb92621da00c129dd785c14a3da8f9247e0503ab5eb7d89",
+      "channel_positions": "516fa60a2858a25b17caea2a5e8bae81b51d5b1f9409c62080ac3c047d8b1d0f"
+    },
+    "val": {
+      "neuro": "91fcee2e627c806fd5af0ccacd13ad1cdbb2bfdd7b84bf3fc89547bf3e7b21a5",
+      "target": "eaf16122f09bc4dc1fd3a3ede7c151afc6aa7bab51475b24f049bd8d1fce4b4b",
+      "subject_id": "812b78fece01fbe25c59481da21cd90baeefc82d1d79c5ab5add8a37f0babd51",
+      "timeline_id": "e6a2a9000715ef50c36ed16b7b662e11745d79ebc4b447b0d768446ff656112f",
+      "channel_positions": "2b6544afa1c7706e4a46f682cf30b1d5345a1fcc29508efd2e1ac81c57e53ac4"
+    },
+    "test": {
+      "neuro": "c0b1a73f4c0dc5bb380f3e9e774c54a687f0e0928ec59578c7592adfd07b03be",
+      "target": "54cad9855ca9f98ab1bd811b754eac2716b9f09ad2a9e30b8f6a2b809ead3515",
+      "subject_id": "c14f042ec9d025ab37c5c87d3115ec4c70893fbb1ed62a7ed56dfe2a70127e17",
+      "timeline_id": "aa0c26b5d7d718c1bbe5bf25a17d0f870f829acbb12ddb79847b8736052e8581",
+      "channel_positions": "59376fc42f2f5e72e5b6dd3e183c8d664ca5a49efb686db5de77f92c6b1537fa"
+    }
+  },
+  "order": {
+    "train": "27bad2e36263e8d4a47f4da6d912be641a19bfff0076886d5350b889cad76a6f",
+    "val": "ed651314a2de73925bab3d5f21d49f6c45e690bef2017a3e4ce3945ceb782d73",
+    "test": "c34842d3c8bde6691db2aac1e3c9ce4dbebc4d0c30fbb1fb5551d99137766e25"
+  },
+  "timings": {
+    "load": 110.13555194437504,
+    "forward": 414.69061528146267
+  },
+  "predictions": {
+    "train": {
+      "n": 82255,
+      "digest": "ae23404ffae6ae99b179e55ac4d3d2c8ad38b4e0b3f50896056b9e391c1efa5c"
+    },
+    "val": {
+      "n": 11169,
+      "digest": "366712ba08a83da35fa80a03941c578ddd34c77a5d35c349efa81f865d5dbfbc"
+    },
+    "test": {
+      "n": 19836,
+      "digest": "a485887d902eea1f65f0e5575c3e1d82b50782a643ef1aba48b8005355d6d033"
+    }
+  },
+  "predict_s": 527.8665251582861,
+  "status": "ok",
+  "source_clips": 155182,
+  "contacts": 257,
+  "public_selection": true,
+  "decoded_cache_digest": "05e336884ce998721f1b58d9e48b57c99bb5f39dc99b936c15b76c2c59f8d020",
+  "cache_dtype": "float16",
+  "stock_cache_round_trip_contacts": 5
+}
