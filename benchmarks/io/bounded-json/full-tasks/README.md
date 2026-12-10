@@ -37,3 +37,33 @@ match the prior reference; this experiment does not resolve that older discrepan
 See individual receipts, raw Speedscope files and SVG timeline flamegraphs.
 No source data or cache payloads are included. The reproduction driver requires
 the existing campaign sources, configuration and complete cached task receipts.
+
+
+## Complete iEEG anatomical-region profile
+
+The full 181,220-window task (109,280 train, 25,220 validation, 46,720 test)
+completed in sequential fresh before/after processes on vgr-10-31, using the
+same 8-CPU/64-GiB reservation, native pools of one thread and two PyTorch threads.
+Both arms exactly match each other and the prior full reference on every split's
+counts, dense input digests, ordered windows and serialized prediction bytes.
+The same frozen baseline and bounded-reader candidate described above were used;
+source preparation was prohibited. No published task configuration was reduced.
+
+| Profiled CPU measurement | Before | After |
+|---|---:|---:|
+| Wall seconds | 5402.706 | 5298.017 |
+| Load seconds | 393.564 | 399.319 |
+| Forward seconds | 4944.356 | 4834.493 |
+| Peak process RSS bytes | 8330756096 | 6442688512 |
+
+This single sequential profiled pair does not establish a repeatable timing or
+memory gain. Loading did not improve. Baseline convolution accounts for 4221.112
+seconds and batch normalization for 500.553 seconds; model kernels dominate this
+task. Validation hashing remains measurement overhead, not an optimization target.
+
+[Before flamegraph](fullcached-ieeg-anatomical_region-before.svg) and
+[after flamegraph](fullcached-ieeg-anatomical_region-after.svg) accompany complete
+receipts and compressed raw Speedscope JSON (`.json.gz`; decompress before opening).
+The hotspot summaries attribute synthetic `[self]` spans to their parent function.
+These are complete fixed-weight CPU traversals, not full training, HPU results,
+a constrained-machine test, or completion of the entire iEEG suite.

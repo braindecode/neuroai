@@ -1,0 +1,242 @@
+[
+  {
+    "seconds": 4221.112008973956,
+    "name": "_VariableFunctionsClass.conv2d",
+    "file": "<built-in>",
+    "line": 0
+  },
+  {
+    "seconds": 500.55251356959343,
+    "name": "_VariableFunctionsClass.batch_norm",
+    "file": "<built-in>",
+    "line": 0
+  },
+  {
+    "seconds": 174.40139110386372,
+    "name": "ndarray.copy",
+    "file": "<built-in>",
+    "line": 0
+  },
+  {
+    "seconds": 101.7323277592659,
+    "name": "forward",
+    "file": "common.py",
+    "line": 771
+  },
+  {
+    "seconds": 64.50511559844017,
+    "name": "avg_pool2d",
+    "file": "<built-in>",
+    "line": 0
+  },
+  {
+    "seconds": 53.67126193642616,
+    "name": "elu",
+    "file": "<built-in>",
+    "line": 0
+  },
+  {
+    "seconds": 33.58086895942688,
+    "name": "HASH.update",
+    "file": "<built-in>",
+    "line": 0
+  },
+  {
+    "seconds": 18.185621455311775,
+    "name": "_recording_window",
+    "file": "neuro.py",
+    "line": 852
+  },
+  {
+    "seconds": 10.874241575598717,
+    "name": "_read_channel",
+    "file": "quantize.py",
+    "line": 82
+  },
+  {
+    "seconds": 10.096446260809898,
+    "name": "_extract_segment",
+    "file": "base.py",
+    "line": 293
+  },
+  {
+    "seconds": 8.598630577325821,
+    "name": "__getattr__",
+    "file": "fields.py",
+    "line": 1591
+  },
+  {
+    "seconds": 7.6144982278347015,
+    "name": "__getattr__",
+    "file": "main.py",
+    "line": 1083
+  },
+  {
+    "seconds": 6.382215142250061,
+    "name": "__getitem__",
+    "file": "dataloader.py",
+    "line": 329
+  },
+  {
+    "seconds": 6.3154264241456985,
+    "name": "_tarrays_to_tensor",
+    "file": "base.py",
+    "line": 461
+  },
+  {
+    "seconds": 5.576608285307884,
+    "name": "lstat",
+    "file": "<built-in>",
+    "line": 0
+  },
+  {
+    "seconds": 4.660710111260414,
+    "name": "__new__",
+    "file": "memmap.py",
+    "line": 215
+  },
+  {
+    "seconds": 4.335911259055138,
+    "name": "str.split",
+    "file": "<built-in>",
+    "line": 0
+  },
+  {
+    "seconds": 3.564852476119995,
+    "name": "isinstance",
+    "file": "<built-in>",
+    "line": 0
+  },
+  {
+    "seconds": 3.477996915578842,
+    "name": "_VariableFunctionsClass.tensor",
+    "file": "<built-in>",
+    "line": 0
+  },
+  {
+    "seconds": 3.4522773176431656,
+    "name": "__init__",
+    "file": "base.py",
+    "line": 297
+  },
+  {
+    "seconds": 3.22167244553566,
+    "name": "open",
+    "file": "<built-in>",
+    "line": 0
+  },
+  {
+    "seconds": 3.0848680287599564,
+    "name": "hasattr",
+    "file": "<built-in>",
+    "line": 0
+  },
+  {
+    "seconds": 2.9966944605112076,
+    "name": "get_static",
+    "file": "channels.py",
+    "line": 142
+  },
+  {
+    "seconds": 2.841776743531227,
+    "name": "_method_override_futures",
+    "file": "map.py",
+    "line": 389
+  },
+  {
+    "seconds": 2.808006837964058,
+    "name": "_overlap_slice",
+    "file": "base.py",
+    "line": 444
+  },
+  {
+    "seconds": 2.6855296045541763,
+    "name": "one_hot",
+    "file": "<built-in>",
+    "line": 0
+  },
+  {
+    "seconds": 2.6355735063552856,
+    "name": "_clip",
+    "file": "_methods.py",
+    "line": 96
+  },
+  {
+    "seconds": 2.5614343732595444,
+    "name": "_shorten",
+    "file": "utils.py",
+    "line": 763
+  },
+  {
+    "seconds": 2.364485874772072,
+    "name": "__getitem__",
+    "file": "segments.py",
+    "line": 362
+  },
+  {
+    "seconds": 2.293175145983696,
+    "name": "_find_missing",
+    "file": "map.py",
+    "line": 241
+  },
+  {
+    "seconds": 2.2810140550136566,
+    "name": "_broadcast_to",
+    "file": "_stride_tricks_impl.py",
+    "line": 447
+  },
+  {
+    "seconds": 2.247431308031082,
+    "name": "_joinrealpath",
+    "file": "<frozen posixpath>",
+    "line": 429
+  },
+  {
+    "seconds": 2.230706110596657,
+    "name": "round",
+    "file": "<built-in>",
+    "line": 0
+  },
+  {
+    "seconds": 2.1944896578788757,
+    "name": "frozen_cache_folder",
+    "file": "core.py",
+    "line": 404
+  },
+  {
+    "seconds": 2.1335216015577316,
+    "name": "extract_events",
+    "file": "utils.py",
+    "line": 41
+  },
+  {
+    "seconds": 2.0672414749860764,
+    "name": "__iter__",
+    "file": "_tensor.py",
+    "line": 1207
+  },
+  {
+    "seconds": 2.0588894337415695,
+    "name": "join",
+    "file": "<frozen posixpath>",
+    "line": 71
+  },
+  {
+    "seconds": 2.046739310026169,
+    "name": "read",
+    "file": "extractors.py",
+    "line": 63
+  },
+  {
+    "seconds": 2.0241771787405014,
+    "name": "_get_timed_arrays",
+    "file": "base.py",
+    "line": 545
+  },
+  {
+    "seconds": 2.018105834722519,
+    "name": "getattr",
+    "file": "<built-in>",
+    "line": 0
+  }
+]
