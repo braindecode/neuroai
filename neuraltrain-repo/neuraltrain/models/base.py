@@ -217,10 +217,6 @@ class BaseBrainDecodeModel(BaseBrainModelConfig):
     Subclasses that need custom resolution (e.g. optional-dependency
     handling) can instead override ``_ensure_model_class`` directly.
 
-    The dynamic registration in :func:`_register_braindecode_models` sets
-    ``_MODEL_CLASS`` directly at import time for the common braindecode
-    models, which short-circuits the lazy path.
-
     Parameters
     ----------
     kwargs : dict
@@ -379,7 +375,6 @@ def _register_braindecode_models() -> None:
         warnings.filterwarnings(
             "ignore", "Montage name 'standard_1020' is deprecated", FutureWarning
         )
-        import braindecode.models
         from braindecode.models import __all__ as bd_models
 
     for name in bd_models:
@@ -387,7 +382,10 @@ def _register_braindecode_models() -> None:
             name,
             __base__=BaseBrainDecodeModel,
         )
-        cls._MODEL_CLASS = getattr(braindecode.models, name)  # type: ignore[attr-defined]
+        cls._MODEL_CLASS_PATH = f"braindecode.models.{name}"
+        if name == "DGCNN":
+            # Its sklearn progress renderer advances Python's RNG on first import.
+            cls._ensure_model_class()
         globals()[name] = cls
 
 

@@ -6,6 +6,8 @@
 
 
 import inspect
+import subprocess
+import sys
 import typing as tp
 
 import braindecode.models
@@ -26,6 +28,22 @@ def fake_eeg():
     n_times = 1200
     meg = torch.randn(batch_size, n_channels, n_times)
     return meg
+
+
+def test_registered_model_resolves_on_use():
+    # Collection may already have imported model implementations in this interpreter.
+    script = """
+import random
+import sys
+from neuraltrain.models import base
+
+assert "braindecode.models.duin" not in sys.modules
+state = random.getstate()
+base.DGCNN()
+assert random.getstate() == state
+assert base.DuIN()._MODEL_CLASS.__module__ == "braindecode.models.duin"
+"""
+    subprocess.run([sys.executable, "-c", script], check=True)
 
 
 @pytest.mark.parametrize("use_default_config", [False, True])
