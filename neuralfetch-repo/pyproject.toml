@@ -13,7 +13,7 @@ dependencies = [
   "neuralset~=0.5.0",
   "h5py",
   "pybv>=0.7.3",
-  "mne_bids>=0.19",
+  "mne-bids>=0.21.0",
 ]
 
 [project.urls]

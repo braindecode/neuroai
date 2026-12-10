@@ -115,7 +115,7 @@ def test_missing_bids_reader_has_install_hint(monkeypatch: pytest.MonkeyPatch) -
         return original(name, *args, **kwargs)
 
     monkeypatch.setattr(base.importlib.util, "find_spec", find_spec)
-    with pytest.raises(ModuleNotFoundError, match="pip install 'mne-bids>=0.19'"):
+    with pytest.raises(ModuleNotFoundError, match="pip install 'mne-bids>=0.21.0'"):
         bids.BidsMeg._check_requirements()
     with pytest.raises(ModuleNotFoundError, match="pip install pybids"):
         bids.BidsFmri._check_requirements()

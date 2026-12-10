@@ -125,7 +125,7 @@ class Mokienko2026Eeg(_OpenNeuroNemarFnirs):
         "extension in sessions of a BCI with functional electrical stimulation "
         "feedback."
     )
-    requirements: tp.ClassVar[tuple[str, ...]] = ("mne-bids>=0.19",)
+    requirements: tp.ClassVar[tuple[str, ...]] = ("mne-bids>=0.21.0",)
     _info: tp.ClassVar[study.StudyInfo] = study.StudyInfo(
         num_timelines=69,
         num_subjects=16,

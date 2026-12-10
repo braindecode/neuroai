@@ -677,7 +677,7 @@ def test_openneuro_mixin() -> None:
     assert download.OpenneuroMixin.__name__ == "OpenneuroMixin"
     assert not issubclass(download.OpenneuroMixin, download.BaseDownload)
     openneuro = "openneuro-py>=2026.4.0"
-    assert {"mne-bids>=0.19", openneuro} <= set(_OpenNeuroRequirementsMeg.requirements)
+    assert {"mne-bids>=0.21.0", openneuro} <= set(_OpenNeuroRequirementsMeg.requirements)
     assert set(_OpenNeuroRequirementsFmri.requirements) == {"pybids", openneuro}
 
 

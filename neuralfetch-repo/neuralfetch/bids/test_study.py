@@ -777,7 +777,7 @@ def test_modality_requirements() -> None:
     assert bids.BidsFmri.requirements == ("pybids",), "fMRI needs pybids, not mne-bids"
     assert not hasattr(bids._BidsMixin, "requirements")
     for cls in (bids.BidsMeg, bids.BidsEeg, bids.BidsIeeg):
-        assert "mne-bids>=0.19" in cls.requirements, cls.__name__
+        assert "mne-bids>=0.21.0" in cls.requirements, cls.__name__
 
 
 def _fmri_rows(inst: tp.Any) -> list[pd.DataFrame]:

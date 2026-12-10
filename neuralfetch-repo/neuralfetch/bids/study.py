@@ -225,7 +225,7 @@ class _MneBidsMixin(_BidsMixin):
     ones, which is why :class:`BidsFmri` does not build on this.
     """
 
-    requirements: tp.ClassVar[tuple[str, ...]] = ("mne-bids>=0.19",)
+    requirements: tp.ClassVar[tuple[str, ...]] = ("mne-bids>=0.21.0",)
 
     # -- discovery (mne_bids) ------------------------------------------------
 
