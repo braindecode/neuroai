@@ -109,3 +109,5 @@ The catalog contains 227 registered entries, including 28 members of the four Li
 EEG sentence predictions and segment order matched against the archived original despite a difference in cached text-target values. With independently prepared text stores under matching conditions, the full dense-input comparison also passed. The ledger keeps the archived comparison visible.
 
 The overview identifies every revision on which an entry matched original prediction bytes and split counts. “Historical survey” covers multiple earlier development revisions. Each configuration counts once in the cross-revision total. The source note records native files or additional derivative and access requirements. All counts are a timestamped snapshot of an ongoing run. [Deduplicated coverage and source availability](catalog-overview.csv) [Summary with observation time](coverage-summary.json) · [Every Extended and Lite entry](extended-coverage.csv) · [Every reference fit](reference-fits.csv)
+
+The ERP CORE measurements cover three complete tasks, two concurrent cache writers and a controlled 1/4/8-process sweep. [ERP cache and preparation measurements](erp-preparation.md)
