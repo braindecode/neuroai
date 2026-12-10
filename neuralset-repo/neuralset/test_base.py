@@ -414,3 +414,22 @@ def test_unset_start() -> None:
         target += unset
     with pytest.raises(RuntimeError, match="unset start"):
         unset += good
+
+
+@pytest.mark.parametrize("size", [0, 513, 10000])
+def test_bounded_json_legacy_storage(tmp_path: Path, size: int) -> None:
+    import orjson
+    from exca.cachedict import DumpContext
+    from exca.cachedict.handlers import Json
+
+    value = {"unicode": "é" * size, "nested": [None, True, 1.5]}
+    payload = orjson.dumps(value)
+    path = tmp_path / "headers.json"
+    path.write_bytes(b"prefix" + payload + b"trailing other objects")
+    ctx = DumpContext(tmp_path)
+    info = dict(filename=path.name, offset=6, length=len(payload))
+    assert base._BoundedJson.__load_from_info__(ctx, **info) == Json.__load_from_info__(ctx, **info)
+    assert base._BoundedJson.__load_from_info__(ctx, content=value) is value
+    info["length"] = 2
+    with pytest.raises(orjson.JSONDecodeError):
+        base._BoundedJson.__load_from_info__(ctx, **info)

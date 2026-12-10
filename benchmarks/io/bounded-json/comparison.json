@@ -1,0 +1,104 @@
+{
+  "scope": "CPU cached native Mayo traversal and full cached EEG P3 fixed-weight task; no source preparation; no accelerator or constrained-hardware claim",
+  "baseline_commit": "aa92121",
+  "mayo": {
+    "before": {
+      "elapsed_s": [
+        108.32870191335678,
+        209.0702225714922,
+        2.8836006224155426
+      ],
+      "cpu_s": [
+        8.191880790999999,
+        14.423646896,
+        1.7927426779999998
+      ],
+      "peak_rss_B": [
+        888856576,
+        892928000,
+        738152448
+      ],
+      "rchar": [
+        7751500381,
+        7751500384,
+        7751500379
+      ]
+    },
+    "after": {
+      "elapsed_s": [
+        49.90299294888973,
+        51.52278360724449,
+        66.72083833813667
+      ],
+      "cpu_s": [
+        3.0648178130000012,
+        3.1109519930000005,
+        3.372191580000001
+      ],
+      "peak_rss_B": [
+        888008704,
+        888086528,
+        890228736
+      ],
+      "rchar": [
+        7629458,
+        7629453,
+        7629454
+      ]
+    }
+  },
+  "p3": {
+    "before": {
+      "wall_s": [
+        11.60781705379486,
+        7.808212369680405,
+        7.6993809044361115
+      ],
+      "cpu_s": [
+        10.227049956000002,
+        9.633828484000002,
+        9.441626189999997
+      ],
+      "peak_rss_B": [
+        946823168,
+        944476160,
+        945688576
+      ]
+    },
+    "after": {
+      "wall_s": [
+        8.04163572192192,
+        8.05168479681015,
+        8.259140059351921
+      ],
+      "cpu_s": [
+        10.246370357,
+        9.769587777999998,
+        10.214657498999998
+      ],
+      "peak_rss_B": [
+        945238016,
+        943734784,
+        943136768
+      ]
+    }
+  },
+  "parity": {
+    "mayo_clips": 2048,
+    "mayo_digest": "9b2d0b20a62357aa7f737dcf4481b6f20f99ce5a2298428b65463048a3d3f58d",
+    "p3_windows": 8000,
+    "p3_all_counts_inputs_order_predictions_equal": true,
+    "p3_matches_prior_full_reference": true
+  },
+  "hardware": {
+    "kubernetes_node": "vgr-10-31",
+    "cpu_limit": 8,
+    "ram_limit_GiB": 32,
+    "ephemeral_limit_GiB": 12,
+    "OMP_OPENBLAS_MKL_threads": 1,
+    "p3_torch_threads": 2,
+    "shared_filesystem": "Ceph",
+    "cache_eviction": false,
+    "isolated_node": false
+  }
+}

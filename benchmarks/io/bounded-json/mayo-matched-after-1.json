@@ -1,0 +1,25 @@
+{
+  "node": "nb-codex-mayo-matched-1210-6s24c",
+  "cpu_s": 3.0648178130000012,
+  "peak_rss_B": 888008704,
+  "source_sha256": "47eee463303fc6cd8fe811579439a7e810e82f13a2a17248d87839305da4b295",
+  "mode": "after",
+  "trial": "1",
+  "clips": 2048,
+  "json_reads": 0,
+  "serialized_json_B": 0,
+  "elapsed_s": 49.90299294888973,
+  "linux_io": {
+    "rchar": 7629458,
+    "wchar": 24,
+    "syscr": 12293,
+    "syscw": 4,
+    "read_bytes": 0,
+    "write_bytes": 4096,
+    "cancelled_write_bytes": 0
+  },
+  "digest": "9b2d0b20a62357aa7f737dcf4481b6f20f99ce5a2298428b65463048a3d3f58d",
+  "exca": "0.6.2",
+  "python": "3.12.14",
+  "fs_blocksize": 65536
+}

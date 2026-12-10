@@ -1,0 +1,93 @@
+{
+  "device": "eeg",
+  "task": "p3",
+  "variant": "",
+  "query": null,
+  "batch_limit": null,
+  "neuralset": "/tmp/mayo-before/neuralset/__init__.py",
+  "neuralfetch": "/voyager/ceph/groups/sdp190/bpinto/neuroai-io-20261209-xBFGoj/workspace/codex/mayo-matched-source/neuralfetch-repo/neuralfetch/__init__.py",
+  "source_digests": {
+    "neuralset.events.study": "f4514c95a64235ed0767c51956abbf43d42c44fcef9d6baac23d3c1d21683b46",
+    "neuralset.events.etypes": "cd88c94564bf0f8f39785ea377496b6a64117a62be640d7c72f1cf700a15f791",
+    "neuralset.extractors.neuro": "fff2e41e9aa03e5db9875e137c47c57cb919e720ea29464b6f51c1a651d3e961",
+    "neuralfetch.studies.moabb2025": "b7ca5f2d543536dfcc301529310842d99d568f08f4406675b3607e9b002f0f94",
+    "neuralfetch.download": "d88d1454f7e9e21f885b051d2a8142789626e4d9bdf29ba4e8b3e95964c317d1",
+    "neuralset.extractors.video": "c4a5e5b09dd949f3177f90fb7774835bb561553c58666c2b760f9f94db49b9a1",
+    "neuralfetch.utils.hdf5": "a57cec665348dd5a0663e3db866f67cecc62467e2f121b53203117c7df42ab4b"
+  },
+  "package_versions": {
+    "exca": "0.6.2",
+    "torch": "2.15.0+cpu",
+    "mne": "1.13.2",
+    "joblib": "1.6.0"
+  },
+  "imports_s": 0.2630096822977066,
+  "source_root_override": null,
+  "effective_study": "Kappenman2021ErpP3",
+  "effective_query": null,
+  "loader_workers": 0,
+  "config_s": 0.04476842284202576,
+  "counts": {
+    "train": 4800,
+    "val": 1600,
+    "test": 1600
+  },
+  "prepare_s": 1.0059922635555267,
+  "model_s": 0.1093652993440628,
+  "inputs": {
+    "train": {
+      "neuro": "50745c108c1144485e353d89710b7476e523f46dea67b9ab678f7cd48d44c934",
+      "target": "7ad6f56ee2c24eedd9d5c89c50f359540e35deaf8322fe663186b02b4601369d",
+      "subject_id": "244622660ed730bb5ad25eb52b0cf8c6081b9203dab838d181ae4248c6512e6d",
+      "timeline_id": "244622660ed730bb5ad25eb52b0cf8c6081b9203dab838d181ae4248c6512e6d",
+      "channel_positions": "3931f1d9c0373e08c27d575d5e80262cd059d66b727e103cfe20837994c7e77a"
+    },
+    "val": {
+      "neuro": "1f383ccf5a6483e3de76037b1e483346b910753cd5766576053ee94a5f84599f",
+      "target": "e918ad527776c52e6c1f75d1a883636c789427f5091548e990fc70320c9e93d5",
+      "subject_id": "a07ba83173f8ebec5910a5ad844af0984b62626ae9c4c951b963c74f54dc2d62",
+      "timeline_id": "a07ba83173f8ebec5910a5ad844af0984b62626ae9c4c951b963c74f54dc2d62",
+      "channel_positions": "5c0f0e8c93b5c94a0c82b8626ddc99981b29bfd73630e1c999ef106d68077954"
+    },
+    "test": {
+      "neuro": "cc757341ffd469380b70f09d630359cf858a89354db68bbcaa5a322bf208cc69",
+      "target": "dbd3aebd685c4117063c907d355a71dc1962db4ebd0ee456e225f6412c4363c3",
+      "subject_id": "b40a9928d860f9835098d700f54b15b736df171582888f69fa798bcd126be1e2",
+      "timeline_id": "b40a9928d860f9835098d700f54b15b736df171582888f69fa798bcd126be1e2",
+      "channel_positions": "5c0f0e8c93b5c94a0c82b8626ddc99981b29bfd73630e1c999ef106d68077954"
+    }
+  },
+  "order": {
+    "train": "8d0b6adb33cd518bb2da761cfb18b7d17ceaab2003bc41f6f6c615d0d9541a86",
+    "val": "7fc900d31fc93b98027e3f1b6327f585954e2aa4f6afc92abdb52e002ed91f23",
+    "test": "12952961c6268e2773d9d655288d0bc489f002e450d032fd2a41e6ce2f676e17"
+  },
+  "timings": {
+    "load": 4.636287599802017,
+    "forward": 1.331475555896759
+  },
+  "predictions": {
+    "train": {
+      "n": 4800,
+      "digest": "65b4a7c85e2753cf36537cb57517d34b3e6d55ca4476a2daa8c4a989d8a0a982"
+    },
+    "val": {
+      "n": 1600,
+      "digest": "48ee5e3c1481eb1c7521ee970c7e0d4672637a4398443429c29ec7bc81323f6f"
+    },
+    "test": {
+      "n": 1600,
+      "digest": "d0d671fd1b04769a18aa55064767d53dfcc79ad93865fc1e18929ea861c62379"
+    }
+  },
+  "predict_s": 6.272799506783485,
+  "status": "ok",
+  "arm": "before",
+  "trial": "3",
+  "wall_s": 7.6993809044361115,
+  "cpu_s": 9.441626189999997,
+  "node": "nb-codex-p3-matched-r2-1210-tbq4g",
+  "peak_rss_B": 945688576,
+  "base_sha256": "c7eb382006ecb61fcc6728e8d9f4690497c0f0a139d51366e3227318eda59dd5",
+  "source_preparation_allowed": false
+}

@@ -20,9 +20,11 @@ from urllib.parse import urlparse
 import exca
 import exca.steps
 import numpy as np
+import orjson
 import pydantic
 import yaml
 from exca.cachedict import DumpContext
+from exca.cachedict.handlers import Json
 from packaging.requirements import Requirement
 
 PathLike = str | Path
@@ -270,6 +272,21 @@ class Frequency(float):
 _UNSET_START = float("inf")
 
 _TA = tp.TypeVar("_TA", bound="TimedArray")
+
+
+@DumpContext.register
+class _BoundedJson(Json):
+    """Read a cached JSON field without filesystem-sized read-ahead."""
+
+    @classmethod
+    def __load_from_info__(cls, ctx: tp.Any, **info: tp.Any) -> tp.Any:
+        if "content" in info:
+            return info["content"]
+        length = info["length"]
+        path = ctx.folder / info["filename"]
+        with path.open("rb", buffering=max(2, min(length, 8192))) as stream:
+            stream.seek(info["offset"])
+            return orjson.loads(stream.read(length))
 
 
 @DumpContext.register
@@ -540,6 +557,7 @@ class TimedArray:
     def __load_from_info__(cls, ctx: tp.Any, **content: tp.Any) -> "TimedArray":
         # file-IO proxy: reads into freeable heap buffers instead of faulting memmap pages
         ctx.options.replace.setdefault("MemmapArray", "ContiguousMemmapArray")
+        ctx.options.replace.setdefault("Json", "_BoundedJson")
         data = ctx.load(content.pop("data"))
         if content.get("frequency"):
             data = np.moveaxis(data, 0, -1)  # disk is time-first, memory is time-last
