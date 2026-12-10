@@ -1,0 +1,108 @@
+{
+  "original_commit": "2e0dc209e02e21f269f7cdce2a74026faac4ca4a",
+  "fork_runtime_commit": "ec03e472f4ddfd621196ec7a0a70919c83750a52",
+  "unprofiled_traversals_compared": 18,
+  "comparison": "All splits in every traversal equal the original split records below.",
+  "cfs_quota_us": 200000,
+  "cfs_period_us": 100000,
+  "memory_limit_bytes": 17179869184,
+  "allowed_cpu_ids": "0-103",
+  "torch_threads": 2,
+  "splits": {
+    "train": {
+      "count": 288,
+      "predictions": "ded8147673a7ead16a1d5388d980afae6bc18515100e12396242e18944d24c00",
+      "order": "3c98664f62f268f9d41fa8bc971ef54779f8353eb1cc40394c29bf34b61e01c4",
+      "dense_inputs": {
+        "neuro": "4fa5a2781aec4900f4f49d001d02e5c4bc1359c936867045b92922f70d05fe06",
+        "target": "b99c347a90b1f3f9cf6ceb4810f34c3da3df3dac5db75bf9ac76a394bd338ede",
+        "subject_id": "f175bc0f9acaa5eeb99c3d0323b7fed3bcd4086d9962d5c4ae70d3508b7e219f",
+        "timeline_id": "f175bc0f9acaa5eeb99c3d0323b7fed3bcd4086d9962d5c4ae70d3508b7e219f",
+        "channel_positions": "5a339c795697175b82d21798340e4371a6bd71fb7d1324dc0ccdd908f49dd7d4"
+      }
+    },
+    "val": {
+      "count": 96,
+      "predictions": "77ab6e8d2b9ff10ae3225d69ad0eae7be8fc6b083b06b72bd618529cf87333f0",
+      "order": "004b452295734c42af6f4a37f9b68893c4606572bc30d3fee357cd0e9ceade59",
+      "dense_inputs": {
+        "neuro": "f8f1492a249350faa022fa75399629bfc9dee20c39f1b0d3074fbf98e66bdae9",
+        "target": "5d96aeef4a801c8d14430f84ac0cc036733e097e3fd1f5fed0c64e2d56511373",
+        "subject_id": "95a9bbf2e1ece827f2600086d8b17f120ec89d4750bbc157817f421e7cd02488",
+        "timeline_id": "95a9bbf2e1ece827f2600086d8b17f120ec89d4750bbc157817f421e7cd02488",
+        "channel_positions": "7cad2b8748f2dd26a57133c21fcf85fe52592002fa406a4e0c9e60f9e46c9950"
+      }
+    },
+    "test": {
+      "count": 96,
+      "predictions": "29cd54a9e5b38fb68c748d9480aea1a37311bd97f144d5aa92c489c52efb043f",
+      "order": "a0efee5261127442f996cd3c1af63d567a937382cf46140f8e1bd528a276abb6",
+      "dense_inputs": {
+        "neuro": "11716e2ed10423cac382afd62950f5fa6c4efb1d9adbac79fd58f0eb2c3178ba",
+        "target": "f79720eeb8ddbbce72c90710de1bcbf39f822cdf1ea9abb75d86468b93413bb9",
+        "subject_id": "95a9bbf2e1ece827f2600086d8b17f120ec89d4750bbc157817f421e7cd02488",
+        "timeline_id": "95a9bbf2e1ece827f2600086d8b17f120ec89d4750bbc157817f421e7cd02488",
+        "channel_positions": "7cad2b8748f2dd26a57133c21fcf85fe52592002fa406a4e0c9e60f9e46c9950"
+      }
+    }
+  },
+  "standalone": {
+    "receipt": "nb-compact-alexmi-standalone-1210",
+    "revision": [
+      "2e0dc209e02e21f269f7cdce2a74026faac4ca4a",
+      "ec03e472f4ddfd621196ec7a0a70919c83750a52"
+    ],
+    "split_counts": {
+      "train": 288,
+      "val": 96,
+      "test": 96
+    },
+    "exact_against_original": true,
+    "usage": {
+      "wall_seconds": 27.099722501123324,
+      "peak_rss_kib": 955512,
+      "user_s": 23.750354,
+      "system_s": 1.105226
+    },
+    "measured_apparent_bytes": {
+      "/tmp/cpu": 2197583437,
+      "/tmp/current": 18639696,
+      "/tmp/cache-current-1": 15419573,
+      "/tmp/studies": 138420436,
+      "/tmp/compact-home": 0,
+      "/tmp/mpl": 29302,
+      "/tmp/tmpcache": 0,
+      "interpreter": 104769290,
+      "measurement_driver": 4153
+    },
+    "total_measured_apparent_bytes": 2474865887,
+    "optional_package_paths": [],
+    "hf_home_files": [],
+    "worker_image_reported_size_bytes": 5320230227,
+    "worker_ephemeral_spec_limit_bytes": 17179869184,
+    "notes": [
+      "Application paths measured after the cold run. Logs, receipts, transient files, platform image and container service overhead are excluded from the run-path sum.",
+      "CPU base image reused an existing Voyager image. The registry-reported size is separate from the measured on-disk application footprint; the underlying layered filesystem has an independent quota."
+    ]
+  },
+  "repeat_cli_verification": {
+    "original": {
+      "repetitions": 3,
+      "identical_to_original": true,
+      "wall_seconds": [
+        48.39098401367664,
+        1.462445542216301,
+        1.4410429149866104
+      ]
+    },
+    "current": {
+      "repetitions": 3,
+      "identical_to_original": true,
+      "wall_seconds": [
+        24.088852167129517,
+        0.5250325351953506,
+        0.5242912173271179
+      ]
+    }
+  }
+}

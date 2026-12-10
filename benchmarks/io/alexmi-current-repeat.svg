@@ -1,0 +1,1538 @@
+<?xml version="1.0" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN" "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<svg version="1.1" width="1500" height="550" onload="init(evt)" viewBox="0 0 1500 550" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<!-- Flame graph stack visualization. See https://github.com/brendangregg/FlameGraph for latest version, and http://www.brendangregg.com/flamegraphs.html for examples. -->
+<!-- NOTES:  -->
+<defs>
+	<linearGradient id="background" y1="0" y2="1" x1="0" x2="0" >
+		<stop stop-color="#eeeeee" offset="5%" />
+		<stop stop-color="#eeeeb0" offset="95%" />
+	</linearGradient>
+</defs>
+<style type="text/css">
+	text { font-family:Verdana; font-size:12px; fill:rgb(0,0,0); }
+	#search, #ignorecase { opacity:0.1; cursor:pointer; }
+	#search:hover, #search.show, #ignorecase:hover, #ignorecase.show { opacity:1; }
+	#subtitle { text-anchor:middle; font-color:rgb(160,160,160); }
+	#title { text-anchor:middle; font-size:17px}
+	#unzoom { cursor:pointer; }
+	#frames > *:hover { stroke:black; stroke-width:0.5; cursor:pointer; }
+	.hide { display:none; }
+	.parent { opacity:0.5; }
+</style>
+<script type="text/ecmascript">
+<![CDATA[
+	"use strict";
+	var details, searchbtn, unzoombtn, matchedtxt, svg, searching, currentSearchTerm, ignorecase, ignorecaseBtn;
+	function init(evt) {
+		details = document.getElementById("details").firstChild;
+		searchbtn = document.getElementById("search");
+		ignorecaseBtn = document.getElementById("ignorecase");
+		unzoombtn = document.getElementById("unzoom");
+		matchedtxt = document.getElementById("matched");
+		svg = document.getElementsByTagName("svg")[0];
+		searching = 0;
+		currentSearchTerm = null;
+
+		// use GET parameters to restore a flamegraphs state.
+		var params = get_params();
+		if (params.x && params.y)
+			zoom(find_group(document.querySelector('[x="' + params.x + '"][y="' + params.y + '"]')));
+                if (params.s) search(params.s);
+	}
+
+	// event listeners
+	window.addEventListener("click", function(e) {
+		var target = find_group(e.target);
+		if (target) {
+			if (target.nodeName == "a") {
+				if (e.ctrlKey === false) return;
+				e.preventDefault();
+			}
+			if (target.classList.contains("parent")) unzoom(true);
+			zoom(target);
+			if (!document.querySelector('.parent')) {
+				// we have basically done a clearzoom so clear the url
+				var params = get_params();
+				if (params.x) delete params.x;
+				if (params.y) delete params.y;
+				history.replaceState(null, null, parse_params(params));
+				unzoombtn.classList.add("hide");
+				return;
+			}
+
+			// set parameters for zoom state
+			var el = target.querySelector("rect");
+			if (el && el.attributes && el.attributes.y && el.attributes._orig_x) {
+				var params = get_params()
+				params.x = el.attributes._orig_x.value;
+				params.y = el.attributes.y.value;
+				history.replaceState(null, null, parse_params(params));
+			}
+		}
+		else if (e.target.id == "unzoom") clearzoom();
+		else if (e.target.id == "search") search_prompt();
+		else if (e.target.id == "ignorecase") toggle_ignorecase();
+	}, false)
+
+	// mouse-over for info
+	// show
+	window.addEventListener("mouseover", function(e) {
+		var target = find_group(e.target);
+		if (target) details.nodeValue = "Function: " + g_to_text(target);
+	}, false)
+
+	// clear
+	window.addEventListener("mouseout", function(e) {
+		var target = find_group(e.target);
+		if (target) details.nodeValue = ' ';
+	}, false)
+
+	// ctrl-F for search
+	// ctrl-I to toggle case-sensitive search
+	window.addEventListener("keydown",function (e) {
+		if (e.keyCode === 114 || (e.ctrlKey && e.keyCode === 70)) {
+			e.preventDefault();
+			search_prompt();
+		}
+		else if (e.ctrlKey && e.keyCode === 73) {
+			e.preventDefault();
+			toggle_ignorecase();
+		}
+	}, false)
+
+	// functions
+	function get_params() {
+		var params = {};
+		var paramsarr = window.location.search.substr(1).split('&');
+		for (var i = 0; i < paramsarr.length; ++i) {
+			var tmp = paramsarr[i].split("=");
+			if (!tmp[0] || !tmp[1]) continue;
+			params[tmp[0]]  = decodeURIComponent(tmp[1]);
+		}
+		return params;
+	}
+	function parse_params(params) {
+		var uri = "?";
+		for (var key in params) {
+			uri += key + '=' + encodeURIComponent(params[key]) + '&';
+		}
+		if (uri.slice(-1) == "&")
+			uri = uri.substring(0, uri.length - 1);
+		if (uri == '?')
+			uri = window.location.href.split('?')[0];
+		return uri;
+	}
+	function find_child(node, selector) {
+		var children = node.querySelectorAll(selector);
+		if (children.length) return children[0];
+	}
+	function find_group(node) {
+		var parent = node.parentElement;
+		if (!parent) return;
+		if (parent.id == "frames") return node;
+		return find_group(parent);
+	}
+	function orig_save(e, attr, val) {
+		if (e.attributes["_orig_" + attr] != undefined) return;
+		if (e.attributes[attr] == undefined) return;
+		if (val == undefined) val = e.attributes[attr].value;
+		e.setAttribute("_orig_" + attr, val);
+	}
+	function orig_load(e, attr) {
+		if (e.attributes["_orig_"+attr] == undefined) return;
+		e.attributes[attr].value = e.attributes["_orig_" + attr].value;
+		e.removeAttribute("_orig_"+attr);
+	}
+	function g_to_text(e) {
+		var text = find_child(e, "title").firstChild.nodeValue;
+		return (text)
+	}
+	function g_to_func(e) {
+		var func = g_to_text(e);
+		// if there's any manipulation we want to do to the function
+		// name before it's searched, do it here before returning.
+		return (func);
+	}
+	function update_text(e) {
+		var r = find_child(e, "rect");
+		var t = find_child(e, "text");
+		var w = parseFloat(r.attributes.width.value) -3;
+		var txt = find_child(e, "title").textContent.replace(/\([^(]*\)$/,"");
+		t.attributes.x.value = parseFloat(r.attributes.x.value) + 3;
+
+		// Smaller than this size won't fit anything
+		if (w < 2 * 12 * 0.59) {
+			t.textContent = "";
+			return;
+		}
+
+		t.textContent = txt;
+		var sl = t.getSubStringLength(0, txt.length);
+		// check if only whitespace or if we can fit the entire string into width w
+		if (/^ *$/.test(txt) || sl < w)
+			return;
+
+		// this isn't perfect, but gives a good starting point
+		// and avoids calling getSubStringLength too often
+		var start = Math.floor((w/sl) * txt.length);
+		for (var x = start; x > 0; x = x-2) {
+			if (t.getSubStringLength(0, x + 2) <= w) {
+				t.textContent = txt.substring(0, x) + "..";
+				return;
+			}
+		}
+		t.textContent = "";
+	}
+
+	// zoom
+	function zoom_reset(e) {
+		if (e.attributes != undefined) {
+			orig_load(e, "x");
+			orig_load(e, "width");
+		}
+		if (e.childNodes == undefined) return;
+		for (var i = 0, c = e.childNodes; i < c.length; i++) {
+			zoom_reset(c[i]);
+		}
+	}
+	function zoom_child(e, x, ratio) {
+		if (e.attributes != undefined) {
+			if (e.attributes.x != undefined) {
+				orig_save(e, "x");
+				e.attributes.x.value = (parseFloat(e.attributes.x.value) - x - 10) * ratio + 10;
+				if (e.tagName == "text")
+					e.attributes.x.value = find_child(e.parentNode, "rect[x]").attributes.x.value + 3;
+			}
+			if (e.attributes.width != undefined) {
+				orig_save(e, "width");
+				e.attributes.width.value = parseFloat(e.attributes.width.value) * ratio;
+			}
+		}
+
+		if (e.childNodes == undefined) return;
+		for (var i = 0, c = e.childNodes; i < c.length; i++) {
+			zoom_child(c[i], x - 10, ratio);
+		}
+	}
+	function zoom_parent(e) {
+		if (e.attributes) {
+			if (e.attributes.x != undefined) {
+				orig_save(e, "x");
+				e.attributes.x.value = 10;
+			}
+			if (e.attributes.width != undefined) {
+				orig_save(e, "width");
+				e.attributes.width.value = parseInt(svg.width.baseVal.value) - (10 * 2);
+			}
+		}
+		if (e.childNodes == undefined) return;
+		for (var i = 0, c = e.childNodes; i < c.length; i++) {
+			zoom_parent(c[i]);
+		}
+	}
+	function zoom(node) {
+		var attr = find_child(node, "rect").attributes;
+		var width = parseFloat(attr.width.value);
+		var xmin = parseFloat(attr.x.value);
+		var xmax = parseFloat(xmin + width);
+		var ymin = parseFloat(attr.y.value);
+		var ratio = (svg.width.baseVal.value - 2 * 10) / width;
+
+		// XXX: Workaround for JavaScript float issues (fix me)
+		var fudge = 0.0001;
+
+		unzoombtn.classList.remove("hide");
+
+		var el = document.getElementById("frames").children;
+		for (var i = 0; i < el.length; i++) {
+			var e = el[i];
+			var a = find_child(e, "rect").attributes;
+			var ex = parseFloat(a.x.value);
+			var ew = parseFloat(a.width.value);
+			var upstack;
+			// Is it an ancestor
+			if (0 == 0) {
+				upstack = parseFloat(a.y.value) > ymin;
+			} else {
+				upstack = parseFloat(a.y.value) < ymin;
+			}
+			if (upstack) {
+				// Direct ancestor
+				if (ex <= xmin && (ex+ew+fudge) >= xmax) {
+					e.classList.add("parent");
+					zoom_parent(e);
+					update_text(e);
+				}
+				// not in current path
+				else
+					e.classList.add("hide");
+			}
+			// Children maybe
+			else {
+				// no common path
+				if (ex < xmin || ex + fudge >= xmax) {
+					e.classList.add("hide");
+				}
+				else {
+					zoom_child(e, xmin, ratio);
+					update_text(e);
+				}
+			}
+		}
+		search();
+	}
+	function unzoom(dont_update_text) {
+		unzoombtn.classList.add("hide");
+		var el = document.getElementById("frames").children;
+		for(var i = 0; i < el.length; i++) {
+			el[i].classList.remove("parent");
+			el[i].classList.remove("hide");
+			zoom_reset(el[i]);
+			if(!dont_update_text) update_text(el[i]);
+		}
+		search();
+	}
+	function clearzoom() {
+		unzoom();
+
+		// remove zoom state
+		var params = get_params();
+		if (params.x) delete params.x;
+		if (params.y) delete params.y;
+		history.replaceState(null, null, parse_params(params));
+	}
+
+	// search
+	function toggle_ignorecase() {
+		ignorecase = !ignorecase;
+		if (ignorecase) {
+			ignorecaseBtn.classList.add("show");
+		} else {
+			ignorecaseBtn.classList.remove("show");
+		}
+		reset_search();
+		search();
+	}
+	function reset_search() {
+		var el = document.querySelectorAll("#frames rect");
+		for (var i = 0; i < el.length; i++) {
+			orig_load(el[i], "fill")
+		}
+		var params = get_params();
+		delete params.s;
+		history.replaceState(null, null, parse_params(params));
+	}
+	function search_prompt() {
+		if (!searching) {
+			var term = prompt("Enter a search term (regexp " +
+			    "allowed, eg: ^ext4_)"
+			    + (ignorecase ? ", ignoring case" : "")
+			    + "\nPress Ctrl-i to toggle case sensitivity", "");
+			if (term != null) search(term);
+		} else {
+			reset_search();
+			searching = 0;
+			currentSearchTerm = null;
+			searchbtn.classList.remove("show");
+			searchbtn.firstChild.nodeValue = "Search"
+			matchedtxt.classList.add("hide");
+			matchedtxt.firstChild.nodeValue = ""
+		}
+	}
+	function search(term) {
+		if (term) currentSearchTerm = term;
+		if (currentSearchTerm === null) return;
+
+		var re = new RegExp(currentSearchTerm, ignorecase ? 'i' : '');
+		var el = document.getElementById("frames").children;
+		var matches = new Object();
+		var maxwidth = 0;
+		for (var i = 0; i < el.length; i++) {
+			var e = el[i];
+			var func = g_to_func(e);
+			var rect = find_child(e, "rect");
+			if (func == null || rect == null)
+				continue;
+
+			// Save max width. Only works as we have a root frame
+			var w = parseFloat(rect.attributes.width.value);
+			if (w > maxwidth)
+				maxwidth = w;
+
+			if (func.match(re)) {
+				// highlight
+				var x = parseFloat(rect.attributes.x.value);
+				orig_save(rect, "fill");
+				rect.attributes.fill.value = "rgb(230,0,230)";
+
+				// remember matches
+				if (matches[x] == undefined) {
+					matches[x] = w;
+				} else {
+					if (w > matches[x]) {
+						// overwrite with parent
+						matches[x] = w;
+					}
+				}
+				searching = 1;
+			}
+		}
+		if (!searching)
+			return;
+		var params = get_params();
+		params.s = currentSearchTerm;
+		history.replaceState(null, null, parse_params(params));
+
+		searchbtn.classList.add("show");
+		searchbtn.firstChild.nodeValue = "Reset Search";
+
+		// calculate percent matched, excluding vertical overlap
+		var count = 0;
+		var lastx = -1;
+		var lastw = 0;
+		var keys = Array();
+		for (k in matches) {
+			if (matches.hasOwnProperty(k))
+				keys.push(k);
+		}
+		// sort the matched frames by their x location
+		// ascending, then width descending
+		keys.sort(function(a, b){
+			return a - b;
+		});
+		// Step through frames saving only the biggest bottom-up frames
+		// thanks to the sort order. This relies on the tree property
+		// where children are always smaller than their parents.
+		var fudge = 0.0001;	// JavaScript floating point
+		for (var k in keys) {
+			var x = parseFloat(keys[k]);
+			var w = matches[keys[k]];
+			if (x >= lastx + lastw - fudge) {
+				count += w;
+				lastx = x;
+				lastw = w;
+			}
+		}
+		// display matched percent
+		matchedtxt.classList.remove("hide");
+		var pct = 100 * count / maxwidth;
+		if (pct != 100) pct = pct.toFixed(1)
+		matchedtxt.firstChild.nodeValue = "Matched: " + pct + "%";
+	}
+]]>
+</script>
+<rect x="0.0" y="0" width="1500.0" height="550.0" fill="url(#background)"  />
+<text id="title" x="750.00" y="24" >AlexMI current, traversal 2</text>
+<text id="details" x="10.00" y="533" > </text>
+<text id="unzoom" x="10.00" y="24" class="hide">Reset Zoom</text>
+<text id="search" x="1390.00" y="24" >Search</text>
+<text id="ignorecase" x="1474.00" y="24" >ic</text>
+<text id="matched" x="1390.00" y="533" > </text>
+<g id="frames">
+<g >
+<title>main.py:__getattr__ (12,003 microseconds, 1.62%)</title><rect x="1231.8" y="277" width="24.0" height="15.0" fill="rgb(234,83,32)" rx="2" ry="2" />
+<text  x="1234.84" y="287.5" >m..</text>
+</g>
+<g >
+<title>registry.py:_all_task_roots (11,999 microseconds, 1.62%)</title><rect x="80.7" y="341" width="23.9" height="15.0" fill="rgb(237,165,35)" rx="2" ry="2" />
+<text  x="83.66" y="351.5" >r..</text>
+</g>
+<g >
+<title>neuro.py:_get_timed_array (68,484 microseconds, 9.23%)</title><rect x="975.5" y="325" width="136.6" height="15.0" fill="rgb(239,191,37)" rx="2" ry="2" />
+<text  x="978.47" y="335.5" >neuro.py:_get_tim..</text>
+</g>
+<g >
+<title>frame.py:drop (12,001 microseconds, 1.62%)</title><rect x="295.5" y="341" width="24.0" height="15.0" fill="rgb(246,190,45)" rx="2" ry="2" />
+<text  x="298.54" y="351.5" >f..</text>
+</g>
+<g >
+<title>base.py:__call__ (81,390 microseconds, 10.97%)</title><rect x="1327.6" y="421" width="162.4" height="15.0" fill="rgb(238,98,36)" rx="2" ry="2" />
+<text  x="1330.60" y="431.5" >base.py:__call__</text>
+</g>
+<g >
+<title>quantize.py:__init__ (12,001 microseconds, 1.62%)</title><rect x="996.6" y="261" width="23.9" height="15.0" fill="rgb(233,167,30)" rx="2" ry="2" />
+<text  x="999.56" y="271.5" >q..</text>
+</g>
+<g >
+<title>composer.py:compose_node (12,011 microseconds, 1.62%)</title><rect x="176.4" y="277" width="24.0" height="15.0" fill="rgb(250,149,49)" rx="2" ry="2" />
+<text  x="179.44" y="287.5" >c..</text>
+</g>
+<g >
+<title>base.py:from_dict (12,000 microseconds, 1.62%)</title><rect x="415.2" y="373" width="24.0" height="15.0" fill="rgb(238,98,36)" rx="2" ry="2" />
+<text  x="418.25" y="383.5" >b..</text>
+</g>
+<g >
+<title>_model_construction.py:wrapped_model_post_init (12,000 microseconds, 1.62%)</title><rect x="415.2" y="357" width="24.0" height="15.0" fill="rgb(236,129,34)" rx="2" ry="2" />
+<text  x="418.25" y="367.5" >_..</text>
+</g>
+<g >
+<title>registry.py:load_yaml_config (11,663 microseconds, 1.57%)</title><rect x="200.4" y="389" width="23.3" height="15.0" fill="rgb(239,165,37)" rx="2" ry="2" />
+<text  x="203.40" y="399.5" >r..</text>
+</g>
+<g >
+<title>_utils.py:_hasattr_static (12,000 microseconds, 1.62%)</title><rect x="1303.7" y="245" width="23.9" height="15.0" fill="rgb(227,128,24)" rx="2" ry="2" />
+<text  x="1306.66" y="255.5" >_..</text>
+</g>
+<g >
+<title>neuro.py:_recording_window (23,990 microseconds, 3.23%)</title><rect x="1255.8" y="277" width="47.9" height="15.0" fill="rgb(235,191,33)" rx="2" ry="2" />
+<text  x="1258.79" y="287.5" >neur..</text>
+</g>
+<g >
+<title>base.py:get_static (11,987 microseconds, 1.62%)</title><rect x="715.0" y="325" width="23.9" height="15.0" fill="rgb(227,98,24)" rx="2" ry="2" />
+<text  x="718.00" y="335.5" >b..</text>
+</g>
+<g >
+<title>composer.py:compose_node (12,011 microseconds, 1.62%)</title><rect x="176.4" y="245" width="24.0" height="15.0" fill="rgb(250,149,49)" rx="2" ry="2" />
+<text  x="179.44" y="255.5" >c..</text>
+</g>
+<g >
+<title>generic.py:_drop_axis (12,001 microseconds, 1.62%)</title><rect x="295.5" y="309" width="24.0" height="15.0" fill="rgb(239,189,38)" rx="2" ry="2" />
+<text  x="298.54" y="319.5" >g..</text>
+</g>
+<g >
+<title>validation.py:check_array (12,000 microseconds, 1.62%)</title><rect x="1303.7" y="341" width="23.9" height="15.0" fill="rgb(239,120,37)" rx="2" ry="2" />
+<text  x="1306.66" y="351.5" >v..</text>
+</g>
+<g >
+<title>generic.py:drop (12,001 microseconds, 1.62%)</title><rect x="295.5" y="325" width="24.0" height="15.0" fill="rgb(246,189,45)" rx="2" ry="2" />
+<text  x="298.54" y="335.5" >g..</text>
+</g>
+<g >
+<title>base.py:__call__ (12,010 microseconds, 1.62%)</title><rect x="738.9" y="309" width="24.0" height="15.0" fill="rgb(238,98,36)" rx="2" ry="2" />
+<text  x="741.92" y="319.5" >b..</text>
+</g>
+<g >
+<title>&lt;built-in&gt;:HASH.update (25,324 microseconds, 3.41%)</title><rect x="30.1" y="437" width="50.6" height="15.0" fill="rgb(245,150,45)" rx="2" ry="2" />
+<text  x="33.13" y="447.5" >&lt;buil..</text>
+</g>
+<g >
+<title>module.py:_wrapped_call_impl (81,390 microseconds, 10.97%)</title><rect x="1327.6" y="405" width="162.4" height="15.0" fill="rgb(238,140,36)" rx="2" ry="2" />
+<text  x="1330.60" y="415.5" >module.py:_wrapped_c..</text>
+</g>
+<g >
+<title>&lt;built-in&gt;:getattr (11,987 microseconds, 1.62%)</title><rect x="715.0" y="261" width="23.9" height="15.0" fill="rgb(235,150,33)" rx="2" ry="2" />
+<text  x="718.00" y="271.5" >&lt;..</text>
+</g>
+<g >
+<title>pl_module.py:model_forward (81,390 microseconds, 10.97%)</title><rect x="1327.6" y="437" width="162.4" height="15.0" fill="rgb(249,133,49)" rx="2" ry="2" />
+<text  x="1330.60" y="447.5" >pl_module.py:model_f..</text>
+</g>
+<g >
+<title>base.py:get_indexer (12,030 microseconds, 1.62%)</title><rect x="271.5" y="229" width="24.0" height="15.0" fill="rgb(245,98,44)" rx="2" ry="2" />
+<text  x="274.53" y="239.5" >b..</text>
+</g>
+<g >
+<title>fetch.py:fetch (47,986 microseconds, 6.47%)</title><rect x="1207.9" y="373" width="95.8" height="15.0" fill="rgb(242,178,41)" rx="2" ry="2" />
+<text  x="1210.91" y="383.5" >fetch.py:fe..</text>
+</g>
+<g >
+<title>map.py:_method_override_futures (47,997 microseconds, 6.47%)</title><rect x="762.9" y="293" width="95.7" height="15.0" fill="rgb(239,99,38)" rx="2" ry="2" />
+<text  x="765.88" y="303.5" >map.py:_met..</text>
+</g>
+<g >
+<title>segments.py:overlapping (12,022 microseconds, 1.62%)</title><rect x="1112.1" y="325" width="24.0" height="15.0" fill="rgb(243,157,42)" rx="2" ry="2" />
+<text  x="1115.12" y="335.5" >s..</text>
+</g>
+<g >
+<title>&lt;built-in&gt;:_VariableFunctionsClass.tensor (11,993 microseconds, 1.62%)</title><rect x="1207.9" y="277" width="23.9" height="15.0" fill="rgb(242,150,40)" rx="2" ry="2" />
+<text  x="1210.91" y="287.5" >&lt;..</text>
+</g>
+<g >
+<title>inspect.py:getattr_static (12,000 microseconds, 1.62%)</title><rect x="1303.7" y="229" width="23.9" height="15.0" fill="rgb(227,167,24)" rx="2" ry="2" />
+<text  x="1306.66" y="239.5" >i..</text>
+</g>
+<g >
+<title>base.py:run (48,000 microseconds, 6.47%)</title><rect x="247.6" y="421" width="95.8" height="15.0" fill="rgb(243,98,41)" rx="2" ry="2" />
+<text  x="250.60" y="431.5" >base.py:run</text>
+</g>
+<g >
+<title>pathlib.py:with_segments (11,999 microseconds, 1.62%)</title><rect x="80.7" y="293" width="23.9" height="15.0" fill="rgb(238,142,36)" rx="2" ry="2" />
+<text  x="83.66" y="303.5" >p..</text>
+</g>
+<g >
+<title>parser.py:parse_block_mapping_value (12,011 microseconds, 1.62%)</title><rect x="176.4" y="117" width="24.0" height="15.0" fill="rgb(245,149,44)" rx="2" ry="2" />
+<text  x="179.44" y="127.5" >p..</text>
+</g>
+<g >
+<title>&lt;built-in&gt;:isinstance (12,010 microseconds, 1.62%)</title><rect x="619.2" y="341" width="23.9" height="15.0" fill="rgb(251,150,51)" rx="2" ry="2" />
+<text  x="622.18" y="351.5" >&lt;..</text>
+</g>
+<g >
+<title>items.py:read (48,000 microseconds, 6.47%)</title><rect x="247.6" y="405" width="95.8" height="15.0" fill="rgb(241,143,40)" rx="2" ry="2" />
+<text  x="250.60" y="415.5" >items.py:read</text>
+</g>
+<g >
+<title>map.py:_method_override (47,997 microseconds, 6.47%)</title><rect x="762.9" y="309" width="95.7" height="15.0" fill="rgb(245,99,44)" rx="2" ry="2" />
+<text  x="765.88" y="319.5" >map.py:_met..</text>
+</g>
+<g >
+<title>catalog_entry.py:run (731,658 microseconds, 98.64%)</title><rect x="30.1" y="453" width="1459.9" height="15.0" fill="rgb(243,86,41)" rx="2" ry="2" />
+<text  x="33.13" y="463.5" >catalog_entry.py:run</text>
+</g>
+<g >
+<title>contiguous.py:__array__ (23,253 microseconds, 3.13%)</title><rect x="1065.7" y="277" width="46.4" height="15.0" fill="rgb(237,146,36)" rx="2" ry="2" />
+<text  x="1068.72" y="287.5" >cont..</text>
+</g>
+<g >
+<title>dependencies.py:is_into_series (12,000 microseconds, 1.62%)</title><rect x="1303.7" y="309" width="23.9" height="15.0" fill="rgb(237,207,36)" rx="2" ry="2" />
+<text  x="1306.66" y="319.5" >d..</text>
+</g>
+<g >
+<title>constructor.py:construct_document (11,663 microseconds, 1.57%)</title><rect x="200.4" y="341" width="23.3" height="15.0" fill="rgb(241,146,39)" rx="2" ry="2" />
+<text  x="203.40" y="351.5" >c..</text>
+</g>
+<g >
+<title>confdict.py:apply (11,996 microseconds, 1.62%)</title><rect x="1160.0" y="325" width="24.0" height="15.0" fill="rgb(240,146,39)" rx="2" ry="2" />
+<text  x="1163.05" y="335.5" >c..</text>
+</g>
+<g >
+<title>contextlib.py:inner (71,675 microseconds, 9.66%)</title><rect x="80.7" y="437" width="143.0" height="15.0" fill="rgb(244,146,43)" rx="2" ry="2" />
+<text  x="83.66" y="447.5" >contextlib.py:inner</text>
+</g>
+<g >
+<title>collate.py:default_collate (12,002 microseconds, 1.62%)</title><rect x="1136.1" y="325" width="23.9" height="15.0" fill="rgb(245,152,45)" rx="2" ry="2" />
+<text  x="1139.10" y="335.5" >c..</text>
+</g>
+<g >
+<title>pathlib.py:joinpath (11,999 microseconds, 1.62%)</title><rect x="80.7" y="309" width="23.9" height="15.0" fill="rgb(240,142,39)" rx="2" ry="2" />
+<text  x="83.66" y="319.5" >p..</text>
+</g>
+<g >
+<title>base.py:__iadd__ (11,985 microseconds, 1.62%)</title><rect x="927.6" y="325" width="23.9" height="15.0" fill="rgb(235,98,33)" rx="2" ry="2" />
+<text  x="930.63" y="335.5" >b..</text>
+</g>
+<g >
+<title>collate.py:collate_tensor_fn (12,002 microseconds, 1.62%)</title><rect x="1136.1" y="293" width="23.9" height="15.0" fill="rgb(244,152,42)" rx="2" ry="2" />
+<text  x="1139.10" y="303.5" >c..</text>
+</g>
+<g >
+<title>segments.py:from_dataframe (23,995 microseconds, 3.23%)</title><rect x="367.4" y="405" width="47.8" height="15.0" fill="rgb(241,157,40)" rx="2" ry="2" />
+<text  x="370.37" y="415.5" >segm..</text>
+</g>
+<g >
+<title>util.py:wrapped (11,993 microseconds, 1.62%)</title><rect x="1184.0" y="341" width="23.9" height="15.0" fill="rgb(250,114,49)" rx="2" ry="2" />
+<text  x="1186.99" y="351.5" >u..</text>
+</g>
+<g >
+<title>experiment_config.py:_drop_unreleased (36,006 microseconds, 4.85%)</title><rect x="80.7" y="405" width="71.8" height="15.0" fill="rgb(247,158,47)" rx="2" ry="2" />
+<text  x="83.66" y="415.5" >experime..</text>
+</g>
+<g >
+<title>base.py:extract (36,011 microseconds, 4.85%)</title><rect x="643.1" y="325" width="71.9" height="15.0" fill="rgb(243,98,42)" rx="2" ry="2" />
+<text  x="646.15" y="335.5" >base.py:..</text>
+</g>
+<g >
+<title>registry.py:_task_datasets (36,006 microseconds, 4.85%)</title><rect x="80.7" y="389" width="71.8" height="15.0" fill="rgb(236,165,34)" rx="2" ry="2" />
+<text  x="83.66" y="399.5" >registry..</text>
+</g>
+<g >
+<title>scanner.py:fetch_more_tokens (12,006 microseconds, 1.62%)</title><rect x="128.5" y="245" width="24.0" height="15.0" fill="rgb(242,186,41)" rx="2" ry="2" />
+<text  x="131.55" y="255.5" >s..</text>
+</g>
+<g >
+<title>_stride_tricks_impl.py:_broadcast_to (12,001 microseconds, 1.62%)</title><rect x="996.6" y="229" width="23.9" height="15.0" fill="rgb(238,139,37)" rx="2" ry="2" />
+<text  x="999.56" y="239.5" >_..</text>
+</g>
+<g >
+<title>module.py:_call_impl (81,390 microseconds, 10.97%)</title><rect x="1327.6" y="389" width="162.4" height="15.0" fill="rgb(238,140,36)" rx="2" ry="2" />
+<text  x="1330.60" y="399.5" >module.py:_call_impl</text>
+</g>
+<g >
+<title>dataloader.py:__getitem__ (47,986 microseconds, 6.47%)</title><rect x="1207.9" y="357" width="95.8" height="15.0" fill="rgb(237,158,36)" rx="2" ry="2" />
+<text  x="1210.91" y="367.5" >dataloader...</text>
+</g>
+<g >
+<title>composer.py:compose_mapping_node (12,011 microseconds, 1.62%)</title><rect x="176.4" y="229" width="24.0" height="15.0" fill="rgb(250,149,49)" rx="2" ry="2" />
+<text  x="179.44" y="239.5" >c..</text>
+</g>
+<g >
+<title>map.py:_find_missing (35,998 microseconds, 4.85%)</title><rect x="786.8" y="277" width="71.8" height="15.0" fill="rgb(243,99,42)" rx="2" ry="2" />
+<text  x="789.82" y="287.5" >map.py:_..</text>
+</g>
+<g >
+<title>dependencies.py:_is_native_series (12,000 microseconds, 1.62%)</title><rect x="1303.7" y="293" width="23.9" height="15.0" fill="rgb(237,207,36)" rx="2" ry="2" />
+<text  x="1306.66" y="303.5" >d..</text>
+</g>
+<g >
+<title>base.py:_fast_state (12,010 microseconds, 1.62%)</title><rect x="738.9" y="293" width="24.0" height="15.0" fill="rgb(245,98,45)" rx="2" ry="2" />
+<text  x="741.92" y="303.5" >b..</text>
+</g>
+<g >
+<title>base.py:_extract_segment (292,576 microseconds, 39.44%)</title><rect x="528.3" y="357" width="583.8" height="15.0" fill="rgb(241,98,39)" rx="2" ry="2" />
+<text  x="531.34" y="367.5" >base.py:_extract_segment</text>
+</g>
+<g >
+<title>utils.py:from_json (12,000 microseconds, 1.62%)</title><rect x="415.2" y="245" width="24.0" height="15.0" fill="rgb(249,114,48)" rx="2" ry="2" />
+<text  x="418.25" y="255.5" >u..</text>
+</g>
+<g >
+<title>experiment_config.py:task_configs (24,006 microseconds, 3.24%)</title><rect x="152.5" y="405" width="47.9" height="15.0" fill="rgb(235,158,33)" rx="2" ry="2" />
+<text  x="155.51" y="415.5" >expe..</text>
+</g>
+<g >
+<title>composer.py:compose_node (12,011 microseconds, 1.62%)</title><rect x="176.4" y="181" width="24.0" height="15.0" fill="rgb(250,149,49)" rx="2" ry="2" />
+<text  x="179.44" y="191.5" >c..</text>
+</g>
+<g >
+<title>utils.py:extract_events (23,995 microseconds, 3.23%)</title><rect x="367.4" y="389" width="47.8" height="15.0" fill="rgb(238,114,36)" rx="2" ry="2" />
+<text  x="370.37" y="399.5" >util..</text>
+</g>
+<g >
+<title>registry.py:_read_task_datasets (36,006 microseconds, 4.85%)</title><rect x="80.7" y="373" width="71.8" height="15.0" fill="rgb(236,165,34)" rx="2" ry="2" />
+<text  x="83.66" y="383.5" >registry..</text>
+</g>
+<g >
+<title>indexing.py:__setitem__ (12,030 microseconds, 1.62%)</title><rect x="271.5" y="341" width="24.0" height="15.0" fill="rgb(237,177,36)" rx="2" ry="2" />
+<text  x="274.53" y="351.5" >i..</text>
+</g>
+<g >
+<title>&lt;built-in&gt;:max (11,990 microseconds, 1.62%)</title><rect x="951.5" y="309" width="24.0" height="15.0" fill="rgb(244,150,43)" rx="2" ry="2" />
+<text  x="954.55" y="319.5" >&lt;..</text>
+</g>
+<g >
+<title>managers.py:iget (11,994 microseconds, 1.62%)</title><rect x="247.6" y="245" width="23.9" height="15.0" fill="rgb(237,106,35)" rx="2" ry="2" />
+<text  x="250.60" y="255.5" >m..</text>
+</g>
+<g >
+<title>constructor.py:construct_python_name (11,663 microseconds, 1.57%)</title><rect x="200.4" y="261" width="23.3" height="15.0" fill="rgb(241,146,40)" rx="2" ry="2" />
+<text  x="203.40" y="271.5" >c..</text>
+</g>
+<g >
+<title>scanner.py:fetch_more_tokens (12,011 microseconds, 1.62%)</title><rect x="176.4" y="85" width="24.0" height="15.0" fill="rgb(242,186,41)" rx="2" ry="2" />
+<text  x="179.44" y="95.5" >s..</text>
+</g>
+<g >
+<title>indexing.py:_convert_to_indexer (12,030 microseconds, 1.62%)</title><rect x="271.5" y="293" width="24.0" height="15.0" fill="rgb(245,177,44)" rx="2" ry="2" />
+<text  x="274.53" y="303.5" >i..</text>
+</g>
+<g >
+<title>conv.py:forward (81,390 microseconds, 10.97%)</title><rect x="1327.6" y="325" width="162.4" height="15.0" fill="rgb(249,146,49)" rx="2" ry="2" />
+<text  x="1330.60" y="335.5" >conv.py:forward</text>
+</g>
+<g >
+<title>composer.py:compose_mapping_node (12,011 microseconds, 1.62%)</title><rect x="176.4" y="165" width="24.0" height="15.0" fill="rgb(250,149,49)" rx="2" ry="2" />
+<text  x="179.44" y="175.5" >c..</text>
+</g>
+<g >
+<title>core.py:&lt;genexpr&gt; (11,992 microseconds, 1.62%)</title><rect x="810.8" y="229" width="23.9" height="15.0" fill="rgb(244,133,43)" rx="2" ry="2" />
+<text  x="813.79" y="239.5" >c..</text>
+</g>
+<g >
+<title>_param_validation.py:wrapper (12,000 microseconds, 1.62%)</title><rect x="1303.7" y="405" width="23.9" height="15.0" fill="rgb(243,176,41)" rx="2" ry="2" />
+<text  x="1306.66" y="415.5" >_..</text>
+</g>
+<g >
+<title>base.py:_get_timed_arrays (23,996 microseconds, 3.24%)</title><rect x="1207.9" y="309" width="47.9" height="15.0" fill="rgb(245,98,44)" rx="2" ry="2" />
+<text  x="1210.91" y="319.5" >base..</text>
+</g>
+<g >
+<title>:[self] (12,000 microseconds, 1.62%)</title><rect x="367.4" y="373" width="23.9" height="15.0" fill="rgb(246,128,45)" rx="2" ry="2" />
+<text  x="370.37" y="383.5" >:..</text>
+</g>
+<g >
+<title>scanner.py:fetch_more_tokens (12,001 microseconds, 1.62%)</title><rect x="104.6" y="181" width="23.9" height="15.0" fill="rgb(242,186,41)" rx="2" ry="2" />
+<text  x="107.60" y="191.5" >s..</text>
+</g>
+<g >
+<title>frame.py:_ixs (11,994 microseconds, 1.62%)</title><rect x="247.6" y="261" width="23.9" height="15.0" fill="rgb(229,190,26)" rx="2" ry="2" />
+<text  x="250.60" y="271.5" >f..</text>
+</g>
+<g >
+<title>&lt;built-in&gt;:getattr (10,571 microseconds, 1.43%)</title><rect x="975.5" y="229" width="21.1" height="15.0" fill="rgb(235,150,33)" rx="2" ry="2" />
+<text  x="978.47" y="239.5" ></text>
+</g>
+<g >
+<title>range.py:_get_indexer (12,030 microseconds, 1.62%)</title><rect x="271.5" y="213" width="24.0" height="15.0" fill="rgb(245,146,44)" rx="2" ry="2" />
+<text  x="274.53" y="223.5" >r..</text>
+</g>
+<g >
+<title>confdict.py:apply (11,995 microseconds, 1.62%)</title><rect x="152.5" y="277" width="23.9" height="15.0" fill="rgb(240,146,39)" rx="2" ry="2" />
+<text  x="155.51" y="287.5" >c..</text>
+</g>
+<g >
+<title>dataloader.py:_next_data (349,282 microseconds, 47.09%)</title><rect x="463.1" y="421" width="696.9" height="15.0" fill="rgb(235,158,33)" rx="2" ry="2" />
+<text  x="466.13" y="431.5" >dataloader.py:_next_data</text>
+</g>
+<g >
+<title>map.py:_find_missing (11,986 microseconds, 1.62%)</title><rect x="1255.8" y="229" width="23.9" height="15.0" fill="rgb(243,99,42)" rx="2" ry="2" />
+<text  x="1258.79" y="239.5" >m..</text>
+</g>
+<g >
+<title>:[self] (20,682 microseconds, 2.79%)</title><rect x="463.1" y="373" width="41.3" height="15.0" fill="rgb(246,128,45)" rx="2" ry="2" />
+<text  x="466.13" y="383.5" >:[s..</text>
+</g>
+<g >
+<title>range.py:_view (11,994 microseconds, 1.62%)</title><rect x="247.6" y="213" width="23.9" height="15.0" fill="rgb(230,146,28)" rx="2" ry="2" />
+<text  x="250.60" y="223.5" >r..</text>
+</g>
+<g >
+<title>etypes.py:model_post_init (11,995 microseconds, 1.62%)</title><rect x="391.3" y="325" width="23.9" height="15.0" fill="rgb(236,188,34)" rx="2" ry="2" />
+<text  x="394.31" y="335.5" >e..</text>
+</g>
+<g >
+<title>managers.py:apply (11,975 microseconds, 1.61%)</title><rect x="319.5" y="293" width="23.9" height="15.0" fill="rgb(240,106,39)" rx="2" ry="2" />
+<text  x="322.48" y="303.5" >m..</text>
+</g>
+<g >
+<title>registry.py:load_yaml_config (24,007 microseconds, 3.24%)</title><rect x="104.6" y="357" width="47.9" height="15.0" fill="rgb(239,165,37)" rx="2" ry="2" />
+<text  x="107.60" y="367.5" >regi..</text>
+</g>
+<g >
+<title>confdict.py:_apply (11,996 microseconds, 1.62%)</title><rect x="1160.0" y="309" width="24.0" height="15.0" fill="rgb(240,146,39)" rx="2" ry="2" />
+<text  x="1163.05" y="319.5" >c..</text>
+</g>
+<g >
+<title>confdict.py:update (11,995 microseconds, 1.62%)</title><rect x="152.5" y="357" width="23.9" height="15.0" fill="rgb(245,146,45)" rx="2" ry="2" />
+<text  x="155.51" y="367.5" >c..</text>
+</g>
+<g >
+<title>base.py:build_from_context (11,993 microseconds, 1.62%)</title><rect x="1184.0" y="405" width="23.9" height="15.0" fill="rgb(230,98,27)" rx="2" ry="2" />
+<text  x="1186.99" y="415.5" >b..</text>
+</g>
+<g >
+<title>helpers.py:_retrieve_type_on_deserialization (11,996 microseconds, 1.62%)</title><rect x="1160.0" y="389" width="24.0" height="15.0" fill="rgb(247,187,46)" rx="2" ry="2" />
+<text  x="1163.05" y="399.5" >h..</text>
+</g>
+<g >
+<title>quantize.py:shape (10,571 microseconds, 1.43%)</title><rect x="975.5" y="261" width="21.1" height="15.0" fill="rgb(250,167,49)" rx="2" ry="2" />
+<text  x="978.47" y="271.5" ></text>
+</g>
+<g >
+<title>_utils.py:is_compliant_series (12,000 microseconds, 1.62%)</title><rect x="1303.7" y="261" width="23.9" height="15.0" fill="rgb(237,128,36)" rx="2" ry="2" />
+<text  x="1306.66" y="271.5" >_..</text>
+</g>
+<g >
+<title>registry.py:_task_variant_paths (11,999 microseconds, 1.62%)</title><rect x="80.7" y="357" width="23.9" height="15.0" fill="rgb(235,165,33)" rx="2" ry="2" />
+<text  x="83.66" y="367.5" >r..</text>
+</g>
+<g >
+<title>dumpcontext.py:load (11,999 microseconds, 1.62%)</title><rect x="439.2" y="373" width="23.9" height="15.0" fill="rgb(243,191,41)" rx="2" ry="2" />
+<text  x="442.19" y="383.5" >d..</text>
+</g>
+<g >
+<title>plugins.py:is_native_series (12,000 microseconds, 1.62%)</title><rect x="1303.7" y="277" width="23.9" height="15.0" fill="rgb(237,139,36)" rx="2" ry="2" />
+<text  x="1306.66" y="287.5" >p..</text>
+</g>
+<g >
+<title>composer.py:compose_node (12,011 microseconds, 1.62%)</title><rect x="176.4" y="149" width="24.0" height="15.0" fill="rgb(250,149,49)" rx="2" ry="2" />
+<text  x="179.44" y="159.5" >c..</text>
+</g>
+<g >
+<title>helpers.py:_retrieve_type_on_deserialization (11,996 microseconds, 1.62%)</title><rect x="1160.0" y="437" width="24.0" height="15.0" fill="rgb(247,187,46)" rx="2" ry="2" />
+<text  x="1163.05" y="447.5" >h..</text>
+</g>
+<g >
+<title>confdict.py:update (11,996 microseconds, 1.62%)</title><rect x="1160.0" y="341" width="24.0" height="15.0" fill="rgb(245,146,45)" rx="2" ry="2" />
+<text  x="1163.05" y="351.5" >c..</text>
+</g>
+<g >
+<title>registry.py:load_default_config (11,663 microseconds, 1.57%)</title><rect x="200.4" y="405" width="23.3" height="15.0" fill="rgb(239,165,37)" rx="2" ry="2" />
+<text  x="203.40" y="415.5" >r..</text>
+</g>
+<g >
+<title>scanner.py:check_token (12,001 microseconds, 1.62%)</title><rect x="104.6" y="197" width="23.9" height="15.0" fill="rgb(245,186,44)" rx="2" ry="2" />
+<text  x="107.60" y="207.5" >s..</text>
+</g>
+<g >
+<title>base.py:extract (47,986 microseconds, 6.47%)</title><rect x="1207.9" y="341" width="95.8" height="15.0" fill="rgb(243,98,42)" rx="2" ry="2" />
+<text  x="1210.91" y="351.5" >base.py:ext..</text>
+</g>
+<g >
+<title>class_weight.py:compute_class_weight (12,000 microseconds, 1.62%)</title><rect x="1303.7" y="389" width="23.9" height="15.0" fill="rgb(234,109,32)" rx="2" ry="2" />
+<text  x="1306.66" y="399.5" >c..</text>
+</g>
+<g >
+<title>base.py:view (11,994 microseconds, 1.62%)</title><rect x="247.6" y="229" width="23.9" height="15.0" fill="rgb(230,98,28)" rx="2" ry="2" />
+<text  x="250.60" y="239.5" >b..</text>
+</g>
+<g >
+<title>confdict.py:__init__ (11,996 microseconds, 1.62%)</title><rect x="1160.0" y="357" width="24.0" height="15.0" fill="rgb(233,146,30)" rx="2" ry="2" />
+<text  x="1163.05" y="367.5" >c..</text>
+</g>
+<g >
+<title>confdict.py:_set_item (11,995 microseconds, 1.62%)</title><rect x="152.5" y="261" width="23.9" height="15.0" fill="rgb(231,146,29)" rx="2" ry="2" />
+<text  x="155.51" y="271.5" >c..</text>
+</g>
+<g >
+<title>utils.py:compute_class_weights_from_dataset (12,000 microseconds, 1.62%)</title><rect x="1303.7" y="421" width="23.9" height="15.0" fill="rgb(237,114,35)" rx="2" ry="2" />
+<text  x="1306.66" y="431.5" >u..</text>
+</g>
+<g >
+<title>base.py:build (11,993 microseconds, 1.62%)</title><rect x="1184.0" y="373" width="23.9" height="15.0" fill="rgb(238,98,37)" rx="2" ry="2" />
+<text  x="1186.99" y="383.5" >b..</text>
+</g>
+<g >
+<title>map.py:_method_override (11,986 microseconds, 1.62%)</title><rect x="1255.8" y="261" width="23.9" height="15.0" fill="rgb(245,99,44)" rx="2" ry="2" />
+<text  x="1258.79" y="271.5" >m..</text>
+</g>
+<g >
+<title>module.py:_wrapped_call_impl (81,390 microseconds, 10.97%)</title><rect x="1327.6" y="357" width="162.4" height="15.0" fill="rgb(238,140,36)" rx="2" ry="2" />
+<text  x="1330.60" y="367.5" >module.py:_wrapped_c..</text>
+</g>
+<g >
+<title>confdict.py:copy (11,995 microseconds, 1.62%)</title><rect x="152.5" y="389" width="23.9" height="15.0" fill="rgb(248,146,48)" rx="2" ry="2" />
+<text  x="155.51" y="399.5" >c..</text>
+</g>
+<g >
+<title>confdict.py:apply (11,996 microseconds, 1.62%)</title><rect x="1160.0" y="277" width="24.0" height="15.0" fill="rgb(240,146,39)" rx="2" ry="2" />
+<text  x="1163.05" y="287.5" >c..</text>
+</g>
+<g >
+<title>base.py:extract (12,000 microseconds, 1.62%)</title><rect x="415.2" y="405" width="24.0" height="15.0" fill="rgb(243,98,42)" rx="2" ry="2" />
+<text  x="418.25" y="415.5" >b..</text>
+</g>
+<g >
+<title>etypes.py:model_post_init (12,000 microseconds, 1.62%)</title><rect x="415.2" y="325" width="24.0" height="15.0" fill="rgb(236,188,34)" rx="2" ry="2" />
+<text  x="418.25" y="335.5" >e..</text>
+</g>
+<g >
+<title>inspect.py:_shadowed_dict (12,000 microseconds, 1.62%)</title><rect x="1303.7" y="213" width="23.9" height="15.0" fill="rgb(238,167,36)" rx="2" ry="2" />
+<text  x="1306.66" y="223.5" >i..</text>
+</g>
+<g >
+<title>range.py:_simple_new (11,994 microseconds, 1.62%)</title><rect x="247.6" y="197" width="23.9" height="15.0" fill="rgb(235,146,33)" rx="2" ry="2" />
+<text  x="250.60" y="207.5" >r..</text>
+</g>
+<g >
+<title>&lt;built-in&gt;:dict.items (11,986 microseconds, 1.62%)</title><rect x="1255.8" y="213" width="23.9" height="15.0" fill="rgb(231,150,29)" rx="2" ry="2" />
+<text  x="1258.79" y="223.5" >&lt;..</text>
+</g>
+<g >
+<title>channels.py:collate (12,002 microseconds, 1.62%)</title><rect x="1136.1" y="373" width="23.9" height="15.0" fill="rgb(245,129,45)" rx="2" ry="2" />
+<text  x="1139.10" y="383.5" >c..</text>
+</g>
+<g >
+<title>composer.py:compose_node (12,011 microseconds, 1.62%)</title><rect x="176.4" y="213" width="24.0" height="15.0" fill="rgb(250,149,49)" rx="2" ry="2" />
+<text  x="179.44" y="223.5" >c..</text>
+</g>
+<g >
+<title>__init__.py:load (11,663 microseconds, 1.57%)</title><rect x="200.4" y="373" width="23.3" height="15.0" fill="rgb(243,125,41)" rx="2" ry="2" />
+<text  x="203.40" y="383.5" >_..</text>
+</g>
+<g >
+<title>neuro.py:prepare (23,999 microseconds, 3.24%)</title><rect x="415.2" y="421" width="47.9" height="15.0" fill="rgb(248,191,47)" rx="2" ry="2" />
+<text  x="418.25" y="431.5" >neur..</text>
+</g>
+<g >
+<title>_model_construction.py:wrapped_model_post_init (12,000 microseconds, 1.62%)</title><rect x="415.2" y="309" width="24.0" height="15.0" fill="rgb(236,129,34)" rx="2" ry="2" />
+<text  x="418.25" y="319.5" >_..</text>
+</g>
+<g >
+<title>utils.py:standardize_events (23,976 microseconds, 3.23%)</title><rect x="295.5" y="357" width="47.9" height="15.0" fill="rgb(238,114,36)" rx="2" ry="2" />
+<text  x="298.54" y="367.5" >util..</text>
+</g>
+<g >
+<title>scanner.py:scan_to_next_token (12,001 microseconds, 1.62%)</title><rect x="104.6" y="165" width="23.9" height="15.0" fill="rgb(245,186,44)" rx="2" ry="2" />
+<text  x="107.60" y="175.5" >s..</text>
+</g>
+<g >
+<title>constructor.py:get_single_data (12,011 microseconds, 1.62%)</title><rect x="176.4" y="325" width="24.0" height="15.0" fill="rgb(235,146,33)" rx="2" ry="2" />
+<text  x="179.44" y="335.5" >c..</text>
+</g>
+<g >
+<title>contextlib.py:__enter__ (24,002 microseconds, 3.24%)</title><rect x="786.8" y="261" width="47.9" height="15.0" fill="rgb(234,146,32)" rx="2" ry="2" />
+<text  x="789.82" y="271.5" >cont..</text>
+</g>
+<g >
+<title>utils.py:extract_events (12,000 microseconds, 1.62%)</title><rect x="415.2" y="389" width="24.0" height="15.0" fill="rgb(238,114,36)" rx="2" ry="2" />
+<text  x="418.25" y="399.5" >u..</text>
+</g>
+<g >
+<title>parser.py:parse_implicit_document_start (12,006 microseconds, 1.62%)</title><rect x="128.5" y="277" width="24.0" height="15.0" fill="rgb(239,149,37)" rx="2" ry="2" />
+<text  x="131.55" y="287.5" >p..</text>
+</g>
+<g >
+<title>dataloader.py:_remove_incomplete_segments (12,026 microseconds, 1.62%)</title><rect x="343.4" y="405" width="24.0" height="15.0" fill="rgb(238,158,36)" rx="2" ry="2" />
+<text  x="346.38" y="415.5" >d..</text>
+</g>
+<g >
+<title>scanner.py:check_token (12,011 microseconds, 1.62%)</title><rect x="176.4" y="101" width="24.0" height="15.0" fill="rgb(245,186,44)" rx="2" ry="2" />
+<text  x="179.44" y="111.5" >s..</text>
+</g>
+<g >
+<title>map.py:&lt;genexpr&gt; (11,999 microseconds, 1.62%)</title><rect x="439.2" y="405" width="23.9" height="15.0" fill="rgb(244,99,43)" rx="2" ry="2" />
+<text  x="442.19" y="415.5" >m..</text>
+</g>
+<g >
+<title>base.py:_extract_segment (47,986 microseconds, 6.47%)</title><rect x="1207.9" y="325" width="95.8" height="15.0" fill="rgb(241,98,39)" rx="2" ry="2" />
+<text  x="1210.91" y="335.5" >base.py:_ex..</text>
+</g>
+<g >
+<title>_stride_tricks_impl.py:broadcast_to (12,001 microseconds, 1.62%)</title><rect x="996.6" y="245" width="23.9" height="15.0" fill="rgb(238,139,37)" rx="2" ry="2" />
+<text  x="999.56" y="255.5" >_..</text>
+</g>
+<g >
+<title>base.py:wrapper (11,993 microseconds, 1.62%)</title><rect x="1184.0" y="389" width="23.9" height="15.0" fill="rgb(243,98,41)" rx="2" ry="2" />
+<text  x="1186.99" y="399.5" >b..</text>
+</g>
+<g >
+<title>dataloader.py:apply (36,021 microseconds, 4.86%)</title><rect x="343.4" y="421" width="71.8" height="15.0" fill="rgb(240,158,39)" rx="2" ry="2" />
+<text  x="346.38" y="431.5" >dataload..</text>
+</g>
+<g >
+<title>quantize.py:__array__ (12,004 microseconds, 1.62%)</title><rect x="1279.7" y="261" width="24.0" height="15.0" fill="rgb(237,167,36)" rx="2" ry="2" />
+<text  x="1282.71" y="271.5" >q..</text>
+</g>
+<g >
+<title>map.py:_method_override_futures (11,986 microseconds, 1.62%)</title><rect x="1255.8" y="245" width="23.9" height="15.0" fill="rgb(239,99,38)" rx="2" ry="2" />
+<text  x="1258.79" y="255.5" >m..</text>
+</g>
+<g >
+<title>batch_transforms.py:stack (12,002 microseconds, 1.62%)</title><rect x="1136.1" y="341" width="23.9" height="15.0" fill="rgb(242,94,40)" rx="2" ry="2" />
+<text  x="1139.10" y="351.5" >b..</text>
+</g>
+<g >
+<title>study.py:_validated_run (36,006 microseconds, 4.85%)</title><rect x="271.5" y="373" width="71.9" height="15.0" fill="rgb(243,130,41)" rx="2" ry="2" />
+<text  x="274.53" y="383.5" >study.py..</text>
+</g>
+<g >
+<title>&lt;built-in&gt;:str.rpartition (12,000 microseconds, 1.62%)</title><rect x="667.1" y="309" width="23.9" height="15.0" fill="rgb(247,150,46)" rx="2" ry="2" />
+<text  x="670.07" y="319.5" >&lt;..</text>
+</g>
+<g >
+<title>dataloader.py:__getitem__ (337,280 microseconds, 45.47%)</title><rect x="463.1" y="389" width="673.0" height="15.0" fill="rgb(237,158,36)" rx="2" ry="2" />
+<text  x="466.13" y="399.5" >dataloader.py:__getitem__</text>
+</g>
+<g >
+<title>utils.py:__load_from_info__ (11,994 microseconds, 1.62%)</title><rect x="247.6" y="325" width="23.9" height="15.0" fill="rgb(236,114,34)" rx="2" ry="2" />
+<text  x="250.60" y="335.5" >u..</text>
+</g>
+<g >
+<title>transforms.py:_run (12,030 microseconds, 1.62%)</title><rect x="271.5" y="357" width="24.0" height="15.0" fill="rgb(243,158,41)" rx="2" ry="2" />
+<text  x="274.53" y="367.5" >t..</text>
+</g>
+<g >
+<title>indexing.py:_get_setitem_indexer (12,030 microseconds, 1.62%)</title><rect x="271.5" y="325" width="24.0" height="15.0" fill="rgb(245,177,44)" rx="2" ry="2" />
+<text  x="274.53" y="335.5" >i..</text>
+</g>
+<g >
+<title>managers.py:astype (11,975 microseconds, 1.61%)</title><rect x="319.5" y="309" width="23.9" height="15.0" fill="rgb(250,106,49)" rx="2" ry="2" />
+<text  x="322.48" y="319.5" >m..</text>
+</g>
+<g >
+<title>composer.py:get_single_node (12,011 microseconds, 1.62%)</title><rect x="176.4" y="309" width="24.0" height="15.0" fill="rgb(250,149,49)" rx="2" ry="2" />
+<text  x="179.44" y="319.5" >c..</text>
+</g>
+<g >
+<title>_label.py:transform (12,000 microseconds, 1.62%)</title><rect x="1303.7" y="373" width="23.9" height="15.0" fill="rgb(232,141,30)" rx="2" ry="2" />
+<text  x="1306.66" y="383.5" >_..</text>
+</g>
+<g >
+<title>composer.py:compose_node (12,001 microseconds, 1.62%)</title><rect x="104.6" y="277" width="23.9" height="15.0" fill="rgb(250,149,49)" rx="2" ry="2" />
+<text  x="107.60" y="287.5" >c..</text>
+</g>
+<g >
+<title>__init__.py:load (24,007 microseconds, 3.24%)</title><rect x="104.6" y="341" width="47.9" height="15.0" fill="rgb(243,125,41)" rx="2" ry="2" />
+<text  x="107.60" y="351.5" >__in..</text>
+</g>
+<g >
+<title>&lt;built-in&gt;:isinstance (12,020 microseconds, 1.62%)</title><rect x="691.0" y="293" width="24.0" height="15.0" fill="rgb(251,150,51)" rx="2" ry="2" />
+<text  x="694.02" y="303.5" >&lt;..</text>
+</g>
+<g >
+<title>items.py:&lt;genexpr&gt; (11,994 microseconds, 1.62%)</title><rect x="247.6" y="373" width="23.9" height="15.0" fill="rgb(244,143,43)" rx="2" ry="2" />
+<text  x="250.60" y="383.5" >i..</text>
+</g>
+<g >
+<title>neuro.py:_recording_window (68,484 microseconds, 9.23%)</title><rect x="975.5" y="309" width="136.6" height="15.0" fill="rgb(235,191,33)" rx="2" ry="2" />
+<text  x="978.47" y="319.5" >neuro.py:_recordi..</text>
+</g>
+<g >
+<title>blocks.py:astype (11,975 microseconds, 1.61%)</title><rect x="319.5" y="277" width="23.9" height="15.0" fill="rgb(250,110,49)" rx="2" ry="2" />
+<text  x="322.48" y="287.5" >b..</text>
+</g>
+<g >
+<title>base.py:_overlap_slice (11,985 microseconds, 1.62%)</title><rect x="927.6" y="309" width="23.9" height="15.0" fill="rgb(246,98,46)" rx="2" ry="2" />
+<text  x="930.63" y="319.5" >b..</text>
+</g>
+<g >
+<title>base.py:_get_indexer_strict (12,030 microseconds, 1.62%)</title><rect x="271.5" y="261" width="24.0" height="15.0" fill="rgb(238,98,36)" rx="2" ry="2" />
+<text  x="274.53" y="271.5" >b..</text>
+</g>
+<g >
+<title>parser.py:check_event (12,011 microseconds, 1.62%)</title><rect x="176.4" y="133" width="24.0" height="15.0" fill="rgb(241,149,39)" rx="2" ry="2" />
+<text  x="179.44" y="143.5" >p..</text>
+</g>
+<g >
+<title>neuro.py:_get_timed_array (23,990 microseconds, 3.23%)</title><rect x="1255.8" y="293" width="47.9" height="15.0" fill="rgb(239,191,37)" rx="2" ry="2" />
+<text  x="1258.79" y="303.5" >neur..</text>
+</g>
+<g >
+<title>base.py:get_static (23,996 microseconds, 3.24%)</title><rect x="1207.9" y="293" width="47.9" height="15.0" fill="rgb(227,98,24)" rx="2" ry="2" />
+<text  x="1210.91" y="303.5" >base..</text>
+</g>
+<g >
+<title>constructor.py:construct_mapping (11,663 microseconds, 1.57%)</title><rect x="200.4" y="309" width="23.3" height="15.0" fill="rgb(243,146,42)" rx="2" ry="2" />
+<text  x="203.40" y="319.5" >c..</text>
+</g>
+<g >
+<title>confdict.py:_set_item (11,995 microseconds, 1.62%)</title><rect x="152.5" y="293" width="23.9" height="15.0" fill="rgb(231,146,29)" rx="2" ry="2" />
+<text  x="155.51" y="303.5" >c..</text>
+</g>
+<g >
+<title>dataloader.py:collate_fn (12,002 microseconds, 1.62%)</title><rect x="1136.1" y="389" width="23.9" height="15.0" fill="rgb(244,158,42)" rx="2" ry="2" />
+<text  x="1139.10" y="399.5" >d..</text>
+</g>
+<g >
+<title>&lt;built-in&gt;:dict.keys (9,853 microseconds, 1.33%)</title><rect x="599.5" y="341" width="19.7" height="15.0" fill="rgb(242,150,41)" rx="2" ry="2" />
+<text  x="602.52" y="351.5" ></text>
+</g>
+<g >
+<title>composer.py:compose_mapping_node (12,011 microseconds, 1.62%)</title><rect x="176.4" y="261" width="24.0" height="15.0" fill="rgb(250,149,49)" rx="2" ry="2" />
+<text  x="179.44" y="271.5" >c..</text>
+</g>
+<g >
+<title>functools.py:__get__ (12,022 microseconds, 1.62%)</title><rect x="1112.1" y="373" width="24.0" height="15.0" fill="rgb(233,172,30)" rx="2" ry="2" />
+<text  x="1115.12" y="383.5" >f..</text>
+</g>
+<g >
+<title>base.py:collate (12,002 microseconds, 1.62%)</title><rect x="1136.1" y="357" width="23.9" height="15.0" fill="rgb(245,98,45)" rx="2" ry="2" />
+<text  x="1139.10" y="367.5" >b..</text>
+</g>
+<g >
+<title>validation.py:_nw_into_df_or_series (12,000 microseconds, 1.62%)</title><rect x="1303.7" y="325" width="23.9" height="15.0" fill="rgb(237,120,36)" rx="2" ry="2" />
+<text  x="1306.66" y="335.5" >v..</text>
+</g>
+<g >
+<title>all (741,749 microseconds, 100%)</title><rect x="10.0" y="501" width="1480.0" height="15.0" fill="rgb(255,230,55)" rx="2" ry="2" />
+<text  x="13.00" y="511.5" ></text>
+</g>
+<g >
+<title>base.py:__init__ (11,990 microseconds, 1.62%)</title><rect x="951.5" y="325" width="24.0" height="15.0" fill="rgb(233,98,30)" rx="2" ry="2" />
+<text  x="954.55" y="335.5" >b..</text>
+</g>
+<g >
+<title>base.py:_get_timed_arrays (71,994 microseconds, 9.71%)</title><rect x="715.0" y="341" width="143.6" height="15.0" fill="rgb(245,98,44)" rx="2" ry="2" />
+<text  x="718.00" y="351.5" >base.py:_get_timed..</text>
+</g>
+<g >
+<title>scanner.py:scan_plain_spaces (12,011 microseconds, 1.62%)</title><rect x="176.4" y="37" width="24.0" height="15.0" fill="rgb(242,186,40)" rx="2" ry="2" />
+<text  x="179.44" y="47.5" >s..</text>
+</g>
+<g >
+<title>scanner.py:scan_plain (12,011 microseconds, 1.62%)</title><rect x="176.4" y="53" width="24.0" height="15.0" fill="rgb(247,186,46)" rx="2" ry="2" />
+<text  x="179.44" y="63.5" >s..</text>
+</g>
+<g >
+<title>frame.py:_get_item (11,994 microseconds, 1.62%)</title><rect x="247.6" y="277" width="23.9" height="15.0" fill="rgb(231,190,29)" rx="2" ry="2" />
+<text  x="250.60" y="287.5" >f..</text>
+</g>
+<g >
+<title>scanner.py:check_token (12,006 microseconds, 1.62%)</title><rect x="128.5" y="261" width="24.0" height="15.0" fill="rgb(245,186,44)" rx="2" ry="2" />
+<text  x="131.55" y="271.5" >s..</text>
+</g>
+<g >
+<title>utils.py:standardize_events (11,994 microseconds, 1.62%)</title><rect x="247.6" y="309" width="23.9" height="15.0" fill="rgb(238,114,36)" rx="2" ry="2" />
+<text  x="250.60" y="319.5" >u..</text>
+</g>
+<g >
+<title>base.py:_overlap_slice (10,571 microseconds, 1.43%)</title><rect x="975.5" y="277" width="21.1" height="15.0" fill="rgb(246,98,46)" rx="2" ry="2" />
+<text  x="978.47" y="287.5" ></text>
+</g>
+<g >
+<title>reader.py:forward (12,006 microseconds, 1.62%)</title><rect x="128.5" y="213" width="24.0" height="15.0" fill="rgb(249,184,49)" rx="2" ry="2" />
+<text  x="131.55" y="223.5" >r..</text>
+</g>
+<g >
+<title>fetch.py:fetch (349,282 microseconds, 47.09%)</title><rect x="463.1" y="405" width="696.9" height="15.0" fill="rgb(242,178,41)" rx="2" ry="2" />
+<text  x="466.13" y="415.5" >fetch.py:fetch</text>
+</g>
+<g >
+<title>confdict.py:_set_item (11,995 microseconds, 1.62%)</title><rect x="152.5" y="325" width="23.9" height="15.0" fill="rgb(231,146,29)" rx="2" ry="2" />
+<text  x="155.51" y="335.5" >c..</text>
+</g>
+<g >
+<title>registry.py:load_yaml_config (12,011 microseconds, 1.62%)</title><rect x="176.4" y="357" width="24.0" height="15.0" fill="rgb(239,165,37)" rx="2" ry="2" />
+<text  x="179.44" y="367.5" >r..</text>
+</g>
+<g >
+<title>pathlib.py:__truediv__ (11,999 microseconds, 1.62%)</title><rect x="80.7" y="325" width="23.9" height="15.0" fill="rgb(231,142,29)" rx="2" ry="2" />
+<text  x="83.66" y="335.5" >p..</text>
+</g>
+<g >
+<title>experiment_config.py:_merge_dataset_config (12,011 microseconds, 1.62%)</title><rect x="176.4" y="373" width="24.0" height="15.0" fill="rgb(239,158,37)" rx="2" ry="2" />
+<text  x="179.44" y="383.5" >e..</text>
+</g>
+<g >
+<title>_model_construction.py:wrapped_model_post_init (12,000 microseconds, 1.62%)</title><rect x="415.2" y="293" width="24.0" height="15.0" fill="rgb(236,129,34)" rx="2" ry="2" />
+<text  x="418.25" y="303.5" >_..</text>
+</g>
+<g >
+<title>model_factory.py:build_brain_model (59,979 microseconds, 8.09%)</title><rect x="1184.0" y="421" width="119.7" height="15.0" fill="rgb(236,140,34)" rx="2" ry="2" />
+<text  x="1186.99" y="431.5" >model_factory...</text>
+</g>
+<g >
+<title>quantize.py:__getitem__ (12,001 microseconds, 1.62%)</title><rect x="996.6" y="277" width="23.9" height="15.0" fill="rgb(237,167,36)" rx="2" ry="2" />
+<text  x="999.56" y="287.5" >q..</text>
+</g>
+<g >
+<title>:[self] (11,992 microseconds, 1.62%)</title><rect x="223.7" y="421" width="23.9" height="15.0" fill="rgb(246,128,45)" rx="2" ry="2" />
+<text  x="226.67" y="431.5" >:..</text>
+</g>
+<g >
+<title>dataloader.py:__next__ (349,282 microseconds, 47.09%)</title><rect x="463.1" y="437" width="696.9" height="15.0" fill="rgb(233,158,30)" rx="2" ry="2" />
+<text  x="466.13" y="447.5" >dataloader.py:__next__</text>
+</g>
+<g >
+<title>parser.py:parse_block_mapping_value (12,001 microseconds, 1.62%)</title><rect x="104.6" y="213" width="23.9" height="15.0" fill="rgb(245,149,44)" rx="2" ry="2" />
+<text  x="107.60" y="223.5" >p..</text>
+</g>
+<g >
+<title>confdict.py:__init__ (11,995 microseconds, 1.62%)</title><rect x="152.5" y="373" width="23.9" height="15.0" fill="rgb(233,146,30)" rx="2" ry="2" />
+<text  x="155.51" y="383.5" >c..</text>
+</g>
+<g >
+<title>confdict.py:apply (11,995 microseconds, 1.62%)</title><rect x="152.5" y="309" width="23.9" height="15.0" fill="rgb(240,146,39)" rx="2" ry="2" />
+<text  x="155.51" y="319.5" >c..</text>
+</g>
+<g >
+<title>:[self] (12,000 microseconds, 1.62%)</title><rect x="504.4" y="357" width="23.9" height="15.0" fill="rgb(246,128,45)" rx="2" ry="2" />
+<text  x="507.40" y="367.5" >:..</text>
+</g>
+<g >
+<title>conv.py:_conv_forward (81,390 microseconds, 10.97%)</title><rect x="1327.6" y="309" width="162.4" height="15.0" fill="rgb(249,146,49)" rx="2" ry="2" />
+<text  x="1330.60" y="319.5" >conv.py:_conv_forward</text>
+</g>
+<g >
+<title>module.py:_call_impl (81,390 microseconds, 10.97%)</title><rect x="1327.6" y="341" width="162.4" height="15.0" fill="rgb(238,140,36)" rx="2" ry="2" />
+<text  x="1330.60" y="351.5" >module.py:_call_impl</text>
+</g>
+<g >
+<title>helpers.py:__init__ (11,996 microseconds, 1.62%)</title><rect x="1160.0" y="421" width="24.0" height="15.0" fill="rgb(233,187,30)" rx="2" ry="2" />
+<text  x="1163.05" y="431.5" >h..</text>
+</g>
+<g >
+<title>astype.py:astype_array_safe (11,975 microseconds, 1.61%)</title><rect x="319.5" y="261" width="23.9" height="15.0" fill="rgb(249,122,48)" rx="2" ry="2" />
+<text  x="322.48" y="271.5" >a..</text>
+</g>
+<g >
+<title>segments.py:overlapping (12,022 microseconds, 1.62%)</title><rect x="1112.1" y="341" width="24.0" height="15.0" fill="rgb(243,157,42)" rx="2" ry="2" />
+<text  x="1115.12" y="351.5" >s..</text>
+</g>
+<g >
+<title>dataloader.py:_next_data (47,986 microseconds, 6.47%)</title><rect x="1207.9" y="389" width="95.8" height="15.0" fill="rgb(235,158,33)" rx="2" ry="2" />
+<text  x="1210.91" y="399.5" >dataloader...</text>
+</g>
+<g >
+<title>constructor.py:get_single_data (11,663 microseconds, 1.57%)</title><rect x="200.4" y="357" width="23.3" height="15.0" fill="rgb(235,146,33)" rx="2" ry="2" />
+<text  x="203.40" y="367.5" >c..</text>
+</g>
+<g >
+<title>_model_construction.py:wrapped_model_post_init (11,995 microseconds, 1.62%)</title><rect x="391.3" y="357" width="23.9" height="15.0" fill="rgb(236,129,34)" rx="2" ry="2" />
+<text  x="394.31" y="367.5" >_..</text>
+</g>
+<g >
+<title>_model_construction.py:wrapped_model_post_init (12,000 microseconds, 1.62%)</title><rect x="415.2" y="341" width="24.0" height="15.0" fill="rgb(236,129,34)" rx="2" ry="2" />
+<text  x="418.25" y="351.5" >_..</text>
+</g>
+<g >
+<title>&lt;built-in&gt;:FileIO.readinto (11,260 microseconds, 1.52%)</title><rect x="1089.6" y="245" width="22.5" height="15.0" fill="rgb(245,150,44)" rx="2" ry="2" />
+<text  x="1092.65" y="255.5" >&lt;..</text>
+</g>
+<g >
+<title>utils.py:extract_events (12,020 microseconds, 1.62%)</title><rect x="691.0" y="309" width="24.0" height="15.0" fill="rgb(238,114,36)" rx="2" ry="2" />
+<text  x="694.02" y="319.5" >u..</text>
+</g>
+<g >
+<title>inspect.py:bind (11,993 microseconds, 1.62%)</title><rect x="1184.0" y="325" width="23.9" height="15.0" fill="rgb(248,167,48)" rx="2" ry="2" />
+<text  x="1186.99" y="335.5" >i..</text>
+</g>
+<g >
+<title>__init__.py:load (12,011 microseconds, 1.62%)</title><rect x="176.4" y="341" width="24.0" height="15.0" fill="rgb(243,125,41)" rx="2" ry="2" />
+<text  x="179.44" y="351.5" >_..</text>
+</g>
+<g >
+<title>eegnet.py:forward (81,390 microseconds, 10.97%)</title><rect x="1327.6" y="373" width="162.4" height="15.0" fill="rgb(249,189,49)" rx="2" ry="2" />
+<text  x="1330.60" y="383.5" >eegnet.py:forward</text>
+</g>
+<g >
+<title>channels.py:get_static (60,007 microseconds, 8.09%)</title><rect x="738.9" y="325" width="119.7" height="15.0" fill="rgb(227,129,24)" rx="2" ry="2" />
+<text  x="741.92" y="335.5" >channels.py:ge..</text>
+</g>
+<g >
+<title>constructor.py:construct_yaml_map (11,663 microseconds, 1.57%)</title><rect x="200.4" y="325" width="23.3" height="15.0" fill="rgb(240,146,39)" rx="2" ry="2" />
+<text  x="203.40" y="335.5" >c..</text>
+</g>
+<g >
+<title>validation.py:column_or_1d (12,000 microseconds, 1.62%)</title><rect x="1303.7" y="357" width="23.9" height="15.0" fill="rgb(241,120,40)" rx="2" ry="2" />
+<text  x="1306.66" y="367.5" >v..</text>
+</g>
+<g >
+<title>:[self] (23,971 microseconds, 3.23%)</title><rect x="551.7" y="341" width="47.8" height="15.0" fill="rgb(246,128,45)" rx="2" ry="2" />
+<text  x="554.70" y="351.5" >:[se..</text>
+</g>
+<g >
+<title>indexing.py:_get_listlike_indexer (12,030 microseconds, 1.62%)</title><rect x="271.5" y="277" width="24.0" height="15.0" fill="rgb(245,177,44)" rx="2" ry="2" />
+<text  x="274.53" y="287.5" >i..</text>
+</g>
+<g >
+<title>base.py:from_dict (11,995 microseconds, 1.62%)</title><rect x="391.3" y="373" width="23.9" height="15.0" fill="rgb(238,98,36)" rx="2" ry="2" />
+<text  x="394.31" y="383.5" >b..</text>
+</g>
+<g >
+<title>catalog_entry.py:main (731,658 microseconds, 98.64%)</title><rect x="30.1" y="469" width="1459.9" height="15.0" fill="rgb(247,86,46)" rx="2" ry="2" />
+<text  x="33.13" y="479.5" >catalog_entry.py:main</text>
+</g>
+<g >
+<title>experiment_config.py:prepare_task_configs (12,011 microseconds, 1.62%)</title><rect x="176.4" y="389" width="24.0" height="15.0" fill="rgb(235,158,33)" rx="2" ry="2" />
+<text  x="179.44" y="399.5" >e..</text>
+</g>
+<g >
+<title>[unattributed wall time] (10,091 microseconds, 1.36%)</title><rect x="10.0" y="485" width="20.1" height="15.0" fill="rgb(246,180,46)" rx="2" ry="2" />
+<text  x="13.00" y="495.5" ></text>
+</g>
+<g >
+<title>&lt;built-in&gt;:_VariableFunctionsClass.stack (12,002 microseconds, 1.62%)</title><rect x="1136.1" y="277" width="23.9" height="15.0" fill="rgb(242,150,40)" rx="2" ry="2" />
+<text  x="1139.10" y="287.5" >&lt;..</text>
+</g>
+<g >
+<title>collate.py:collate (12,002 microseconds, 1.62%)</title><rect x="1136.1" y="309" width="23.9" height="15.0" fill="rgb(245,152,45)" rx="2" ry="2" />
+<text  x="1139.10" y="319.5" >c..</text>
+</g>
+<g >
+<title>&lt;built-in&gt;:_VariableFunctionsClass.conv2d (81,390 microseconds, 10.97%)</title><rect x="1327.6" y="293" width="162.4" height="15.0" fill="rgb(241,150,40)" rx="2" ry="2" />
+<text  x="1330.60" y="303.5" >&lt;built-in&gt;:_Variable..</text>
+</g>
+<g >
+<title>base.py:_field_value (11,987 microseconds, 1.62%)</title><rect x="715.0" y="293" width="23.9" height="15.0" fill="rgb(245,98,44)" rx="2" ry="2" />
+<text  x="718.00" y="303.5" >b..</text>
+</g>
+<g >
+<title>base.py:__load_from_info__ (11,999 microseconds, 1.62%)</title><rect x="439.2" y="357" width="23.9" height="15.0" fill="rgb(236,98,34)" rx="2" ry="2" />
+<text  x="442.19" y="367.5" >b..</text>
+</g>
+<g >
+<title>scanner.py:scan_to_next_token (12,006 microseconds, 1.62%)</title><rect x="128.5" y="229" width="24.0" height="15.0" fill="rgb(245,186,44)" rx="2" ry="2" />
+<text  x="131.55" y="239.5" >s..</text>
+</g>
+<g >
+<title>composer.py:compose_mapping_node (12,001 microseconds, 1.62%)</title><rect x="104.6" y="261" width="23.9" height="15.0" fill="rgb(250,149,49)" rx="2" ry="2" />
+<text  x="107.60" y="271.5" >c..</text>
+</g>
+<g >
+<title>base.py:_get_field_or_extra (11,987 microseconds, 1.62%)</title><rect x="715.0" y="277" width="23.9" height="15.0" fill="rgb(232,98,30)" rx="2" ry="2" />
+<text  x="718.00" y="287.5" >b..</text>
+</g>
+<g >
+<title>constructor.py:construct_object (11,663 microseconds, 1.57%)</title><rect x="200.4" y="277" width="23.3" height="15.0" fill="rgb(241,146,39)" rx="2" ry="2" />
+<text  x="203.40" y="287.5" >c..</text>
+</g>
+<g >
+<title>data.py:prepare (120,012 microseconds, 16.18%)</title><rect x="223.7" y="437" width="239.4" height="15.0" fill="rgb(248,158,47)" rx="2" ry="2" />
+<text  x="226.67" y="447.5" >data.py:prepare</text>
+</g>
+<g >
+<title>experiment_config.py:build_experiment_configs (71,675 microseconds, 9.66%)</title><rect x="80.7" y="421" width="143.0" height="15.0" fill="rgb(235,158,33)" rx="2" ry="2" />
+<text  x="83.66" y="431.5" >experiment_config...</text>
+</g>
+<g >
+<title>parser.py:check_event (12,006 microseconds, 1.62%)</title><rect x="128.5" y="293" width="24.0" height="15.0" fill="rgb(241,149,39)" rx="2" ry="2" />
+<text  x="131.55" y="303.5" >p..</text>
+</g>
+<g >
+<title>base.py:get_indexer (12,001 microseconds, 1.62%)</title><rect x="295.5" y="293" width="24.0" height="15.0" fill="rgb(245,98,44)" rx="2" ry="2" />
+<text  x="298.54" y="303.5" >b..</text>
+</g>
+<g >
+<title>base.py:_field_value (11,987 microseconds, 1.62%)</title><rect x="715.0" y="309" width="23.9" height="15.0" fill="rgb(245,98,44)" rx="2" ry="2" />
+<text  x="718.00" y="319.5" >b..</text>
+</g>
+<g >
+<title>composer.py:compose_document (12,001 microseconds, 1.62%)</title><rect x="104.6" y="293" width="23.9" height="15.0" fill="rgb(241,149,39)" rx="2" ry="2" />
+<text  x="107.60" y="303.5" >c..</text>
+</g>
+<g >
+<title>composer.py:get_single_node (24,007 microseconds, 3.24%)</title><rect x="104.6" y="309" width="47.9" height="15.0" fill="rgb(250,149,49)" rx="2" ry="2" />
+<text  x="107.60" y="319.5" >comp..</text>
+</g>
+<g >
+<title>confdict.py:copy (11,996 microseconds, 1.62%)</title><rect x="1160.0" y="373" width="24.0" height="15.0" fill="rgb(248,146,48)" rx="2" ry="2" />
+<text  x="1163.05" y="383.5" >c..</text>
+</g>
+<g >
+<title>inspect.py:_bind (11,993 microseconds, 1.62%)</title><rect x="1184.0" y="309" width="23.9" height="15.0" fill="rgb(248,167,48)" rx="2" ry="2" />
+<text  x="1186.99" y="319.5" >i..</text>
+</g>
+<g >
+<title>base.py:extract (304,576 microseconds, 41.06%)</title><rect x="504.4" y="373" width="607.7" height="15.0" fill="rgb(243,98,42)" rx="2" ry="2" />
+<text  x="507.40" y="383.5" >base.py:extract</text>
+</g>
+<g >
+<title>pathlib.py:__init__ (11,999 microseconds, 1.62%)</title><rect x="80.7" y="277" width="23.9" height="15.0" fill="rgb(233,142,30)" rx="2" ry="2" />
+<text  x="83.66" y="287.5" >p..</text>
+</g>
+<g >
+<title>base.py:_resolve_special_loader (12,000 microseconds, 1.62%)</title><rect x="415.2" y="261" width="24.0" height="15.0" fill="rgb(243,98,41)" rx="2" ry="2" />
+<text  x="418.25" y="271.5" >b..</text>
+</g>
+<g >
+<title>profile_alexmi.py:&lt;module&gt; (731,658 microseconds, 98.64%)</title><rect x="30.1" y="485" width="1459.9" height="15.0" fill="rgb(249,184,48)" rx="2" ry="2" />
+<text  x="33.13" y="495.5" >profile_alexmi.py:&lt;module&gt;</text>
+</g>
+<g >
+<title>scanner.py:fetch_plain (12,011 microseconds, 1.62%)</title><rect x="176.4" y="69" width="24.0" height="15.0" fill="rgb(247,186,46)" rx="2" ry="2" />
+<text  x="179.44" y="79.5" >s..</text>
+</g>
+<g >
+<title>composer.py:compose_document (12,011 microseconds, 1.62%)</title><rect x="176.4" y="293" width="24.0" height="15.0" fill="rgb(241,149,39)" rx="2" ry="2" />
+<text  x="179.44" y="303.5" >c..</text>
+</g>
+<g >
+<title>quantize.py:__array__ (34,482 microseconds, 4.65%)</title><rect x="1043.3" y="293" width="68.8" height="15.0" fill="rgb(237,167,36)" rx="2" ry="2" />
+<text  x="1046.31" y="303.5" >quantiz..</text>
+</g>
+<g >
+<title>confdict.py:apply (11,995 microseconds, 1.62%)</title><rect x="152.5" y="341" width="23.9" height="15.0" fill="rgb(240,146,39)" rx="2" ry="2" />
+<text  x="155.51" y="351.5" >c..</text>
+</g>
+<g >
+<title>dumpcontext.py:load (11,994 microseconds, 1.62%)</title><rect x="247.6" y="341" width="23.9" height="15.0" fill="rgb(243,191,41)" rx="2" ry="2" />
+<text  x="250.60" y="351.5" >d..</text>
+</g>
+<g >
+<title>generic.py:astype (11,975 microseconds, 1.61%)</title><rect x="319.5" y="325" width="23.9" height="15.0" fill="rgb(250,189,49)" rx="2" ry="2" />
+<text  x="322.48" y="335.5" >g..</text>
+</g>
+<g >
+<title>dataloader.py:__next__ (47,986 microseconds, 6.47%)</title><rect x="1207.9" y="405" width="95.8" height="15.0" fill="rgb(233,158,30)" rx="2" ry="2" />
+<text  x="1210.91" y="415.5" >dataloader...</text>
+</g>
+<g >
+<title>contiguous.py:_read (23,253 microseconds, 3.13%)</title><rect x="1065.7" y="261" width="46.4" height="15.0" fill="rgb(241,146,40)" rx="2" ry="2" />
+<text  x="1068.72" y="271.5" >cont..</text>
+</g>
+<g >
+<title>base.py:_construct (11,993 microseconds, 1.62%)</title><rect x="1184.0" y="357" width="23.9" height="15.0" fill="rgb(238,98,36)" rx="2" ry="2" />
+<text  x="1186.99" y="367.5" >b..</text>
+</g>
+<g >
+<title>base.py:to_ind (11,985 microseconds, 1.62%)</title><rect x="927.6" y="293" width="23.9" height="15.0" fill="rgb(248,98,48)" rx="2" ry="2" />
+<text  x="930.63" y="303.5" >b..</text>
+</g>
+<g >
+<title>constructor.py:construct_mapping (11,663 microseconds, 1.57%)</title><rect x="200.4" y="293" width="23.3" height="15.0" fill="rgb(243,146,42)" rx="2" ry="2" />
+<text  x="203.40" y="303.5" >c..</text>
+</g>
+<g >
+<title>contextlib.py:helper (11,996 microseconds, 1.62%)</title><rect x="834.7" y="261" width="23.9" height="15.0" fill="rgb(243,146,41)" rx="2" ry="2" />
+<text  x="837.71" y="271.5" >c..</text>
+</g>
+<g >
+<title>missing.py:isna (11,995 microseconds, 1.62%)</title><rect x="391.3" y="309" width="23.9" height="15.0" fill="rgb(237,105,36)" rx="2" ry="2" />
+<text  x="394.31" y="319.5" >m..</text>
+</g>
+<g >
+<title>indexing.py:_convert_tuple (12,030 microseconds, 1.62%)</title><rect x="271.5" y="309" width="24.0" height="15.0" fill="rgb(240,177,39)" rx="2" ry="2" />
+<text  x="274.53" y="319.5" >i..</text>
+</g>
+<g >
+<title>core.py:frozen_cache_folder (11,992 microseconds, 1.62%)</title><rect x="810.8" y="245" width="23.9" height="15.0" fill="rgb(243,133,41)" rx="2" ry="2" />
+<text  x="813.79" y="255.5" >c..</text>
+</g>
+<g >
+<title>neuro.py:_slot_channels (11,430 microseconds, 1.54%)</title><rect x="1020.5" y="293" width="22.8" height="15.0" fill="rgb(232,191,30)" rx="2" ry="2" />
+<text  x="1023.51" y="303.5" >n..</text>
+</g>
+<g >
+<title>neuro.py:_get_timed_arrays (68,484 microseconds, 9.23%)</title><rect x="975.5" y="341" width="136.6" height="15.0" fill="rgb(245,191,44)" rx="2" ry="2" />
+<text  x="978.47" y="351.5" >neuro.py:_get_tim..</text>
+</g>
+<g >
+<title>core.py:__getitem__ (11,999 microseconds, 1.62%)</title><rect x="439.2" y="389" width="23.9" height="15.0" fill="rgb(237,133,36)" rx="2" ry="2" />
+<text  x="442.19" y="399.5" >c..</text>
+</g>
+<g >
+<title>contiguous.py:__getattr__ (10,571 microseconds, 1.43%)</title><rect x="975.5" y="245" width="21.1" height="15.0" fill="rgb(234,146,32)" rx="2" ry="2" />
+<text  x="978.47" y="255.5" ></text>
+</g>
+<g >
+<title>base.py:_tarrays_to_tensor (58,549 microseconds, 7.89%)</title><rect x="858.6" y="341" width="116.9" height="15.0" fill="rgb(242,98,40)" rx="2" ry="2" />
+<text  x="861.65" y="351.5" >base.py:_tarra..</text>
+</g>
+<g >
+<title>base.py:model_post_init (12,000 microseconds, 1.62%)</title><rect x="415.2" y="277" width="24.0" height="15.0" fill="rgb(236,98,34)" rx="2" ry="2" />
+<text  x="418.25" y="287.5" >b..</text>
+</g>
+<g >
+<title>common.py:pandas_dtype (11,975 microseconds, 1.61%)</title><rect x="319.5" y="245" width="23.9" height="15.0" fill="rgb(250,149,49)" rx="2" ry="2" />
+<text  x="322.48" y="255.5" >c..</text>
+</g>
+<g >
+<title>confdict.py:&lt;genexpr&gt; (11,996 microseconds, 1.62%)</title><rect x="1160.0" y="293" width="24.0" height="15.0" fill="rgb(244,146,43)" rx="2" ry="2" />
+<text  x="1163.05" y="303.5" >c..</text>
+</g>
+<g >
+<title>utils.py:_propagate_bids (11,975 microseconds, 1.61%)</title><rect x="319.5" y="341" width="23.9" height="15.0" fill="rgb(238,114,37)" rx="2" ry="2" />
+<text  x="322.48" y="351.5" >u..</text>
+</g>
+<g >
+<title>&lt;built-in&gt;:isinstance (11,975 microseconds, 1.61%)</title><rect x="319.5" y="229" width="23.9" height="15.0" fill="rgb(251,150,51)" rx="2" ry="2" />
+<text  x="322.48" y="239.5" >&lt;..</text>
+</g>
+<g >
+<title>segments.py:ns_events (12,022 microseconds, 1.62%)</title><rect x="1112.1" y="357" width="24.0" height="15.0" fill="rgb(238,157,36)" rx="2" ry="2" />
+<text  x="1115.12" y="367.5" >s..</text>
+</g>
+<g >
+<title>helpers.py:_retrieve_type_on_deserialization (11,996 microseconds, 1.62%)</title><rect x="1160.0" y="405" width="24.0" height="15.0" fill="rgb(247,187,46)" rx="2" ry="2" />
+<text  x="1163.05" y="415.5" >h..</text>
+</g>
+<g >
+<title>composer.py:compose_node (12,001 microseconds, 1.62%)</title><rect x="104.6" y="245" width="23.9" height="15.0" fill="rgb(250,149,49)" rx="2" ry="2" />
+<text  x="107.60" y="255.5" >c..</text>
+</g>
+<g >
+<title>core.py:__getitem__ (11,994 microseconds, 1.62%)</title><rect x="247.6" y="357" width="23.9" height="15.0" fill="rgb(237,133,36)" rx="2" ry="2" />
+<text  x="250.60" y="367.5" >c..</text>
+</g>
+<g >
+<title>constructor.py:get_single_data (24,007 microseconds, 3.24%)</title><rect x="104.6" y="325" width="47.9" height="15.0" fill="rgb(235,146,33)" rx="2" ry="2" />
+<text  x="107.60" y="335.5" >cons..</text>
+</g>
+<g >
+<title>neuro.py:_get_timed_arrays (23,990 microseconds, 3.23%)</title><rect x="1255.8" y="309" width="47.9" height="15.0" fill="rgb(245,191,44)" rx="2" ry="2" />
+<text  x="1258.79" y="319.5" >neur..</text>
+</g>
+<g >
+<title>main.py:prepare_pl_module (71,979 microseconds, 9.70%)</title><rect x="1184.0" y="437" width="143.6" height="15.0" fill="rgb(237,83,35)" rx="2" ry="2" />
+<text  x="1186.99" y="447.5" >main.py:prepare_pl..</text>
+</g>
+<g >
+<title>parser.py:check_event (12,001 microseconds, 1.62%)</title><rect x="104.6" y="229" width="23.9" height="15.0" fill="rgb(241,149,39)" rx="2" ry="2" />
+<text  x="107.60" y="239.5" >p..</text>
+</g>
+<g >
+<title>base.py:_get_relevant_events (36,011 microseconds, 4.85%)</title><rect x="643.1" y="341" width="71.9" height="15.0" fill="rgb(238,98,36)" rx="2" ry="2" />
+<text  x="646.15" y="351.5" >base.py:..</text>
+</g>
+<g >
+<title>composer.py:compose_mapping_node (12,011 microseconds, 1.62%)</title><rect x="176.4" y="197" width="24.0" height="15.0" fill="rgb(250,149,49)" rx="2" ry="2" />
+<text  x="179.44" y="207.5" >c..</text>
+</g>
+<g >
+<title>items.py:_fused_run (48,000 microseconds, 6.47%)</title><rect x="247.6" y="389" width="95.8" height="15.0" fill="rgb(243,143,41)" rx="2" ry="2" />
+<text  x="250.60" y="399.5" >items.py:_f..</text>
+</g>
+<g >
+<title>base.py:overlap (22,572 microseconds, 3.04%)</title><rect x="975.5" y="293" width="45.0" height="15.0" fill="rgb(241,98,40)" rx="2" ry="2" />
+<text  x="978.47" y="303.5" >base..</text>
+</g>
+<g >
+<title>pathlib.py:__init__ (11,999 microseconds, 1.62%)</title><rect x="80.7" y="261" width="23.9" height="15.0" fill="rgb(233,142,30)" rx="2" ry="2" />
+<text  x="83.66" y="271.5" >p..</text>
+</g>
+<g >
+<title>frame.py:__getitem__ (11,994 microseconds, 1.62%)</title><rect x="247.6" y="293" width="23.9" height="15.0" fill="rgb(237,190,36)" rx="2" ry="2" />
+<text  x="250.60" y="303.5" >f..</text>
+</g>
+<g >
+<title>base.py:get_indexer_for (12,030 microseconds, 1.62%)</title><rect x="271.5" y="245" width="24.0" height="15.0" fill="rgb(242,98,41)" rx="2" ry="2" />
+<text  x="274.53" y="255.5" >b..</text>
+</g>
+<g >
+<title>_model_construction.py:wrapped_model_post_init (11,995 microseconds, 1.62%)</title><rect x="391.3" y="341" width="23.9" height="15.0" fill="rgb(236,129,34)" rx="2" ry="2" />
+<text  x="394.31" y="351.5" >_..</text>
+</g>
+</g>
+</svg>

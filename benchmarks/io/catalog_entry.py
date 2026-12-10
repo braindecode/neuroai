@@ -13,8 +13,30 @@ def main() -> None:
     parser.add_argument("task")
     parser.add_argument("output", type=Path)
     parser.add_argument("--dataset", help="Study variant, as in the NeuralBench CLI")
+    parser.add_argument(
+        "--repeat",
+        type=int,
+        default=1,
+        help="Build and traverse the same experiment repeatedly in one Python process",
+    )
     args = parser.parse_args()
+    if args.repeat < 1:
+        parser.error("--repeat must be positive")
 
+    runs = []
+    for _ in range(args.repeat):
+        start = perf_counter()
+        record = run(args, parser)
+        if args.repeat > 1:
+            record["wall_seconds"] = perf_counter() - start
+            if runs and record["splits"] != runs[0]["splits"]:
+                raise RuntimeError("Repeated traversal changed a split fingerprint")
+        runs.append(record)
+    result = runs[0] if args.repeat == 1 else {"runs": runs, "identical_splits": True}
+    args.output.write_text(json.dumps(result, indent=2) + "\n")
+
+
+def run(args: argparse.Namespace, parser: argparse.ArgumentParser) -> dict:
     start = perf_counter()
     import numpy as np
     import torch
@@ -101,14 +123,13 @@ def main() -> None:
                     field: digest.hexdigest() for field, digest in fields.items()
                 },
             }
-    record = {
+    return {
         "device": args.device,
         "task": args.task,
         "dataset": args.dataset,
         "seconds": seconds,
         "splits": splits,
     }
-    args.output.write_text(json.dumps(record, indent=2) + "\n")
 
 
 if __name__ == "__main__":
