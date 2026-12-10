@@ -1,0 +1,10 @@
+selection,schedule,prepare_s,windows,decoder_opens,prepared_signals,new_timeline_tables,same_numpy_rng,same_python_rng,same_torch_rng,same_shuffled_order_and_inputs
+all,ordinary,24.31246854100027,5184,36,108,108,True,True,True,True
+all,early,20.499536250004894,5184,18,108,108,True,True,True,True
+all,shared_native_metadata,19.381099500002165,5184,18,108,0,True,True,True,True
+filtered,ordinary,11.913578416002565,1728,24,36,108,True,True,True,True
+filtered,early,22.770360208000056,1728,18,108,108,False,True,True,True
+filtered,shared_native_metadata,6.701740374999645,1728,6,36,0,True,True,True,True
+timeline,ordinary,10.305725584003085,432,34,9,9,True,True,True,True
+timeline,early,21.347198374998698,432,18,108,108,False,True,True,True
+timeline,shared_native_metadata,6.0180395410061465,432,18,9,0,True,True,True,True
