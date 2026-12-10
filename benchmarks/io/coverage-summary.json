@@ -1,17 +1,17 @@
 {
-  "observed_utc": "2026-12-09T23:54:27+00:00",
+  "observed_utc": "2026-12-10T00:00:58+00:00",
   "4d8099e": {
     "catalog": {
       "status": {
         "process_exit": 1,
-        "pending": 34,
+        "pending": 31,
         "error": 54,
         "unreleased": 27,
-        "ok": 111
+        "ok": 114
       },
-      "count_and_prediction_matches": 110,
-      "matches_including_dense_and_order": 109,
-      "declared_source_counts_matched_among_prediction_matches": 107,
+      "count_and_prediction_matches": 113,
+      "matches_including_dense_and_order": 112,
+      "declared_source_counts_matched_among_prediction_matches": 110,
       "observed_prediction_disagreements": []
     },
     "lite": {
@@ -61,30 +61,30 @@
       }
     },
     "training": {
-      "observed_utc": "2026-12-09T23:53:20+00:00",
+      "observed_utc": "2026-12-10T00:00:40+00:00",
       "commit": "4d8099e85c4cc7ef369172ffc35e2b2ec759cbea",
       "seeds": 600,
       "status": {
-        "superseded or preceding fit in flight": 524,
-        "reference_complete": 76
+        "superseded or preceding fit in flight": 522,
+        "reference_complete": 78
       },
       "prior_matched_seed_pairs": 110,
       "baseline_comparisons": {
-        "exact": 71
+        "exact": 73
       }
     }
   },
   "1199145": {
     "catalog": {
       "status": {
-        "pending": 41,
-        "ok": 121,
-        "error": 38,
+        "pending": 39,
+        "ok": 122,
+        "error": 39,
         "unreleased": 27
       },
-      "count_and_prediction_matches": 120,
-      "matches_including_dense_and_order": 119,
-      "declared_source_counts_matched_among_prediction_matches": 117,
+      "count_and_prediction_matches": 121,
+      "matches_including_dense_and_order": 120,
+      "declared_source_counts_matched_among_prediction_matches": 118,
       "observed_prediction_disagreements": []
     },
     "lite": {
@@ -101,8 +101,9 @@
       "ieeg": {
         "status": {
           "ok": 3,
-          "pending": 2,
-          "unreleased": 2
+          "pending": 1,
+          "unreleased": 2,
+          "error": 1
         },
         "count_and_prediction_matches": 3,
         "matches_including_dense_and_order": 3,
@@ -134,22 +135,22 @@
       }
     },
     "training": {
-      "observed_utc": "2026-12-09T23:53:24+00:00",
+      "observed_utc": "2026-12-10T00:00:42+00:00",
       "commit": "1199145be15a8f5955e59e76888741a24f9fd482",
       "seeds": 600,
       "status": {
-        "dedicated_node_local": 9,
-        "queued": 453,
-        "awaiting data recovery": 114,
-        "reference_complete": 23,
+        "dedicated_node_local": 21,
+        "queued": 448,
+        "awaiting data recovery": 105,
+        "reference_complete": 25,
         "error": 1
       },
       "prior_matched_seed_pairs": 110,
       "baseline_comparisons": {
-        "exact": 22
+        "exact": 24
       },
       "comparison_sources": {
-        "historical": 15,
+        "historical": 17,
         "independent matched schedules": 6,
         "new shared prepared inputs": 1
       }
@@ -159,7 +160,7 @@
     "catalog": {
       "registered": 227,
       "released": 200,
-      "exact_in_at_least_one_wave": 127
+      "exact_in_at_least_one_wave": 128
     },
     "lite": {
       "eeg": {

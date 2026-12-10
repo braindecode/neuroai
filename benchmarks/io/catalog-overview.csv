@@ -27,7 +27,7 @@ fmri-openness-default,fmri,VanEssen2012HumanRest,False,True,,unavailable,no conf
 fmri-risk_feedback-default,fmri,Poldrack2016Phenome,True,True,,unavailable,"full native raw, derivatives pending","OpenNeuro ds000030 v1.0.0, 2,004 native timelines and 272 participants verified; task derivatives tracked by fMRI lane."
 fmri-sex-default,fmri,VanEssen2012HumanRest,False,True,,unavailable,no confirmed native source,The HCP Young Adult source requires ConnectomeDB access and accepted WU-Minn terms. The corresponding recordings were absent from the inspected study roots.
 fmri-speech-default,fmri,Lebel2023Natural,False,False,,unavailable,unreleased loader,
-fmri-video-default,fmri,Lahner2024Modeling,False,True,historical survey | 1199145,different,previous full inventory,"520 native timelines, 10 subjects opened by previous audit"
+fmri-video-default,fmri,Lahner2024Modeling,False,True,historical survey | 4d8099e | 1199145,different,previous full inventory,"520 native timelines, 10 subjects opened by previous audit"
 fmri-visual_category-default,fmri,Allen2022MassiveRaw,False,True,,unavailable,no confirmed native source,NSD requires accepted access terms and a submitted Data Access Agreement.
 fmri-word-default,fmri,Lebel2023Natural,True,False,,unavailable,unreleased loader,
 fmri-_object_position_anti2clock-default,fmri,Pinho2018Individual,False,True,,unavailable,no confirmed native source,OpenNeuro ds002685 v2.0.0 supplies BIDS IBC data. The configured surface requires a separate derivative tree. EmoMem reconstruction was submitted.
@@ -57,25 +57,25 @@ fnirs-task_rest-default,fnirs,Goodrick2026Multimodal,False,True,historical surve
 fnirs-touch_agent-default,fnirs,Enmalm2026Self,False,False,,unavailable,unreleased loader,
 fnirs-video-default,fnirs,Fehner2026Visual,False,False,,unavailable,unreleased loader,
 fnirs-visual_hemifield-default,fnirs,Fogarty2025Functional,False,True,historical survey | 4d8099e | 1199145,exact,previous full inventory,"88 native timelines, 8 subjects opened by previous audit"
-fnirs-word_generation-default,fnirs,Shin2018SimultaneousFnirs,False,True,historical survey | 4d8099e | 1199145,exact,previous full inventory,"78 native timelines, 26 subjects opened by previous audit"
+fnirs-word_generation-default,fnirs,Shin2018SimultaneousFnirs,False,True,historical survey | 4d8099e | 1199145,exact,verified whole source,78 original recordings from 26 participants; all 234 installed release members matched original sizes and SHA-256.
 ieeg-age-default,ieeg,Duan2026OmniIeeg,True,True,historical survey | 4d8099e | 1199145,exact,previous full inventory,"1049 native timelines, 336 subjects opened by previous audit"
 ieeg-anatomical_region-default,ieeg,Duan2026OmniIeeg,False,True,,unavailable,previous full inventory,"1049 native timelines, 336 subjects opened by previous audit"
 ieeg-arm_emg-default,ieeg,Pollina2026Decoupling,False,True,historical survey | 1199145,exact,previous full inventory,"110 native timelines, 1 subjects opened by previous audit"
 ieeg-attention_direction-default,ieeg,Hammer2024Antagonistic,True,True,historical survey | 4d8099e | 1199145,exact,previous full inventory,"3101 native timelines, 25 subjects opened by previous audit"
 ieeg-audiovisual_stimulus-default,ieeg,Karthik2024Auditory,False,False,,unavailable,unreleased loader,
 ieeg-clinical_event-default,ieeg,Nejedly2020MulticenterMayo,True,True,,unavailable,verified whole source,"155,182 native clips, 257 original contact recordings, 24 participants."
-ieeg-cursor_position-default,ieeg,Miller2019Library,False,True,,unavailable,await source receipt,"189 native timelines, full MRI registration and preparation in progress, await miller-native.json"
+ieeg-cursor_position-default,ieeg,Miller2019Library,False,True,,unavailable,verified whole source,All 189 original recordings converted; each FIF reopened.
 ieeg-high_freq_oscillation-default,ieeg,Duan2026OmniIeegHfo,False,True,,unavailable,no confirmed native source,The two public Omni-iEEG archives omit the patient-to-EDF mapping and recording-specific annotation CSVs. The authors distribute these on request.
 ieeg-image-default,ieeg,Woolnough2022Dataset,False,True,,unavailable,source requires verification,DABI requires a user account and a signed data usage agreement.
 ieeg-intonation-default,ieeg,Tang2017Intonational,False,False,,unavailable,unreleased loader,
 ieeg-meg_sensors-default,ieeg,Rassoulou2024Exploring,False,True,historical survey | 4d8099e | 1199145,exact,native candidate,Native DANDI input
 ieeg-mental_arithmetic-default,ieeg,Norman2021Hippocampal,False,False,,unavailable,unreleased loader,
-ieeg-motor_execution-default,ieeg,Miller2019Library,False,True,,unavailable,await source receipt,"189 native timelines, full MRI registration and preparation in progress, await miller-native.json"
-ieeg-motor_imagery-default,ieeg,Miller2019Library,False,True,,unavailable,await source receipt,"189 native timelines, full MRI registration and preparation in progress, await miller-native.json"
+ieeg-motor_execution-default,ieeg,Miller2019Library,False,True,,unavailable,verified whole source,All 189 original recordings converted; each FIF reopened.
+ieeg-motor_imagery-default,ieeg,Miller2019Library,False,True,,unavailable,verified whole source,All 189 original recordings converted; each FIF reopened.
 ieeg-music-default,ieeg,Bellier2023Music,False,True,historical survey | 4d8099e | 1199145,exact,previous full inventory,"29 native timelines, 29 subjects opened by previous audit"
 ieeg-n170-default,ieeg,Jacques2026Concurrent,True,False,,unavailable,unreleased loader,
 ieeg-phoneme-default,ieeg,Jie2026Seeg,False,False,,unavailable,unreleased loader,
-ieeg-pose-default,ieeg,Miller2019Library,True,True,,unavailable,await source receipt,"189 native timelines, full MRI registration and preparation in progress, await miller-native.json"
+ieeg-pose-default,ieeg,Miller2019Library,True,True,,unavailable,verified whole source,All 189 original recordings converted; each FIF reopened.
 ieeg-pose-Peterson2022Ajile12,ieeg,Peterson2022Ajile12,False,True,,unavailable,await source receipt,55 target recording sessions; await peterson.json
 ieeg-produced_speech-default,ieeg,Angrick2025Real,False,True,historical survey | 4d8099e | 1199145,exact,previous full inventory,"40 native timelines, 1 subjects opened by previous audit"
 ieeg-produced_word-default,ieeg,Angrick2025Real,False,True,historical survey | 4d8099e | 1199145,exact,previous full inventory,"40 native timelines, 1 subjects opened by previous audit"
@@ -116,7 +116,7 @@ meg-reaction_time-default,meg,LarsonPrior2013AddingWorkingMemory,True,True,,unav
 meg-sentence-default,meg,Armeni2022Ten,False,False,,unavailable,unreleased loader,
 meg-sex-default,meg,Schoffelen2019TwoRest,False,True,,unavailable,no confirmed native source,MOUS requires a Donders Repository account and an accepted collection-specific agreement.
 meg-speech-default,meg,Armeni2022Ten,False,False,,unavailable,unreleased loader,
-meg-sustained_processing_negativity-default,meg,Fadeev2024Attenuated,False,True,historical survey,exact,previous full inventory,"226 native timelines, 74 subjects opened by previous audit"
+meg-sustained_processing_negativity-default,meg,Fadeev2024Attenuated,False,True,historical survey | 4d8099e,exact,previous full inventory,"226 native timelines, 74 subjects opened by previous audit"
 meg-typing-default,meg,Levy2026NoninvasiveMeg,False,True,historical survey | 1199145,exact,previous full inventory,"84 native timelines, 24 subjects opened by previous audit"
 meg-video-default,meg,Zhang2026LargeMeg,False,False,,unavailable,unreleased loader,
 meg-word-default,meg,Armeni2022Ten,False,False,,unavailable,unreleased loader,
@@ -125,7 +125,7 @@ eeg-age-shirazi2024hbn,eeg,Shirazi2024Hbn,False,True,historical survey | 4d8099e
 eeg-artifact-default,eeg,Hamid2020Tuar,False,True,historical survey | 4d8099e | 1199145,exact,previous full inventory,"310 native timelines, 213 subjects opened by previous audit"
 eeg-audiovisual_stimulus-default,eeg,Mne2013SampleEeg,False,True,historical survey | 4d8099e | 1199145,exact,previous full inventory,"1 native timelines, 1 subjects opened by previous audit"
 eeg-clinical_event-default,eeg,Harati2015Tuev,True,True,historical survey | 4d8099e | 1199145,exact,previous full inventory,"518 native timelines, 345 subjects opened by previous audit"
-eeg-cvep-default,eeg,Thielen2021From,False,True,historical survey | 1199145,exact,previous full inventory,"150 native timelines, 30 subjects opened by previous audit"
+eeg-cvep-default,eeg,Thielen2021From,False,True,historical survey | 4d8099e | 1199145,exact,previous full inventory,"150 native timelines, 30 subjects opened by previous audit"
 eeg-cvep-castillos2023burstcvep100,eeg,CabreraCastillos2023BurstCvep100,False,True,historical survey | 4d8099e | 1199145,exact,previous full inventory,"12 native timelines, 12 subjects opened by previous audit"
 eeg-cvep-castillos2023burstvep100,eeg,CabreraCastillos2023BurstVep100,False,True,historical survey | 4d8099e | 1199145,exact,previous full inventory,"12 native timelines, 12 subjects opened by previous audit"
 eeg-cvep-castillos2023burstvep40,eeg,CabreraCastillos2023BurstVep40,False,True,historical survey | 4d8099e | 1199145,exact,previous full inventory,"12 native timelines, 12 subjects opened by previous audit"
@@ -225,4 +225,4 @@ eeg-ssvep-oikonomou2016c,eeg,Oikonomou2016ComparativeC,False,True,historical sur
 eeg-typing-default,eeg,Levy2026NoninvasiveEeg,True,True,historical survey | 4d8099e | 1199145,exact,previous full inventory,"62 native timelines, 20 subjects opened by previous audit"
 eeg-video-default,eeg,Gifford2026Large,True,True,4d8099e | 1199145,unavailable,native candidate,"Complete frozen 1102-key target cache, verified on independent reopen"
 eeg-word-default,eeg,Nieuwland2018Large,False,True,historical survey,exact,previous full inventory,"335 native timelines, 295 subjects opened by previous audit"
-eeg-word-stoll2025auditory,eeg,Stoll2025Auditory,False,True,,unavailable,native candidate,120 audio chapters and 120 aligned TSVs published; CPU FP32 alignment provenance
+eeg-word-stoll2025auditory,eeg,Stoll2025Auditory,False,True,1199145,unavailable,native candidate,120 audio chapters and 120 aligned TSVs published; CPU FP32 alignment provenance

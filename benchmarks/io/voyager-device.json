@@ -1,0 +1,27 @@
+{
+  "observation_utc": "2026-12-09T23:57:37.470176+00:00",
+  "capacity_service": "Unavailable at the time of observation (connection refused)",
+  "gaudi2_1_21": {
+    "card_assigned": true,
+    "devices_visible_to_torch": 0,
+    "tensor_allocation": "synStatus 8",
+    "device_permissions": [
+      "0o600"
+    ],
+    "device_owner": "root",
+    "torch": "2.6.0+hpu.1.21.4.3.gitabf798b",
+    "bridge": "1.21.4.3"
+  },
+  "gaudi_1_24": {
+    "requested_resources": {
+      "cpu": "2",
+      "memory": "8Gi",
+      "ephemeral-storage": "1Gi",
+      "habana.ai/gaudi": "1"
+    },
+    "requested_seconds": 3600,
+    "outcome": "DeadlineExceeded before placement",
+    "fixture_windows": 5184,
+    "device_measurements": 0
+  }
+}
