@@ -7,6 +7,7 @@
 """NM000104 (CTRL-Labs emg2qwerty) — surface-EMG keystroke decoding."""
 
 import logging
+import csv
 import string
 import typing as tp
 from pathlib import Path
@@ -148,9 +149,11 @@ class Sivakumar2024Emg2qwerty(study.Study):
         )
         # Light path: read just the events sidecar TSV; the BDF stays
         # closed until ``BidsEmg._read`` opens it per segment.
+        # The release stores keystrokes as literal tab-separated fields, including ".
         ev = pd.read_csv(
             bp.copy().update(suffix="events", extension=".tsv").fpath,
             sep="\t",
+            quoting=csv.QUOTE_NONE,
         ).rename(columns={"onset": "start"})
 
         # NM000104 prompt_text often ends with the two-char literal
