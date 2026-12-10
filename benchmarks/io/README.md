@@ -15,6 +15,8 @@ In the matched Tangermann comparison, the fork took **79.73 s** from a fresh app
 
 For Mayo, the full native audit covered 155,182 clips and exact predictions on all 113,260 configured windows. Bounding JSON read-ahead in a separate experiment reduced process read volume from 7.75 GB to 7.63 MB for 2,048 cache keys. Elapsed times varied substantially. Braindecode Zarr conversion paid back after an estimated 5–44 inference passes in the measured placements. Joblib replay also depended on DataLoader generator state and available file descriptors. [Mayo source and prediction parity](mayo-native/README.md) · [Cache read profiles](bounded-json/README.md) · [Storage alternatives](storage-alternatives.csv)
 
+A catalog-wide wall-time ratio remains unmeasured. In three paired warm-cache trials of the bounded reader, full MEG P3 time was 59.91 → 59.99 s and fMRI video was 136.47 → 135.90 s. Both changes were small relative to run-to-run variation. On the complete 181,220-window iEEG anatomical-region task, one profiled baseline spent 4,944 of 5,403 s in model forward, including 4,221 s in convolution. This leaves little end-to-end time for a reader optimization to save on that task. [Full-task traces and timings](bounded-json/full-tasks/README.md)
+
 ### Catalog coverage on 10 December 2026 at 05:30 UTC
 
 | Scope | Verified |
