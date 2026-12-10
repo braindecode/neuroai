@@ -1,0 +1,13 @@
+arm,task,prewarm_process_s,traversal_process_s,total_wall_s
+prepared,ern,42.62,28.885,71.505
+prepared,lrp,41.851,28.618,70.469
+prepared,p3,33.136,22.817,55.953
+prepared2,ern,41.035,29.184,70.218
+prepared2,lrp,41.707,28.693,70.399
+prepared2,p3,32.664,22.779,55.443
+stock,ern,0.008,166.936,166.945
+stock,lrp,0.009,157.232,157.242
+stock,p3,0.005,91.751,91.756
+stock2,ern,0.01,156.393,156.403
+stock2,lrp,0.009,154.625,154.635
+stock2,p3,0.008,90.782,90.79

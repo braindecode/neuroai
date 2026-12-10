@@ -1,0 +1,9 @@
+{
+  "job": "nb-erp-lock-full-1210",
+  "pod": "nb-erp-lock-full-1210-z6ddt",
+  "observed_utc": "2026-12-10T05:50Z",
+  "method": "Imported modules with /tmp/cpu/bin/python in active benchmark pod; both arms use this same extracted runtime",
+  "mne": "1.13.2",
+  "mne_bids": "0.20.0",
+  "frozen_experiment": true
+}

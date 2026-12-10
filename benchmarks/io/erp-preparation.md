@@ -36,6 +36,52 @@ An 8-vCPU, 32 GiB Voyager worker prepared the 40 independent ERN event tables tw
 
 Eight workers reduced elapsed time while slightly increasing the bytes returned by reads. The process read counters include cached reads. The largest individual worker peak was 1.5 GiB at eight processes. The total working set also includes other workers, shared libraries and the OS page cache. [Individual sweeps and peak RSS](erp-job-scaling.csv)
 
+## Parallel preparation through the public API
+
+These frozen experiments use the original campaign CPU runtime, before the MNE-BIDS 0.21.0 upgrade. They do not measure the upgraded stack.
+
+On another 8-vCPU, 32 GiB Voyager worker, the ordinary empty-cache ERN run took 183.46 and 170.25 seconds. Preparing the native event table and signal for each participant while its MOABB recording remained in process memory took 149.57 seconds with one process, 100.28 and 72.41 seconds with four, and 56.97 seconds with eight. These elapsed times include imports, configuration, cache preparation, model setup and every prediction in the three splits. All six runs reproduced the independent original inputs, order and predictions for every window. The eight-process value is one observation. Trials were ordered 0, 4, 8, 1, 4, 0, with 0 denoting ordinary preparation. Each used a fresh application cache. [Phase timings and process memory](erp-full-prewarm.csv)
+
+The workers prepared disjoint participants through the existing public dataset and extractor APIs. The later ordinary loader reused the resulting cache entries. Higher parallelism can increase peak RAM and filesystem preallocation; the largest measured individual child process reached 2.28 GiB at four workers and 1.91 GiB at eight. Hardware limits and those per-process figures cannot establish how many workers will fit a different pipeline.
+
+## Standalone preparation helper
+
+The Linux helper [erp_prewarm.py](erp_prewarm.py) prepares disjoint participants through the public APIs before an ordinary full catalog traversal. Set the source and local cache in `NEURALBENCH_CONFIG`, then run `python benchmarks/io/erp_prewarm.py ern --jobs 8`. Use `lrp` or `p3` for the other measured tasks. Native library pools and MNE preprocessing are limited to one thread per worker. The helper requires Linux fork support and an existing completed source download.
+
+The actual standalone CLI was measured twice per task on one Voyager worker with eight CPUs and 32 GiB RAM. Each arm began with a fresh application cache, then ran ERN, LRP and P3 in that order. Arm order was stock, prepared, prepared, stock. Source and OS pages could remain warm. Times include separate preparation and traversal process startup, imports, configuration and every prediction; source staging is excluded.
+
+| Task | Ordinary total seconds | Helper plus traversal seconds |
+|---|---|---|
+| ERN | 166.945, 156.403 | 71.505, 70.218 |
+| LRP | 157.242, 154.635 | 70.469, 70.399 |
+| P3 | 91.756, 90.790 | 55.953, 55.443 |
+
+All 12 full traversals matched the independent original split counts, serialized prediction digests, every dense input field and sample order. ERN and LRP each contain 15,972 windows; P3 contains 8,000. These are CPU results on the stated worker, not measurements on the two-CPU portability target. [Separate preparation and traversal process times](erp-portable-prewarm.csv)
+
+## Full-cohort archived-lock control on MNE-BIDS 0.20.0
+
+A separate frozen control on one Voyager worker limited to two CPUs and 16 GiB
+replayed clean staging followed by archived-lock staging in private node-local
+scratch. Both used MNE 1.13.2 and MNE-BIDS 0.20.0; the imported versions were
+checked in the running pod. Each arm traversed all 40 participants and 15,972 ERN
+windows, with exactly the original split counts, dense inputs, sample order and
+prediction bytes. The clean copy contained no lock filenames; the archived copy
+contained 81. No live dataset locks were removed or modified.
+
+| Staging | Preparation seconds | Load seconds | Forward seconds |
+|---|---:|---:|---:|
+| Clean | 132.210 | 8.459 | 2.323 |
+| Archived locks | 9765.874 | 8.293 | 1.996 |
+
+These are phase timings from a single sequential full-cohort control, excluding
+source staging. They quantify the old runtime's archived-lock condition, not the
+performance of MNE-BIDS 0.21.0. The newer single-recording upgrade experiment at
+the top of this page has a different scope. [Full control timings](erp-full-lock.csv)
+
+The [verification receipts](erp-followup/) include all 12 standalone runs, six
+prototype runs, both full lock controls and the independent original digests.
+Only aggregate timings and byte digests are included, not native data.
+
 ## Repeating the catalog measurements
 
 Set `NEURALBENCH_CONFIG` to a site configuration pointing to a completed ERP CORE source and a fresh node-local application cache. Set `MOABB_DOWNLOAD_PROVIDER=upstream` for the staged upstream MOABB release layout. Use the same paths for every invocation. The first pass populates the application cache and each command starts a new Python process.

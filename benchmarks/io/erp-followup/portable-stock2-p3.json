@@ -1,0 +1,52 @@
+{
+  "device": "eeg",
+  "task": "p3",
+  "dataset": null,
+  "seconds": {
+    "imports": 14.81245405972004,
+    "config": 0.31013110280036926,
+    "prepare": 68.34672060608864,
+    "model_setup": 0.10103249549865723,
+    "load": 4.126109674572945,
+    "forward": 1.0669253468513489
+  },
+  "threads": 2,
+  "splits": {
+    "train": {
+      "count": 4800,
+      "predictions": "65b4a7c85e2753cf36537cb57517d34b3e6d55ca4476a2daa8c4a989d8a0a982",
+      "order": "8d0b6adb33cd518bb2da761cfb18b7d17ceaab2003bc41f6f6c615d0d9541a86",
+      "dense_inputs": {
+        "neuro": "50745c108c1144485e353d89710b7476e523f46dea67b9ab678f7cd48d44c934",
+        "target": "7ad6f56ee2c24eedd9d5c89c50f359540e35deaf8322fe663186b02b4601369d",
+        "subject_id": "244622660ed730bb5ad25eb52b0cf8c6081b9203dab838d181ae4248c6512e6d",
+        "timeline_id": "244622660ed730bb5ad25eb52b0cf8c6081b9203dab838d181ae4248c6512e6d",
+        "channel_positions": "3931f1d9c0373e08c27d575d5e80262cd059d66b727e103cfe20837994c7e77a"
+      }
+    },
+    "val": {
+      "count": 1600,
+      "predictions": "48ee5e3c1481eb1c7521ee970c7e0d4672637a4398443429c29ec7bc81323f6f",
+      "order": "7fc900d31fc93b98027e3f1b6327f585954e2aa4f6afc92abdb52e002ed91f23",
+      "dense_inputs": {
+        "neuro": "1f383ccf5a6483e3de76037b1e483346b910753cd5766576053ee94a5f84599f",
+        "target": "e918ad527776c52e6c1f75d1a883636c789427f5091548e990fc70320c9e93d5",
+        "subject_id": "a07ba83173f8ebec5910a5ad844af0984b62626ae9c4c951b963c74f54dc2d62",
+        "timeline_id": "a07ba83173f8ebec5910a5ad844af0984b62626ae9c4c951b963c74f54dc2d62",
+        "channel_positions": "5c0f0e8c93b5c94a0c82b8626ddc99981b29bfd73630e1c999ef106d68077954"
+      }
+    },
+    "test": {
+      "count": 1600,
+      "predictions": "d0d671fd1b04769a18aa55064767d53dfcc79ad93865fc1e18929ea861c62379",
+      "order": "12952961c6268e2773d9d655288d0bc489f002e450d032fd2a41e6ce2f676e17",
+      "dense_inputs": {
+        "neuro": "cc757341ffd469380b70f09d630359cf858a89354db68bbcaa5a322bf208cc69",
+        "target": "dbd3aebd685c4117063c907d355a71dc1962db4ebd0ee456e225f6412c4363c3",
+        "subject_id": "b40a9928d860f9835098d700f54b15b736df171582888f69fa798bcd126be1e2",
+        "timeline_id": "b40a9928d860f9835098d700f54b15b736df171582888f69fa798bcd126be1e2",
+        "channel_positions": "5c0f0e8c93b5c94a0c82b8626ddc99981b29bfd73630e1c999ef106d68077954"
+      }
+    }
+  }
+}
