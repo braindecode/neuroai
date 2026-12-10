@@ -1,0 +1,26 @@
+{
+  "source_contacts": 257,
+  "source_clips": 155182,
+  "complete_source_comparison": true,
+  "fields_equal": [
+    "ordered_keys",
+    "decoded_signal_and_header",
+    "ordered_frames",
+    "schema",
+    "counts"
+  ],
+  "original_sha": "2e0dc209e02e21f269f7cdce2a74026faac4ca4a",
+  "fork_sha": "9cbcdeb931db455fa74ac49f77f527110371449b",
+  "terminal_split_comparison": "exact counts, inputs, order, predictions",
+  "contact_ordered_digests": {
+    "keys": "f9a639b382157152492dc8602918d4b6cdf76f6fd668f2f3394d6018d984f478",
+    "decoded": "a20ad89f28e2add83d306dc5f726022fda6b75f0c8a1cd26de90b3535708e720",
+    "schema": "f3aac3370845e0154c470464e63257819878f8915a3e25eb941d872483e8ad4c",
+    "frames": "4dd177678b665733333917b091ca7e54d6382c6dbe5c2aaa94ae99c0a2b430e0"
+  },
+  "model_windows": {
+    "train": 82255,
+    "val": 11169,
+    "test": 19836
+  }
+}

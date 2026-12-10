@@ -1,0 +1,55 @@
+{
+  "at": 1796872242.5070949,
+  "arms": {
+    "original": {
+      "source_sha": "2e0dc209e02e21f269f7cdce2a74026faac4ca4a",
+      "lanes": 4,
+      "completed_lanes": 4,
+      "contacts": 257,
+      "clips": 155182,
+      "frame_worker_s": 3929.114742577076,
+      "signal_worker_s": 32019.738209053874,
+      "max_lane_s": 10207.840971305966
+    },
+    "fork": {
+      "source_sha": "9cbcdeb931db455fa74ac49f77f527110371449b",
+      "lanes": 4,
+      "completed_lanes": 4,
+      "contacts": 257,
+      "clips": 155182,
+      "frame_worker_s": 3962.157718345523,
+      "signal_worker_s": 32212.67421744764,
+      "max_lane_s": 10297.13366356492
+    }
+  },
+  "paired_contacts": 257,
+  "paired_clips": 155182,
+  "differences": {
+    "keys": 0,
+    "decoded": 0,
+    "schema": 0,
+    "frames": 0,
+    "n": 0
+  },
+  "signal_complete": true,
+  "terminal_evaluations": {
+    "original": "ok",
+    "fork": "ok"
+  },
+  "split_matches": {
+    "counts": true,
+    "inputs": true,
+    "order": true,
+    "predictions": true,
+    "source_keys": true,
+    "source_decoded": true,
+    "source_schema": true,
+    "source_frames": true
+  },
+  "counts": {
+    "train": 82255,
+    "val": 11169,
+    "test": 19836
+  },
+  "complete": true
+}
