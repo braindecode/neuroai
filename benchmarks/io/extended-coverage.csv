@@ -101,7 +101,7 @@ revision,entry,study,lite,status,windows,counts_prediction_parity,dense_order_pa
 4d8099e,meg-depression_diagnosis-default,Pirrung2025Hypoactivation,True,ok,20787,exact,True,both declared counts matched,81,81,81,81,prior native-source audit,12626,4032,4129,
 4d8099e,meg-feedback_valence-default,Pirrung2025Hypoactivation,True,ok,18277,exact,True,both declared counts matched,81,81,81,81,current traversal,10845,3512,3920,
 4d8099e,meg-go_nogo-default,Nugent2022NimhGonogo,False,ok,32564,exact,True,both declared counts matched,111,111,111,111,current traversal,20905,6279,5380,
-4d8099e,meg-image-default,Zhang2025LargeMeg,True,pending,0,,,both declared counts matched,285,285,30,30,prior native-source audit,,,,
+4d8099e,meg-image-default,Zhang2025LargeMeg,True,ok,57000,exact,True,both declared counts matched,285,285,30,30,current traversal,36000,6000,15000,
 4d8099e,meg-image-hebart2023thingsmeg,Hebart2023ThingsMeg,False,pending,0,,,unverified,,,,,,,,,
 4d8099e,meg-lrp-default,McNabb2025Wand,False,error,0,,,unverified,,,,,,,,,
 4d8099e,meg-mental_arithmetic-default,LarsonPrior2013AddingStoryMath,False,error,0,,,unverified,,,,,,,,,

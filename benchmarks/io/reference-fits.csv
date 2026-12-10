@@ -479,7 +479,7 @@ revision,entry,study,seed,lite,state,test_windows,baseline_parity,source_complet
 4d8099e,eeg-p3-korczowski2015a,Korczowski2019BrainBi2015A,33,False,reference_complete,16368,exact,both declared counts matched
 4d8099e,eeg-p3-korczowski2015a,Korczowski2019BrainBi2015A,34,False,superseded or preceding fit in flight,,,both declared counts matched
 4d8099e,eeg-p3-korczowski2015a,Korczowski2019BrainBi2015A,35,False,superseded or preceding fit in flight,,,both declared counts matched
-4d8099e,eeg-p3-korczowski2015b,Korczowski2019BrainBi2015B,33,False,superseded or preceding fit in flight,,,both declared counts matched
+4d8099e,eeg-p3-korczowski2015b,Korczowski2019BrainBi2015B,33,False,reference_complete,23759,exact,both declared counts matched
 4d8099e,eeg-p3-korczowski2015b,Korczowski2019BrainBi2015B,34,False,superseded or preceding fit in flight,,,both declared counts matched
 4d8099e,eeg-p3-korczowski2015b,Korczowski2019BrainBi2015B,35,False,superseded or preceding fit in flight,,,both declared counts matched
 4d8099e,eeg-p3-lee2019erp,Lee2019EegErp,33,False,superseded or preceding fit in flight,,,unverified
@@ -762,12 +762,12 @@ revision,entry,study,seed,lite,state,test_windows,baseline_parity,source_complet
 1199145,ieeg-arm_emg-default,Pollina2026Decoupling,34,False,queued,,,both declared counts matched
 1199145,ieeg-arm_emg-default,Pollina2026Decoupling,35,False,queued,,,both declared counts matched
 1199145,ieeg-attention_direction-default,Hammer2024Antagonistic,33,True,reference_complete,629,exact,both declared counts matched
-1199145,ieeg-attention_direction-default,Hammer2024Antagonistic,34,True,reference_complete,629,,both declared counts matched
+1199145,ieeg-attention_direction-default,Hammer2024Antagonistic,34,True,reference_complete,629,exact,both declared counts matched
 1199145,ieeg-attention_direction-default,Hammer2024Antagonistic,35,True,queued,,,both declared counts matched
 1199145,ieeg-clinical_event-default,Nejedly2020MulticenterMayo,33,True,queued,,,unverified
 1199145,ieeg-clinical_event-default,Nejedly2020MulticenterMayo,34,True,queued,,,unverified
 1199145,ieeg-clinical_event-default,Nejedly2020MulticenterMayo,35,True,queued,,,unverified
-1199145,ieeg-cursor_position-default,Miller2019Library,33,False,dedicated_node_local,,,both declared counts matched
+1199145,ieeg-cursor_position-default,Miller2019Library,33,False,reference_complete,400,exact,both declared counts matched
 1199145,ieeg-cursor_position-default,Miller2019Library,34,False,dedicated_node_local,,,both declared counts matched
 1199145,ieeg-cursor_position-default,Miller2019Library,35,False,dedicated_node_local,,,both declared counts matched
 1199145,ieeg-high_freq_oscillation-default,Duan2026OmniIeegHfo,33,False,awaiting data recovery,,,unverified
@@ -779,12 +779,12 @@ revision,entry,study,seed,lite,state,test_windows,baseline_parity,source_complet
 1199145,ieeg-meg_sensors-default,Rassoulou2024Exploring,33,False,queued,,,both declared counts matched
 1199145,ieeg-meg_sensors-default,Rassoulou2024Exploring,34,False,queued,,,both declared counts matched
 1199145,ieeg-meg_sensors-default,Rassoulou2024Exploring,35,False,queued,,,both declared counts matched
-1199145,ieeg-motor_execution-default,Miller2019Library,33,False,reference_complete,225,,both declared counts matched
-1199145,ieeg-motor_execution-default,Miller2019Library,34,False,dedicated_node_local,,,both declared counts matched
+1199145,ieeg-motor_execution-default,Miller2019Library,33,False,reference_complete,225,exact,both declared counts matched
+1199145,ieeg-motor_execution-default,Miller2019Library,34,False,reference_complete,225,exact,both declared counts matched
 1199145,ieeg-motor_execution-default,Miller2019Library,35,False,dedicated_node_local,,,both declared counts matched
-1199145,ieeg-motor_imagery-default,Miller2019Library,33,False,reference_complete,84,,both declared counts matched
-1199145,ieeg-motor_imagery-default,Miller2019Library,34,False,dedicated_node_local,,,both declared counts matched
-1199145,ieeg-motor_imagery-default,Miller2019Library,35,False,dedicated_node_local,,,both declared counts matched
+1199145,ieeg-motor_imagery-default,Miller2019Library,33,False,reference_complete,84,exact,both declared counts matched
+1199145,ieeg-motor_imagery-default,Miller2019Library,34,False,reference_complete,84,exact,both declared counts matched
+1199145,ieeg-motor_imagery-default,Miller2019Library,35,False,reference_complete,84,exact,both declared counts matched
 1199145,ieeg-music-default,Bellier2023Music,33,False,queued,,,both declared counts matched
 1199145,ieeg-music-default,Bellier2023Music,34,False,queued,,,both declared counts matched
 1199145,ieeg-music-default,Bellier2023Music,35,False,queued,,,both declared counts matched
@@ -830,12 +830,12 @@ revision,entry,study,seed,lite,state,test_windows,baseline_parity,source_complet
 1199145,ecg-sleep_stage-default,Ghassemi2018You,33,False,queued,,,both declared counts matched
 1199145,ecg-sleep_stage-default,Ghassemi2018You,34,False,queued,,,both declared counts matched
 1199145,ecg-sleep_stage-default,Ghassemi2018You,35,False,queued,,,both declared counts matched
-1199145,meg-acoustic_change-default,McNabb2025Wand,33,False,awaiting data recovery,,,unverified
-1199145,meg-acoustic_change-default,McNabb2025Wand,34,False,awaiting data recovery,,,unverified
-1199145,meg-acoustic_change-default,McNabb2025Wand,35,False,awaiting data recovery,,,unverified
-1199145,meg-age-default,McNabb2025Wand,33,True,awaiting data recovery,,,unverified
-1199145,meg-age-default,McNabb2025Wand,34,True,awaiting data recovery,,,unverified
-1199145,meg-age-default,McNabb2025Wand,35,True,awaiting data recovery,,,unverified
+1199145,meg-acoustic_change-default,McNabb2025Wand,33,False,dedicated_node_local,,,unverified
+1199145,meg-acoustic_change-default,McNabb2025Wand,34,False,dedicated_node_local,,,unverified
+1199145,meg-acoustic_change-default,McNabb2025Wand,35,False,dedicated_node_local,,,unverified
+1199145,meg-age-default,McNabb2025Wand,33,True,dedicated_node_local,,,unverified
+1199145,meg-age-default,McNabb2025Wand,34,True,dedicated_node_local,,,unverified
+1199145,meg-age-default,McNabb2025Wand,35,True,dedicated_node_local,,,unverified
 1199145,meg-audiovisual_stimulus-default,Mne2013Sample,33,False,queued,,,both declared counts matched
 1199145,meg-audiovisual_stimulus-default,Mne2013Sample,34,False,queued,,,both declared counts matched
 1199145,meg-audiovisual_stimulus-default,Mne2013Sample,35,False,queued,,,both declared counts matched
@@ -843,7 +843,7 @@ revision,entry,study,seed,lite,state,test_windows,baseline_parity,source_complet
 1199145,meg-depression_diagnosis-default,Pirrung2025Hypoactivation,34,True,queued,,,both declared counts matched
 1199145,meg-depression_diagnosis-default,Pirrung2025Hypoactivation,35,True,queued,,,both declared counts matched
 1199145,meg-feedback_valence-default,Pirrung2025Hypoactivation,33,True,reference_complete,3920,,both declared counts matched
-1199145,meg-feedback_valence-default,Pirrung2025Hypoactivation,34,True,queued,,,both declared counts matched
+1199145,meg-feedback_valence-default,Pirrung2025Hypoactivation,34,True,reference_complete,3920,,both declared counts matched
 1199145,meg-feedback_valence-default,Pirrung2025Hypoactivation,35,True,queued,,,both declared counts matched
 1199145,meg-go_nogo-default,Nugent2022NimhGonogo,33,False,queued,,,both declared counts matched
 1199145,meg-go_nogo-default,Nugent2022NimhGonogo,34,False,queued,,,both declared counts matched
@@ -854,9 +854,9 @@ revision,entry,study,seed,lite,state,test_windows,baseline_parity,source_complet
 1199145,meg-image-hebart2023thingsmeg,Hebart2023ThingsMeg,33,False,queued,,,unverified
 1199145,meg-image-hebart2023thingsmeg,Hebart2023ThingsMeg,34,False,queued,,,unverified
 1199145,meg-image-hebart2023thingsmeg,Hebart2023ThingsMeg,35,False,queued,,,unverified
-1199145,meg-lrp-default,McNabb2025Wand,33,False,awaiting data recovery,,,unverified
-1199145,meg-lrp-default,McNabb2025Wand,34,False,awaiting data recovery,,,unverified
-1199145,meg-lrp-default,McNabb2025Wand,35,False,awaiting data recovery,,,unverified
+1199145,meg-lrp-default,McNabb2025Wand,33,False,dedicated_node_local,,,unverified
+1199145,meg-lrp-default,McNabb2025Wand,34,False,dedicated_node_local,,,unverified
+1199145,meg-lrp-default,McNabb2025Wand,35,False,dedicated_node_local,,,unverified
 1199145,meg-mental_arithmetic-default,LarsonPrior2013AddingStoryMath,33,False,queued,,,unverified
 1199145,meg-mental_arithmetic-default,LarsonPrior2013AddingStoryMath,34,False,queued,,,unverified
 1199145,meg-mental_arithmetic-default,LarsonPrior2013AddingStoryMath,35,False,queued,,,unverified
@@ -950,7 +950,7 @@ revision,entry,study,seed,lite,state,test_windows,baseline_parity,source_complet
 1199145,eeg-image-grootswagers2022human,Grootswagers2022Human,33,False,queued,,,unverified
 1199145,eeg-image-grootswagers2022human,Grootswagers2022Human,34,False,queued,,,unverified
 1199145,eeg-image-grootswagers2022human,Grootswagers2022Human,35,False,queued,,,unverified
-1199145,eeg-image-xu2024alljoined,Xu2024Alljoined,33,False,queued,,,both declared counts matched
+1199145,eeg-image-xu2024alljoined,Xu2024Alljoined,33,False,reference_complete,9909,exact,both declared counts matched
 1199145,eeg-image-xu2024alljoined,Xu2024Alljoined,34,False,queued,,,both declared counts matched
 1199145,eeg-image-xu2024alljoined,Xu2024Alljoined,35,False,queued,,,both declared counts matched
 1199145,eeg-image-xu2025alljoined,Xu2025Alljoined,33,False,queued,,,unverified
@@ -974,7 +974,7 @@ revision,entry,study,seed,lite,state,test_windows,baseline_parity,source_complet
 1199145,eeg-mismatch_negativity-default,Kappenman2021ErpMmn,33,False,queued,,,unverified
 1199145,eeg-mismatch_negativity-default,Kappenman2021ErpMmn,34,False,queued,,,unverified
 1199145,eeg-mismatch_negativity-default,Kappenman2021ErpMmn,35,False,queued,,,unverified
-1199145,eeg-motor_execution-default,Srisrisawang2024Simultaneous,33,False,queued,,,both declared counts matched
+1199145,eeg-motor_execution-default,Srisrisawang2024Simultaneous,33,False,reference_complete,3833,exact,both declared counts matched
 1199145,eeg-motor_execution-default,Srisrisawang2024Simultaneous,34,False,queued,,,both declared counts matched
 1199145,eeg-motor_execution-default,Srisrisawang2024Simultaneous,35,False,queued,,,both declared counts matched
 1199145,eeg-motor_execution-ofner2017,Ofner2017UpperExecution,33,False,reference_complete,1260,exact,both declared counts matched
@@ -998,16 +998,16 @@ revision,entry,study,seed,lite,state,test_windows,baseline_parity,source_complet
 1199145,eeg-motor_imagery-faller2012,Faller2012Autocalibration,33,False,reference_complete,1400,exact,both declared counts matched
 1199145,eeg-motor_imagery-faller2012,Faller2012Autocalibration,34,False,queued,,,both declared counts matched
 1199145,eeg-motor_imagery-faller2012,Faller2012Autocalibration,35,False,queued,,,both declared counts matched
-1199145,eeg-motor_imagery-grossewentrup2009,GrosseWentrup2009Beamforming,33,False,queued,,,both declared counts matched
+1199145,eeg-motor_imagery-grossewentrup2009,GrosseWentrup2009Beamforming,33,False,reference_complete,600,exact,both declared counts matched
 1199145,eeg-motor_imagery-grossewentrup2009,GrosseWentrup2009Beamforming,34,False,queued,,,both declared counts matched
 1199145,eeg-motor_imagery-grossewentrup2009,GrosseWentrup2009Beamforming,35,False,queued,,,both declared counts matched
-1199145,eeg-motor_imagery-leeb2007,Leeb2007Brain,33,False,queued,,,both declared counts matched
+1199145,eeg-motor_imagery-leeb2007,Leeb2007Brain,33,False,reference_complete,1440,exact,both declared counts matched
 1199145,eeg-motor_imagery-leeb2007,Leeb2007Brain,34,False,queued,,,both declared counts matched
 1199145,eeg-motor_imagery-leeb2007,Leeb2007Brain,35,False,queued,,,both declared counts matched
-1199145,eeg-motor_imagery-scherer2012,Scherer2012Brain,33,False,queued,,,both declared counts matched
+1199145,eeg-motor_imagery-scherer2012,Scherer2012Brain,33,False,reference_complete,480,exact,both declared counts matched
 1199145,eeg-motor_imagery-scherer2012,Scherer2012Brain,34,False,queued,,,both declared counts matched
 1199145,eeg-motor_imagery-scherer2012,Scherer2012Brain,35,False,queued,,,both declared counts matched
-1199145,eeg-motor_imagery-schwarz2020,Schwarz2020Analyzing,33,False,queued,,,both declared counts matched
+1199145,eeg-motor_imagery-schwarz2020,Schwarz2020Analyzing,33,False,reference_complete,1444,exact,both declared counts matched
 1199145,eeg-motor_imagery-schwarz2020,Schwarz2020Analyzing,34,False,queued,,,both declared counts matched
 1199145,eeg-motor_imagery-schwarz2020,Schwarz2020Analyzing,35,False,queued,,,both declared counts matched
 1199145,eeg-motor_imagery-stieger2021,Stieger2021Continuous,33,False,dedicated_node_local,,,unverified
@@ -1019,7 +1019,7 @@ revision,entry,study,seed,lite,state,test_windows,baseline_parity,source_complet
 1199145,eeg-motor_imagery-wei2022a,Wei2022BeetlA,33,False,reference_complete,600,exact,both declared counts matched
 1199145,eeg-motor_imagery-wei2022a,Wei2022BeetlA,34,False,reference_complete,600,exact,both declared counts matched
 1199145,eeg-motor_imagery-wei2022a,Wei2022BeetlA,35,False,reference_complete,600,exact,both declared counts matched
-1199145,eeg-motor_imagery-wei2022b,Wei2022BeetlB,33,False,queued,,,both declared counts matched
+1199145,eeg-motor_imagery-wei2022b,Wei2022BeetlB,33,False,reference_complete,400,exact,both declared counts matched
 1199145,eeg-motor_imagery-wei2022b,Wei2022BeetlB,34,False,queued,,,both declared counts matched
 1199145,eeg-motor_imagery-wei2022b,Wei2022BeetlB,35,False,queued,,,both declared counts matched
 1199145,eeg-motor_imagery-zhou2016,Zhou2016Fully,33,False,queued,,,both declared counts matched

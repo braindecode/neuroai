@@ -70,6 +70,8 @@ On Salter EMG, validating metadata opened and decoded every signal and target ch
 
 On CNP BART, seven reconstructed surfaces were available for 263 raw runs. Opening each raw header only after finding a matching surface reduced header opens from **263 to 7** and warm event augmentation time from **1.820 to 0.956 seconds** on the same Voyager worker. All 263 output frames matched. A separate empty-cache traversal of the seven available participants reproduced all input tensors, window order and predictions across 55 training, 28 validation and 36 test windows. Cohort-wide fMRI prediction parity remains open. [Original flamegraph](fmri-original.svg) · [Patched flamegraph](fmri-optimized.svg)
 
+AJILE atlas loading widened the complete FreeSurfer label volume to 64-bit integers before looking up the electrode coordinates. Retaining the native integer type until the selected labels are sorted reduced median traced peak memory during header loading from 323.15 to 188.21 MB. The first header took a median of 1.969 and 1.308 seconds, respectively, in three paired fresh-process runs. Eight recording headers and a complete 94-channel ten-minute signal matched in each pair. [Voyager measurements](atlas-header-timings.csv)
+
 ## Which costs move
 
 - **Repeated disk reads.** MOABB decodes an entire subject to return one run. Keeping the runs together reduced MAT decoder calls from 178 to 36. On Healthy Brain Network, caching the release participant table reduced TSV parses from 26,615 to 11. Lookup fell from 56.03 to 10.41 seconds in one full trial per arm. A separate comparison of all 966,984 standardized event rows preserved values and schema.
@@ -84,7 +86,7 @@ At revision `8d71fb5`, the combined regression selection passed 1,184 tests with
 
 The combined fMRI and iEEG changes at `16733d3` passed 1,256 tests with 212 skips. All 600 resolved configurations, 14 public callable signatures, 11 model field layouts and 400 pre-existing public definitions in 19 changed modules matched the original. After integrating Salter, the combined run at `a0b5832` passed 1,261 tests with 212 skips and preserved all 406 existing public definitions across the 20 changed modules.
 
-The configured Extended workload and the raw release can have different sizes. For example, EMG typing selects 120 of the 1,135 native recordings under its published study query. Its standard benchmark parity covers those 120 recordings.
+The configured Extended workload and the raw release can have different sizes. For example, EMG typing selects 120 of the 1,135 native recordings under its published study query. Its standard benchmark parity covers those 120 recordings. Both original and fork full-source probes initially stopped when pandas interpreted a literal quote keystroke as CSV syntax. Five of 1,135 event tables in NEMAR v2.0.0 triggered the error. The patched reader preserves literal TSV fields. The independent original-side comparison uses equivalent quoting for the five affected tables. Both sides read the native signal files.
 
 The public `extended` selector also resolved exactly the same ordered training configurations on the original and integrated fork for every device. Each of the four `lite` selectors matched in order as well. The 600 Extended seeded configurations include all 69 released Lite seeded configurations.
 

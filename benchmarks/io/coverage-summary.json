@@ -1,18 +1,18 @@
 {
-  "observed_utc": "2026-12-10T00:11:52+00:00",
+  "observed_utc": "2026-12-10T00:26:04+00:00",
   "4d8099e": {
     "catalog": {
       "status": {
         "process_exit": 1,
-        "pending": 22,
+        "pending": 21,
         "error": 50,
         "unreleased": 27,
-        "ok": 126,
+        "ok": 127,
         "awaiting_node_local_run": 1
       },
-      "count_and_prediction_matches": 124,
-      "matches_including_dense_and_order": 123,
-      "declared_source_counts_matched_among_prediction_matches": 121,
+      "count_and_prediction_matches": 125,
+      "matches_including_dense_and_order": 124,
+      "declared_source_counts_matched_among_prediction_matches": 122,
       "observed_prediction_disagreements": []
     },
     "lite": {
@@ -40,13 +40,12 @@
       "meg": {
         "status": {
           "error": 2,
-          "ok": 3,
-          "pending": 1,
+          "ok": 4,
           "unreleased": 1
         },
-        "count_and_prediction_matches": 3,
-        "matches_including_dense_and_order": 3,
-        "declared_source_counts_matched_among_prediction_matches": 3,
+        "count_and_prediction_matches": 4,
+        "matches_including_dense_and_order": 4,
+        "declared_source_counts_matched_among_prediction_matches": 4,
         "observed_prediction_disagreements": []
       },
       "fmri": {
@@ -61,16 +60,16 @@
       }
     },
     "training": {
-      "observed_utc": "2026-12-10T00:11:30+00:00",
+      "observed_utc": "2026-12-10T00:25:46+00:00",
       "commit": "4d8099e85c4cc7ef369172ffc35e2b2ec759cbea",
       "seeds": 600,
       "status": {
-        "superseded or preceding fit in flight": 521,
-        "reference_complete": 79
+        "superseded or preceding fit in flight": 520,
+        "reference_complete": 80
       },
       "prior_matched_seed_pairs": 110,
       "baseline_comparisons": {
-        "exact": 74
+        "exact": 75
       }
     }
   },
@@ -135,23 +134,23 @@
       }
     },
     "training": {
-      "observed_utc": "2026-12-10T00:11:32+00:00",
+      "observed_utc": "2026-12-10T00:26:02+00:00",
       "commit": "1199145be15a8f5955e59e76888741a24f9fd482",
       "seeds": 600,
       "status": {
-        "dedicated_node_local": 19,
-        "queued": 438,
-        "awaiting data recovery": 108,
-        "reference_complete": 35
+        "dedicated_node_local": 24,
+        "queued": 430,
+        "awaiting data recovery": 99,
+        "reference_complete": 47
       },
       "prior_matched_seed_pairs": 110,
       "baseline_comparisons": {
-        "exact": 30
+        "exact": 44
       },
       "comparison_sources": {
-        "historical": 23,
-        "independent matched schedules": 6,
-        "new shared prepared inputs": 1
+        "historical": 30,
+        "new shared prepared inputs": 8,
+        "independent matched schedules": 6
       },
       "lite_suites": {
         "eeg": {
@@ -171,7 +170,7 @@
           "released_entries": 5,
           "released_schedules": 15,
           "completed": 2,
-          "exact": 1,
+          "exact": 2,
           "states": {
             "queued": 10,
             "reference_complete": 2,
@@ -182,12 +181,12 @@
           "named_entries": 7,
           "released_entries": 6,
           "released_schedules": 18,
-          "completed": 2,
+          "completed": 3,
           "exact": 1,
           "states": {
-            "awaiting data recovery": 3,
-            "queued": 13,
-            "reference_complete": 2
+            "dedicated_node_local": 3,
+            "queued": 12,
+            "reference_complete": 3
           }
         },
         "fmri": {
@@ -234,9 +233,9 @@
     },
     "training": {
       "released_schedules": 600,
-      "exact_distinct_schedules": 116,
-      "entries_with_exact_fit": 77,
-      "entries_with_three_exact_seeds": 11
+      "exact_distinct_schedules": 123,
+      "entries_with_exact_fit": 80,
+      "entries_with_three_exact_seeds": 12
     }
   }
 }
