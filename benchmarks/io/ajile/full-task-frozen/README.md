@@ -29,9 +29,26 @@ CPU traversal on a large worker, not a 2-CPU portability result or HPU benchmark
 The prior 210 GiB job exhausted both attempts with OOMKilled (last termination
 2026-12-10 19:44:18 UTC). Recovery increased RAM to 320 GiB and disabled automatic
 retries, retaining the cohort, code and runtime. Failed attempts are excluded
-from these completed-arm timings. The surviving job subsequently entered training;
-fixed-weight traversal does not establish completed-fit parity.
+from these completed-arm timings. The surviving job subsequently completed the paired training runs below;
+fixed-weight traversal and trained-model parity are separate checks.
 
 The receipts contain only metadata, timings and hashes, not native signals or
 predictions. The archived pair driver requires the campaign layout and native
 sources; it is retained to expose execution order, overrides and cache sharing.
+
+## Completed training comparisons
+
+The recovery job completed all original/fork fits for seeds 33, 34 and 35.
+Each configured 40 epochs and reports `budget_limited=false`, with 771 test
+windows. Prediction and target bytes (recorded as digests, sizes and shapes),
+metadata digests and every test metric match exactly per seed. The verifier
+checks the underlying fields independently of the receipt's parity flags.
+This remains comparison of frozen `1199145be15a` against `2e0dc209`, not the
+subsequent event patch or upgraded environment.
+
+Original/fork training seconds were 2967.662/2930.298 (seed 33),
+2318.650/2267.826 (34), and 2023.647/1967.354 (35). These sequential fits use
+the shared prepared cache; no repeatable training-speed improvement is claimed.
+The receipts disclose the storage and timeline execution overrides, including
+one ProcessPool timeline job and timeline `keep_in_ram=true`, distinct from
+neuro `keep_in_ram=false`. Published model configurations remain fixed.

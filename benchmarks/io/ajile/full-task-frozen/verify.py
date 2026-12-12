@@ -22,3 +22,20 @@ for receipt in (original, final):
 for key in ("counts", "inputs", "order", "predictions", "package_versions", "producer_pod"):
     assert original[key] == final[key], key
 print("55 recordings, 12 subjects, 7763 windows: counts, inputs, order and predictions exact")
+
+for seed in (33, 34, 35):
+    a, b = [json.loads((root / ("training-%s-s%d.json" % (arm, seed))).read_text())
+            for arm in ("original", "final")]
+    assert a["commit"] == original["fork_commit"]
+    assert b["commit"] == final["fork_commit"]
+    for receipt in (a, b):
+        assert receipt["status"] == "ok"
+        assert receipt["seed"] == seed and receipt["configured_epochs"] == 40
+        assert receipt["test_windows"] == receipt["expected_test_windows"] == 771
+        assert receipt["metrics"]["budget_limited"] is False
+    for key in ("y_pred", "y_true", "metadata", "test_windows", "configured_epochs",
+                "seed", "y_pred_shape", "y_true_shape", "y_pred_bytes", "y_true_bytes"):
+        assert a[key] == b[key], (seed, key)
+    assert {k: v for k, v in a["metrics"].items() if k.startswith("test/")} == {
+        k: v for k, v in b["metrics"].items() if k.startswith("test/")}
+print("Training seeds 33/34/35: predictions, targets, metadata and test metrics exact")
