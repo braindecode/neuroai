@@ -1,0 +1,106 @@
+{
+  "device": "ieeg",
+  "task": "pose",
+  "variant": "Peterson2022Ajile12",
+  "query": null,
+  "batch_limit": null,
+  "producer_pod": "nb-ext-ajile-local-pair-320gi-1210-q2fgm",
+  "effective_site_file": "/voyager/ceph/groups/sdp190/bpinto/neuroai-io-20261209-xBFGoj/extended-1199145be15a/ajile/final-site.json",
+  "neuralset": "/tmp/ajile-fork/final/neuralset-repo/neuralset/__init__.py",
+  "neuralfetch": "/tmp/ajile-fork/final/neuralfetch-repo/neuralfetch/__init__.py",
+  "fork_commit": "1199145be15a8f5955e59e76888741a24f9fd482",
+  "source_digests": {
+    "neuralset.events.study": "f4514c95a64235ed0767c51956abbf43d42c44fcef9d6baac23d3c1d21683b46",
+    "neuralset.events.etypes": "cd88c94564bf0f8f39785ea377496b6a64117a62be640d7c72f1cf700a15f791",
+    "neuralset.extractors.neuro": "53f2ff293771e533eed13541dbbbf4c02f9739a80bc18813b48d948f09e83b6c",
+    "neuralfetch.studies.moabb2025": "b7ca5f2d543536dfcc301529310842d99d568f08f4406675b3607e9b002f0f94",
+    "neuralfetch.download": "24cea07b8636475987b53f750e3af878c9fb938f469540e8e7a55eca830e3071",
+    "neuralset.extractors.video": "c4a5e5b09dd949f3177f90fb7774835bb561553c58666c2b760f9f94db49b9a1",
+    "neuralfetch.utils.hdf5": "a57cec665348dd5a0663e3db866f67cecc62467e2f121b53203117c7df42ab4b"
+  },
+  "package_versions": {
+    "exca": "0.6.2",
+    "torch": "2.15.0+cpu",
+    "mne": "1.13.2",
+    "joblib": "1.6.0"
+  },
+  "imports_s": 29.834582790732384,
+  "timeline_max_jobs": 1,
+  "source_root_override": "/voyager/ceph/groups/sdp190/bpinto/neuroai-io-20261209-xBFGoj/extra-data",
+  "effective_study": "Peterson2022Ajile12",
+  "effective_query": null,
+  "loader_workers": 0,
+  "config_s": 0.06973645091056824,
+  "counts": {
+    "train": 6203,
+    "val": 789,
+    "test": 771
+  },
+  "prepare_s": 105786.07834529877,
+  "model_s": 1.6415963470935822,
+  "inputs": {
+    "train": {
+      "neuro": "496340b786c69ebe102b7ef9f54d38bfd43aa6a51ed9d6a3b327799580ceda33",
+      "target": "7249a52dcc7e66cd9ca6dd7b85a8ac1740c96b30d99fe4abc84f545cedf0b1b1",
+      "subject_id": "4dbc5dacf3e2cf7116d0f8095bc4c95f8b8686963a6e265d793fd6e02653a685",
+      "timeline_id": "0ae2e27d839487834aa157d5e19eea1d240cbfa1dc0209d0f5589d6e4e1d2c8d",
+      "channel_positions": "7f94b12c7e803566c433d37218b45921f5dffa90072a87ec9d1ee4b0c18ebddc"
+    },
+    "val": {
+      "neuro": "42ca5d2552ad26b8bd6104163ea8ddb68bb3f0ab37f617c80867ecfe01d31cd8",
+      "target": "d60ad41966d3a7a20fe509575a4546a35962e7898ee40c5e9ac60e2118fe171f",
+      "subject_id": "88d867e00ba5c37e77e45d283f0d72d5b00e6ff1d9686d772b314351dd025a9f",
+      "timeline_id": "dc30e6447863b8537e552e54af0de88aa490aa663a9216ba3141617f69e0f29d",
+      "channel_positions": "e521a51f3f6dbdb18f0af777512bd18da4841f0917bbebf04b0527c623c1f6bf"
+    },
+    "test": {
+      "neuro": "72750cc3ff56ca663c6d7ed42878a3e8529f8c8479ed8280f578e3396bdfaded",
+      "target": "527f0b21b643b00ec9f579cbe57f4a953cfdc5be5e0d6e0b41c8335b6c09d916",
+      "subject_id": "f9dee5eafa7dfe9c7e1981741e108b9b4de0ae4de91c295720d8bbf7dd061229",
+      "timeline_id": "cd00320f471fc1157bf401877f97c6d828c67d84a1c9eefbda90744d943c9a4b",
+      "channel_positions": "b734233e45fcd6418d5ffe483866fad65f21c167f7e958a323b38f33f7fae170"
+    }
+  },
+  "order": {
+    "train": "45ccf4e7f2bb4fa0477371898e188c2c857693a71b6431287c3637e2bfe86cec",
+    "val": "4d6420cc3d7abb12cc29c474e0d663364f9a96601cce8cc3b0c0e35f16133ebf",
+    "test": "342ff618d3277b2ae38bb76815a5c6d3e13f48723260ba4215cb5a441216e79e"
+  },
+  "timings": {
+    "load": 16.430615603923798,
+    "forward": 15.610632240772247
+  },
+  "predictions": {
+    "train": {
+      "n": 6203,
+      "digest": "d5f376e7d877f2a9b8ba52363390a3e69c91d8281eaab6caa1452c77a8ddeeb7"
+    },
+    "val": {
+      "n": 789,
+      "digest": "7ad0516cec44eaf191c8bf4d2a030a2b979fd24ca05c0df1dc61697941ee76f6"
+    },
+    "test": {
+      "n": 771,
+      "digest": "ef55615595c8c48909b3edc40a785d476d74eb8509c4ca2cc31df45bdc62f912"
+    }
+  },
+  "predict_s": 38.427910923957825,
+  "status": "ok",
+  "native_inventory": {
+    "path": "/voyager/ceph/groups/sdp190/bpinto/neuroai-io-20261209-xBFGoj/extra-data/Peterson2022Ajile12",
+    "timelines": 55,
+    "subjects": 12,
+    "unique_timelines": 55,
+    "declared_timelines": 55,
+    "declared_subjects": 12
+  },
+  "entry": "ieeg-pose-Peterson2022Ajile12",
+  "site_config": "/voyager/ceph/groups/sdp190/bpinto/neuroai-io-20261209-xBFGoj/extended-1199145be15a/ajile/final-site.json",
+  "config_overrides": {
+    "data.neuro.infra.keep_in_ram": false
+  },
+  "job": "nb-ext-ajile-local-pair-320gi-1210-q2fgm",
+  "storage": "Single pod emptyDir, same cache for both arms",
+  "raw_source_receipt": "/voyager/ceph/groups/sdp190/bpinto/neuroai-io-20261209-xBFGoj/extended-sources-1210/peterson.json",
+  "cache_initial_free_gib": 835.8366775512695
+}

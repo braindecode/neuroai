@@ -33,3 +33,7 @@ This is CPU event construction, not HPU execution or an end-to-end model benchma
 no new prediction-parity claim follows from event parity alone. Published model
 configurations and cohort sizes are unchanged. The reproduction scripts retain
 the campaign directory layout and require the original native sources/environment.
+
+A separate [frozen full-task comparison](full-task-frozen/README.md) covers all
+7,763 windows on original and revision `1199145be15a`. It predates this event
+patch and uses a shared cache; its scope and timing limitations are explicit.
